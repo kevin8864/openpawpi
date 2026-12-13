@@ -185,7 +185,8 @@ class HybridLLMRouter:
             "messages": ollama_messages,
             "stream": False,
             "think": False,
-            "options": {"num_predict": 256},
+            "keep_alive": "30m",
+            "options": {"num_predict": 96},
         }
         if tools: payload["tools"] = tools
         try:
