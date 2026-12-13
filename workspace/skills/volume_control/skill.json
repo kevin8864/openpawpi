@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "volume_control",
+  "name": "Speaker Volume Control",
+  "version": "1.0.0",
+  "description": "Raise, lower, mute, or set PawPi's speaker volume by voice on Raspberry Pi 5 (PulseAudio/ALSA) and macOS.",
+  "author": "OpenPawPi Community",
+  "permissions": ["voice"],
+  "tags": ["audio", "volume", "utility", "hardware"],
+  "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
+  "min_openpawpi_version": "0.2.0"
+}
