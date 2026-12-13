@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/openpawpi_youtube_banner.png" alt="OpenPawPi — Embodied AI · Robotics · AR Arena" width="100%" />
+</p>
+
 # 🐕 OpenPawPi
 
 **English** | [中文](README_zh.md)
@@ -29,8 +33,8 @@ It turns standalone ROS 2 robot demos into an always-on, event-driven, personali
 ```
 
 ### Three-Repo Open Ecosystem
-- **`openpawpi`** (this repo, Public): Core framework, ROS 2 MCP server, vision/voiceprint/RBAC engines, 86+ unit tests, 6-language [interactive docs](https://kevin8864.github.io/openpawpi/), and 2 official template skills (`geoguessr_area_code` + `weather_lookup`).
-- **[`openpawpi-skills`](https://github.com/kevin8864/openpawpi-skills)** (Public): Official community skills registry (`registry.json`), 3-file plugin starter template, and automated CI PR validator.
+- **`openpawpi`** (this repo): Core framework, ROS 2 MCP server, vision/voiceprint/RBAC engines, 97+ unit tests, 6-language [interactive docs](https://openpawpi.github.io/openpawpi/), and built-in skills (`geoguessr_area_code`, `weather_lookup`, `volume_control`, `arena_launcher`).
+- **[`openpawpi-skills`](https://github.com/openpawpi/openpawpi-skills)**: Official community skills & Sim-to-Real RL motion policy registry (`registry.json`), 3-file plugin starter template, and automated CI PR validator.
 - **`openpawpi-memory`** (Private) + optional LAN `rsync`: Stores family profiles, `owners.json` permissions, and mathematical face/voiceprint embeddings only (zero raw photos or audio uploaded).
 
 See [CHANGELOG.md](CHANGELOG.md) for full `v0.2.0` release highlights.

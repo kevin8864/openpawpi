@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/openpawpi_youtube_banner.png" alt="OpenPawPi — Embodied AI · Robotics · AR Arena" width="100%" />
+</p>
+
 # 🐕 OpenPawPi
 
 [English](README.md) | **中文**
@@ -13,14 +17,14 @@
 - **身体执行层（`mcp_server/`）**：标准 JSON-RPC 2.0 MCP Stdio 服务端（20+ 内置与插件工具），真机直连 PuppyPi ROS 2，电脑上用 `--backend mock --mic --tts --camera` 一键开启真眼/真耳/真嘴仿真。
 - **三仓开源生态**：
   - `openpawpi`（公开核心仓，内置全美 346 区号猜谜 + 免费实时天气 2 个官方样板技能）
-  - [`openpawpi-skills`](https://github.com/kevin8864/openpawpi-skills)（公开社区技能索引仓 + 3 文件开发模板 + CI 自动校验）
+  - [`openpawpi-skills`](https://github.com/openpawpi/openpawpi-skills)（社区技能与 Sim-to-Real RL 动作策略索引仓 + 3 文件开发模板 + CI 自动校验）
   - `openpawpi-memory`（家庭私有记忆仓，只同步数学特征向量，绝不上传原图和录音）
 
 完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 📖 6 国语言互动文档（在线 GitHub Pages）
 
-直接访问在线站点 **[https://kevin8864.github.io/openpawpi/](https://kevin8864.github.io/openpawpi/)**（支持 中 / En / 日 / Es / De / Fr 一键切换）：
+直接访问在线站点 **[https://openpawpi.github.io/openpawpi/](https://openpawpi.github.io/openpawpi/)**（支持 中 / En / 日 / Es / De / Fr 一键切换）：
 - **整体架构设计图解**：[`docs/architecture.html`](docs/architecture.html)
 - **少儿 VSCode + Python 互动手册**：[`docs/kids_guide.html`](docs/kids_guide.html)
 - **10–16 岁 AI 进阶开发指南**：[`docs/advanced_ai_guide.html`](docs/advanced_ai_guide.html)

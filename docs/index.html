@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenPawPi Docs</title>
+  <link rel="icon" type="image/png" href="assets/openpawpi_org_avatar.png" />
   <style>
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
@@ -11,6 +12,11 @@
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
     }
     .box { max-width: 960px; width: 100%; text-align: center; }
+    .hero-banner {
+      width: 100%; max-height: 210px; object-fit: cover; border-radius: 20px;
+      border: 1px solid rgba(56,189,248,0.28); box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      margin-bottom: 20px; display: block;
+    }
     .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
     .lang-btn {
       border: 1px solid rgba(148,163,184,0.3); background: rgba(255,255,255,0.06);
@@ -62,6 +68,7 @@
       <button class="lang-btn" data-lang="de" onclick="setLang('de')">Deutsch</button>
       <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
     </div>
+    <img class="hero-banner" src="assets/openpawpi_youtube_banner.png" alt="OpenPawPi — Embodied AI · Robotics · AR Arena" />
     <h1 id="t-title">🐕 OpenPawPi Docs</h1>
     <p id="t-sub"></p>
     <div class="cards">
