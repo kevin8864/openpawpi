@@ -86,12 +86,6 @@ def record_vad_utterance(
     wait_start = time.monotonic()
 
     with sounddevice.RawInputStream(samplerate=sample_rate, channels=1, dtype="int16", blocksize=block_frames) as stream:
-        def _battery_poll_loop():
-            while True:
-                time.sleep(60.0)
-                _check_and_announce_battery(mcp)
-
-        threading.Thread(target=_battery_poll_loop, daemon=True).start()
         while True:
             data, _ = stream.read(block_frames)
             raw = bytes(data)
@@ -187,6 +181,8 @@ def main():
                     if not router.gemini_key:
                         continue
                     transcript, _ = transcribe_wav_gemini(wav, router.gemini_key)
+                    if transcript:
+                        print(f"[openpawpi-mode-b] standby heard: {transcript!r}", flush=True)
                     if not matches_wake_word(transcript, wake_words):
                         continue
                     active = True
