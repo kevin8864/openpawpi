@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "arena_launcher",
+  "name": "AR Arena Game Launcher",
+  "version": "1.0.0",
+  "description": "Start or stop OpenPawPi AR Arena (with optional temporary Cloudflare public tunnel for friends) by voice.",
+  "author": "OpenPawPi Community",
+  "permissions": ["voice", "network"],
+  "tags": ["game", "ar", "multiplayer", "utility"],
+  "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
+  "min_openpawpi_version": "0.2.0"
+}

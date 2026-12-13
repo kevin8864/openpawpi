@@ -1,0 +1,194 @@
+"""OpenPawPi Mode B: Hands-Free VAD + Multi-Wake-Word Daemon (dynamic IDENTITY.md name support)."""
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import re
+import struct
+import sys
+import time
+from pathlib import Path
+from typing import Iterable, List, Optional
+
+from .__main__ import play_thinking_chime, speak_local
+from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
+from .router import HybridLLMRouter
+from .voice_bridge import MCPStdioClient, VoiceBridge
+
+DEFAULT_WAKE_WORDS = ("帕皮", "pawpi", "puppy", "poppy", "hey pawpi", "hey puppy")
+SLEEP_WORDS = ("去睡觉", "休眠", "闭嘴", "安静", "退下", "go to sleep", "sleep mode", "standby")
+
+
+def load_wake_words(workspace: Path) -> List[str]:
+    """Load default wake words + dynamic dog name from workspace/IDENTITY.md + env overrides."""
+    words = [w.lower() for w in DEFAULT_WAKE_WORDS]
+    env_extra = os.getenv("OPENPAWPI_WAKE_WORDS", "")
+    if env_extra:
+        words.extend(w.strip().lower() for w in env_extra.split(",") if w.strip())
+    identity_file = Path(workspace) / "IDENTITY.md"
+    if identity_file.is_file():
+        txt = identity_file.read_text(encoding="utf-8", errors="ignore")
+        for pat in (r"(?i)\*\*Name\*\*:\s*([^\n\r(]+)", r"(?i)^Name:\s*([^\n\r(]+)", r"名字[:：]\s*([^\n\r(]+)"):
+            m = re.search(pat, txt, re.M)
+            if m:
+                name = m.group(1).strip().strip("*`\"' ")
+                if name and len(name) <= 24:
+                    words.append(name.lower())
+    # Deduplicate preserving order
+    seen = set()
+    out: List[str] = []
+    for w in words:
+        if w and w not in seen:
+            seen.add(w)
+            out.append(w)
+    return out
+
+
+def matches_wake_word(transcript: str, wake_words: Iterable[str]) -> bool:
+    low = (transcript or "").strip().lower()
+    if not low:
+        return False
+    return any(w in low for w in wake_words if w)
+
+
+def matches_sleep_word(transcript: str) -> bool:
+    low = (transcript or "").strip().lower()
+    return any(w in low for w in SLEEP_WORDS)
+
+
+def _pcm_rms(chunk: bytes) -> float:
+    n = len(chunk) // 2
+    if n <= 0:
+        return 0.0
+    samples = struct.unpack(f"<{n}h", chunk[: n * 2])
+    return math.sqrt(sum(s * s for s in samples) / n)
+
+
+def record_vad_utterance(
+    sample_rate: int = 16000,
+    energy_threshold: float = 650.0,
+    silence_seconds: float = 1.2,
+    max_seconds: float = 12.0,
+    wait_timeout: float = 30.0,
+) -> bytes:
+    """Hands-free VAD recorder: waits silently at <3% CPU until speech starts, stops after silence."""
+    import sounddevice
+
+    block_ms = 100
+    block_frames = int(sample_rate * block_ms / 1000)
+    chunks: List[bytes] = []
+    speaking = False
+    started_at = 0.0
+    last_voice_at = 0.0
+    wait_start = time.monotonic()
+
+    with sounddevice.RawInputStream(samplerate=sample_rate, channels=1, dtype="int16", blocksize=block_frames) as stream:
+        while True:
+            data, _ = stream.read(block_frames)
+            raw = bytes(data)
+            now = time.monotonic()
+            rms = _pcm_rms(raw)
+            if not speaking:
+                if rms >= energy_threshold:
+                    speaking = True
+                    started_at = now
+                    last_voice_at = now
+                    chunks.append(raw)
+                elif now - wait_start >= wait_timeout:
+                    return b""
+            else:
+                chunks.append(raw)
+                if rms >= energy_threshold * 0.7:
+                    last_voice_at = now
+                if (now - last_voice_at >= silence_seconds) or (now - started_at >= max_seconds):
+                    break
+
+    pcm = b"".join(chunks)
+    if len(pcm) < int(sample_rate * 2 * 0.25):
+        return b""
+    return encode_wav_bytes(pcm, sample_rate)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="OpenPawPi Mode B: Hands-Free Wake-Word Daemon")
+    parser.add_argument("--backend", choices=["mock", "ros2", "auto"], default="auto")
+    parser.add_argument("--tts", action="store_true", default=True)
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--active-timeout", type=float, default=30.0)
+    parser.add_argument("--vad-threshold", type=float, default=650.0)
+    args = parser.parse_args()
+
+    workspace = Path(__file__).resolve().parents[1] / "workspace"
+    router = HybridLLMRouter(force_offline=args.offline)
+    from audio.voice_registry import VoiceRegistry
+    voice_registry = VoiceRegistry(workspace / "voices")
+
+    print(f"[openpawpi-mode-b] standby wake_words={load_wake_words(workspace)}", flush=True)
+    active = False
+
+    with MCPStdioClient(backend=args.backend) as mcp:
+        tools = mcp.tools()
+        bridge = VoiceBridge(
+            router=router,
+            tool_executor=mcp.call,
+            workspace=workspace,
+            speaker=(lambda msg: speak_local(msg)) if args.tts else print,
+        )
+        while True:
+            try:
+                wav = record_vad_utterance(
+                    energy_threshold=args.vad_threshold,
+                    wait_timeout=args.active_timeout if active else 60.0,
+                )
+                if not wav:
+                    if active:
+                        print("[openpawpi-mode-b] 30s silence -> returning to standby", flush=True)
+                        active = False
+                    continue
+
+                wake_words = load_wake_words(workspace)
+                if not active:
+                    # Standby: check wake word cheaply before waking
+                    if not router.gemini_key:
+                        continue
+                    transcript, _ = transcribe_wav_gemini(wav, router.gemini_key)
+                    if not matches_wake_word(transcript, wake_words):
+                        continue
+                    active = True
+                    play_thinking_chime()
+                    print(f"[openpawpi-mode-b] WAKE ({transcript!r})!", flush=True)
+                    # If user only said wake word, greet and wait for command; else answer immediately
+                    if len(transcript.strip()) <= 10:
+                        speak_local("汪！我在呢，请说！")
+                        continue
+                    user_payload = transcript
+                else:
+                    match = voice_registry.recognize(wav)
+                    speaker_prefix = ""
+                    if match.get("recognized"):
+                        speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
+                    if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False):
+                        user_payload = build_direct_audio_content(wav, speaker_prefix)
+                    else:
+                        transcript, _ = transcribe_wav_gemini(wav, router.gemini_key) if router.gemini_key else ("", "")
+                        if not transcript:
+                            continue
+                        if matches_sleep_word(transcript):
+                            active = False
+                            speak_local("好的，我先趴着休息啦，有事随时叫我！")
+                            continue
+                        user_payload = f"{speaker_prefix}{transcript}"
+
+                play_thinking_chime()
+                tools = mcp.tools()
+                bridge.run_turn(user_payload, tools=tools)
+            except (EOFError, KeyboardInterrupt):
+                break
+            except Exception as exc:
+                print(f"[openpawpi-mode-b] error (continuing): {exc}", file=sys.stderr)
+                time.sleep(0.5)
+
+
+if __name__ == "__main__":
+    main()
