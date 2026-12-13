@@ -1,5 +1,6 @@
 """Command line voice bridge."""
 import argparse
+import asyncio
 import math
 import os
 import platform
@@ -9,6 +10,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import wave
 from pathlib import Path
 
@@ -25,11 +27,68 @@ def _clean_for_tts(text: str) -> str:
     return clean_for_tts(text)
 
 
+def _stream_edge_tts_linux(cleaned: str, voice: str, ffmpeg_bin: str, paplay_bin: str) -> bool:
+    """In-process streaming edge_tts -> ffmpeg -> paplay (no Python cold-start, plays on first chunk)."""
+    try:
+        import edge_tts
+    except ImportError:
+        return False
+    ff = subprocess.Popen(
+        [ffmpeg_bin, "-loglevel", "quiet", "-i", "pipe:0", "-f", "wav", "-ar", "48000", "-ac", "1", "pipe:1"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    )
+    pa = subprocess.Popen(
+        [paplay_bin],
+        stdin=ff.stdout,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if ff.stdout:
+        ff.stdout.close()
+
+    async def _feed():
+        comm = edge_tts.Communicate(cleaned, voice=voice)
+        async for chunk in comm.stream():
+            if chunk.get("type") == "audio" and ff.stdin:
+                ff.stdin.write(chunk["data"])
+                ff.stdin.flush()
+
+    try:
+        asyncio.run(_feed())
+        if ff.stdin:
+            ff.stdin.close()
+        ff.wait(timeout=15)
+        pa.wait(timeout=60)
+        return pa.returncode == 0
+    except Exception:
+        for proc in (ff, pa):
+            try:
+                proc.kill()
+            except OSError:
+                pass
+        return False
+
+
 def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
     """Speak via Microsoft Edge neural TTS (free, human-like, no API key)."""
     cleaned = _clean_for_tts(text)
     if not cleaned:
         return True
+    is_zh = bool(re.search(r"[\u4e00-\u9fff]", cleaned))
+    voice = (
+        os.getenv("OPENPAWPI_TTS_VOICE_ZH", DEFAULT_EDGE_VOICE_ZH)
+        if is_zh
+        else os.getenv("OPENPAWPI_TTS_VOICE_EN", DEFAULT_EDGE_VOICE_EN)
+    )
+    # Fast path on Linux/Pi 5: in-process streaming edge_tts -> ffmpeg -> paplay (saves ~0.6-0.9s/turn)
+    ffmpeg_bin = shutil.which("ffmpeg")
+    paplay_bin = shutil.which("paplay")
+    if runner is subprocess.run and platform_name != "darwin" and ffmpeg_bin and paplay_bin:
+        if _stream_edge_tts_linux(cleaned, voice, ffmpeg_bin, paplay_bin):
+            return True
+
     venv_edge = Path(sys.executable).resolve().parent / "edge-tts"
     edge_cmd = (
         [str(venv_edge)]
@@ -39,17 +98,11 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
     player = (
         shutil.which("afplay")
         if platform_name == "darwin"
-        else (shutil.which("ffplay") or shutil.which("mpg123") or shutil.which("paplay") or shutil.which("aplay"))
+        else (shutil.which("ffplay") or shutil.which("mpg123") or paplay_bin or shutil.which("aplay"))
     )
     if not player:
         return False
 
-    is_zh = bool(re.search(r"[\u4e00-\u9fff]", cleaned))
-    voice = (
-        os.getenv("OPENPAWPI_TTS_VOICE_ZH", DEFAULT_EDGE_VOICE_ZH)
-        if is_zh
-        else os.getenv("OPENPAWPI_TTS_VOICE_EN", DEFAULT_EDGE_VOICE_EN)
-    )
     tmp_path = None
     wav_path = None
     try:
@@ -63,8 +116,6 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
             stderr=subprocess.DEVNULL,
         )
         # On Linux/Pi 5, paplay/aplay via ffmpeg WAV respects PulseAudio @DEFAULT_SINK@ cleanly over headless SSH
-        ffmpeg_bin = shutil.which("ffmpeg")
-        paplay_bin = shutil.which("paplay")
         if platform_name != "darwin" and ffmpeg_bin and paplay_bin:
             wav_path = tmp_path + ".wav"
             runner(
@@ -197,6 +248,41 @@ def main():
         if args.mic:
             from audio.voice_registry import VoiceRegistry
             voice_registry = VoiceRegistry(workspace / "voices")
+
+        def _prewarm():
+            try:
+                _ensure_chime_wav()
+                import edge_tts  # noqa: F401
+                import sounddevice  # noqa: F401
+            except Exception:
+                pass
+            if not args.offline and router.gemini_key:
+                try:
+                    import urllib.request
+                    from .router import _ssl_context
+                    req = urllib.request.Request(
+                        "https://generativelanguage.googleapis.com/v1beta/models",
+                        headers={"x-goog-api-key": router.gemini_key},
+                    )
+                    urllib.request.urlopen(req, timeout=4.0, context=_ssl_context()).close()
+                except Exception:
+                    pass
+
+        threading.Thread(target=_prewarm, daemon=True).start()
+        skills_dir = workspace / "skills"
+
+        def _skills_stamp():
+            if not skills_dir.is_dir():
+                return 0.0
+            stamps = [skills_dir.stat().st_mtime]
+            for child in skills_dir.iterdir():
+                try:
+                    stamps.append(child.stat().st_mtime)
+                except OSError:
+                    pass
+            return max(stamps)
+
+        last_skills_stamp = _skills_stamp()
         while True:
             try:
                 if args.mic:
@@ -210,7 +296,10 @@ def main():
                 if args.tts:
                     print("💭 Thinking...", flush=True)
                     play_thinking_chime()
-                tools = mcp.tools()
+                cur_stamp = _skills_stamp()
+                if cur_stamp != last_skills_stamp:
+                    tools = mcp.tools()
+                    last_skills_stamp = cur_stamp
                 res = bridge.run_turn(user_text, tools=tools)
                 if not args.offline and res and res.fallback_reason and res.fallback_reason != last_fallback:
                     last_fallback = res.fallback_reason
