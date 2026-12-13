@@ -71,6 +71,14 @@ def puppy_start_arena(port: int = 8088, public_tunnel: bool = False) -> Dict[str
                     _TUNNEL_URL = m.group(0)
                     break
         public_url = f"{_TUNNEL_URL}/friend?room={room_code}" if _TUNNEL_URL else None
+        if public_url:
+            try:
+                from autonomy.notifier import send_webhook_notification
+                send_webhook_notification(
+                    f"🎮 帕皮已开启 AR 恐龙对战！\n🔑 房间码：{room_code}\n🌐 好友联机链接：{public_url}"
+                )
+            except Exception:
+                pass
 
     return {
         "ok": True,
