@@ -57,7 +57,8 @@ class VoiceBridge:
                 spoken = spoken or result.content
                 self.speaker(spoken)
                 result.content = spoken
-                self.history = (self.history + [{"role": "user", "content": text}, {"role": "assistant", "content": spoken}])[-self.max_history:]; return result
+                history_user = text if isinstance(text, str) else "[Spoken voice message]"
+                self.history = (self.history + [{"role": "user", "content": history_user}, {"role": "assistant", "content": spoken}])[-self.max_history:]; return result
             wire_calls = []
             for call in result.tool_calls:
                 c = dict(call)

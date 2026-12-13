@@ -26,8 +26,20 @@ def record_wav_push_to_talk(sample_rate: int = 16000, max_seconds: float = 20.0)
     raw = b"".join(chunks)
     if len(raw) < int(sample_rate * 2 * 0.15):
         return b""
-    print("⏹️ Transcribing...", flush=True)
     return encode_wav_bytes(raw, sample_rate)
+
+
+def build_direct_audio_content(wav_bytes: bytes, speaker_prefix: str = "") -> list[dict]:
+    """Build single-pass OpenAI/Gemini multimodal content with inline WAV audio (skips separate STT call)."""
+    prompt = (
+        f"{speaker_prefix}Listen to the user's spoken audio and reply naturally in the same language. "
+        "Use tools whenever helpful (e.g. weather, volume, quizzes, vision). "
+        "If the audio is silent or unintelligible, politely ask them to repeat."
+    )
+    return [
+        {"type": "text", "text": prompt},
+        {"type": "input_audio", "input_audio": {"data": base64.b64encode(wav_bytes).decode(), "format": "wav"}},
+    ]
 
 def transcribe_wav_gemini(wav_bytes: bytes, api_key: str, model: str = DEFAULT_STT_MODEL, timeout: float = 20.0) -> tuple[str, str]:
     def call(name):
@@ -46,7 +58,7 @@ def transcribe_wav_gemini(wav_bytes: bytes, api_key: str, model: str = DEFAULT_S
     except (KeyError, IndexError, TypeError): text = ""
     return text.strip(), used
 
-def listen_once(router, input_fn=input, voice_registry=None) -> Optional[str]:
+def listen_once(router, input_fn=input, voice_registry=None, direct_audio: bool = False):
     try: value = input_fn("🎤 [Enter=talk, or type text, or exit] > ").strip()
     except (EOFError, KeyboardInterrupt): return None
     if value.lower() in ("exit", "quit"): return None
@@ -66,6 +78,9 @@ def listen_once(router, input_fn=input, voice_registry=None) -> Optional[str]:
                 lang_part = f", preferred_language: {match['preferred_language']}" if match.get("preferred_language") else ""
                 print(f"🪪 Speaker: {match['name']} ({match['confidence']:.2f})", flush=True)
                 speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}{lang_part}] "
+        if direct_audio and not getattr(router, "force_offline", False):
+            return build_direct_audio_content(wav, speaker_prefix)
+        print("⏹️ Transcribing...", flush=True)
         transcript, _ = transcribe_wav_gemini(wav, router.gemini_key, stt_model)
     except (EOFError, KeyboardInterrupt):
         return None

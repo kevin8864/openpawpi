@@ -108,9 +108,16 @@ class HybridLLMRouter:
             reason = "missing GEMINI_API_KEY"
         else:
             reason = "force_offline"
+        ollama_messages = []
+        for m in messages:
+            if isinstance(m.get("content"), list):
+                text_parts = [p.get("text", "") for p in m["content"] if isinstance(p, dict) and p.get("type") == "text"]
+                ollama_messages.append({**m, "content": " ".join(text_parts).strip() or "[Audio input unavailable offline]"})
+            else:
+                ollama_messages.append(m)
         payload = {
             "model": self.ollama_model,
-            "messages": messages,
+            "messages": ollama_messages,
             "stream": False,
             "think": False,
             "options": {"num_predict": 256},

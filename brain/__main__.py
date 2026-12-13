@@ -200,7 +200,7 @@ def main():
         while True:
             try:
                 if args.mic:
-                    user_text = listen_once(router, voice_registry=voice_registry)
+                    user_text = listen_once(router, voice_registry=voice_registry, direct_audio=not args.offline)
                     if user_text is None:
                         break
                 else:
