@@ -12,8 +12,9 @@ Wants=network-online.target
 Type=simple
 User=pi
 WorkingDirectory=${APP_DIR}
-EnvironmentFile=-${APP_DIR}/workspace/.config_gemini_key.sh
 Environment="OPENPAWPI_AUTO_SHUTDOWN=1"
+Environment="XDG_RUNTIME_DIR=/run/user/1000"
+Environment="PYTHONPATH=${APP_DIR}"
 ExecStart=/bin/bash -lc 'source ${APP_DIR}/workspace/.config_gemini_key.sh 2>/dev/null || true; exec ${APP_DIR}/.venv/bin/python3 -m brain.wake_daemon --tts'
 Restart=always
 RestartSec=3
