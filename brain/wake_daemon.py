@@ -145,6 +145,13 @@ def main():
                 print(f"[openpawpi-mode-b] BATTERY ALERT: {alert}", flush=True)
                 if args.tts:
                     speak_local(alert)
+            if 0.5 < v < 6.85 and os.getenv("OPENPAWPI_AUTO_SHUTDOWN", "0") == "1" and sys.platform.startswith("linux"):
+                from autonomy.notifier import send_webhook_notification
+                send_webhook_notification(f"🛑 帕皮电量已低于 6.85V（{v:.2f}V），正在执行安全关机以保护锂电池与 SD 卡！")
+                if args.tts:
+                    speak_local("汪，我真的没电啦，现在安全关机保护自己，充好电再叫我哦！")
+                import subprocess as _sp
+                _sp.run(["sudo", "shutdown", "-h", "now"], check=False)
         except Exception:
             pass
 
