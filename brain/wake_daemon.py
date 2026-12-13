@@ -7,6 +7,7 @@ import os
 import re
 import struct
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Iterable, List, Optional
@@ -85,6 +86,12 @@ def record_vad_utterance(
     wait_start = time.monotonic()
 
     with sounddevice.RawInputStream(samplerate=sample_rate, channels=1, dtype="int16", blocksize=block_frames) as stream:
+        def _battery_poll_loop():
+            while True:
+                time.sleep(60.0)
+                _check_and_announce_battery(mcp)
+
+        threading.Thread(target=_battery_poll_loop, daemon=True).start()
         while True:
             data, _ = stream.read(block_frames)
             raw = bytes(data)
@@ -149,6 +156,12 @@ def main():
             workspace=workspace,
             speaker=(lambda msg: speak_local(msg)) if args.tts else print,
         )
+        def _battery_poll_loop():
+            while True:
+                time.sleep(60.0)
+                _check_and_announce_battery(mcp)
+
+        threading.Thread(target=_battery_poll_loop, daemon=True).start()
         while True:
             try:
                 wav = record_vad_utterance(
