@@ -15,6 +15,7 @@ from .__main__ import play_thinking_chime, speak_local
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
 from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
+from autonomy.notifier import BatteryAlertMonitor
 
 DEFAULT_WAKE_WORDS = ("帕皮", "pawpi", "puppy", "poppy", "hey pawpi", "hey puppy")
 SLEEP_WORDS = ("去睡觉", "休眠", "闭嘴", "安静", "退下", "go to sleep", "sleep mode", "standby")
@@ -126,6 +127,19 @@ def main():
 
     print(f"[openpawpi-mode-b] standby wake_words={load_wake_words(workspace)}", flush=True)
     active = False
+    battery_monitor = BatteryAlertMonitor(low_voltage=7.3, critical_voltage=7.0, cooldown_s=600.0)
+
+    def _check_and_announce_battery(mcp_client):
+        try:
+            st = mcp_client.call("puppy_get_status", {})
+            v = float(st.get("battery_v", 0.0)) if isinstance(st, dict) else 0.0
+            alert = battery_monitor.check(v)
+            if alert:
+                print(f"[openpawpi-mode-b] BATTERY ALERT: {alert}", flush=True)
+                if args.tts:
+                    speak_local(alert)
+        except Exception:
+            pass
 
     with MCPStdioClient(backend=args.backend) as mcp:
         tools = mcp.tools()
@@ -158,6 +172,7 @@ def main():
                     active = True
                     play_thinking_chime()
                     print(f"[openpawpi-mode-b] WAKE ({transcript!r})!", flush=True)
+                    _check_and_announce_battery(mcp)
                     # If user only said wake word, greet and wait for command; else answer immediately
                     if len(transcript.strip()) <= 10:
                         speak_local("汪！我在呢，请说！")
