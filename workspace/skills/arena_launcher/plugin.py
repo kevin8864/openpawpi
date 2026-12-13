@@ -89,6 +89,66 @@ def puppy_start_arena(port: int = 8088, public_tunnel: bool = False) -> Dict[str
     }
 
 
+def puppy_set_arena_toys(
+    enemy_classes: Optional[list[str]] = None,
+    ally_classes: Optional[list[str]] = None,
+    add_enemies: Optional[list[str]] = None,
+    add_allies: Optional[list[str]] = None,
+    remove: Optional[list[str]] = None,
+    port: int = 8088,
+) -> Dict[str, Any]:
+    """Update open-vocabulary YOLO-World enemy/ally toy classes live (or persist to config/toys.json)."""
+    payload: Dict[str, Any] = {"persist": True}
+    if enemy_classes is not None:
+        payload["enemy_classes"] = [str(c).strip().lower() for c in enemy_classes if str(c).strip()]
+    if ally_classes is not None:
+        payload["ally_classes"] = [str(c).strip().lower() for c in ally_classes if str(c).strip()]
+    if add_enemies:
+        payload["add_enemies"] = [str(c).strip().lower() for c in add_enemies if str(c).strip()]
+    if add_allies:
+        payload["add_allies"] = [str(c).strip().lower() for c in add_allies if str(c).strip()]
+    if remove:
+        payload["remove"] = [str(c).strip().lower() for c in remove if str(c).strip()]
+
+    # Try live hot-reload against running AR Arena server first
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/toy_roles",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        pass
+
+    # Fallback: update config/toys.json directly so next launch picks it up
+    arena_dir = _find_arena_dir()
+    if arena_dir is None:
+        return {"ok": False, "error": "AR Arena server not running and OpenPawPi-AR-Arena directory not found"}
+    cfg_path = arena_dir / "config" / "toys.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {"enemy_classes": [], "ally_classes": [], "confidence": 0.12}
+    enemies = list(payload.get("enemy_classes", cfg.get("enemy_classes", [])))
+    allies = list(payload.get("ally_classes", cfg.get("ally_classes", [])))
+    for c in payload.get("add_enemies", []):
+        allies = [a for a in allies if a != c]
+        if c not in enemies:
+            enemies.append(c)
+    for c in payload.get("add_allies", []):
+        enemies = [e for e in enemies if e != c]
+        if c not in allies:
+            allies.append(c)
+    rem = set(payload.get("remove", []))
+    enemies = [e for e in dict.fromkeys(enemies) if e not in rem]
+    allies = [a for a in dict.fromkeys(allies) if a not in rem and a not in enemies]
+    cfg["enemy_classes"] = enemies
+    cfg["ally_classes"] = allies
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {"ok": True, "enemy_classes": enemies, "ally_classes": allies, "hot_reloaded": False}
+
+
 def puppy_stop_arena() -> Dict[str, Any]:
     global _ARENA_PROC, _TUNNEL_PROC, _TUNNEL_URL
     stopped = []
@@ -120,6 +180,22 @@ TOOLS = [
         "description": "Stop the AR Arena battle server and close any temporary Cloudflare public tunnel.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
+    {
+        "name": "puppy_set_arena_toys",
+        "description": "Hot-reload which real-world toys/objects count as Enemies vs. Allies in OpenPawPi AR Arena (YOLO-World open-vocabulary). Always translate user object names to concise English phrases (e.g. 'dinosaur', 'rubber duck', 'lego minifigure', 'toy car', 'water bottle').",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "enemy_classes": {"type": "array", "items": {"type": "string"}, "description": "Replace full list of enemy object names (English)."},
+                "ally_classes": {"type": "array", "items": {"type": "string"}, "description": "Replace full list of ally object names (English)."},
+                "add_enemies": {"type": "array", "items": {"type": "string"}, "description": "Add one or more objects as enemies (and remove from allies if present)."},
+                "add_allies": {"type": "array", "items": {"type": "string"}, "description": "Add one or more objects as allies (and remove from enemies if present)."},
+                "remove": {"type": "array", "items": {"type": "string"}, "description": "Remove objects from both enemy and ally lists."},
+                "port": {"type": "integer", "default": 8088},
+            },
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -129,4 +205,13 @@ def handle(name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]
         return puppy_start_arena(port=int(arguments.get("port", 8088)), public_tunnel=bool(arguments.get("public_tunnel", False)))
     if name == "puppy_stop_arena":
         return puppy_stop_arena()
+    if name == "puppy_set_arena_toys":
+        return puppy_set_arena_toys(
+            enemy_classes=arguments.get("enemy_classes"),
+            ally_classes=arguments.get("ally_classes"),
+            add_enemies=arguments.get("add_enemies"),
+            add_allies=arguments.get("add_allies"),
+            remove=arguments.get("remove"),
+            port=int(arguments.get("port", 8088)),
+        )
     return {"ok": False, "error": f"Unknown tool: {name}"}

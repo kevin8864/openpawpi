@@ -6,3 +6,8 @@ Whenever the user asks to start the AR battle game, play the dinosaur game, or o
 
 Whenever the user asks to stop or exit the game (e.g. "退出游戏", "关闭 AR 对战", "stop the game"):
 1. Call `puppy_stop_arena()` to shut down both the AR Arena server and any temporary Cloudflare tunnel cleanly.
+
+Whenever the user asks to change which real-world toys or objects are enemies vs. allies (e.g. "今天遥控车和乐高小人是敌人", "把泰迪熊设为友军", "把小鸭子改成敌人", "make the water bottle an enemy"):
+1. Translate the object names into concise English open-vocabulary labels (e.g. `"toy car"`, `"lego minifigure"`, `"teddy bear"`, `"rubber duck"`, `"water bottle"`).
+2. Call `puppy_set_arena_toys(add_enemies=..., add_allies=..., remove=...)` (or `enemy_classes` / `ally_classes` if replacing the whole list).
+3. Confirm the updated enemy/ally lineup briefly in the user's language.
