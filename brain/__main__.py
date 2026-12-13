@@ -267,6 +267,20 @@ def main():
                     urllib.request.urlopen(req, timeout=4.0, context=_ssl_context()).close()
                 except Exception:
                     pass
+            # Also pre-warm local Ollama model into RAM (keep_alive=30m) so failover is instant
+            try:
+                import json as _json
+                import urllib.request
+                warm_url = router.ollama_url
+                if warm_url.endswith("/v1/chat/completions"):
+                    warm_url = warm_url[:-20] + "/api/generate"
+                elif warm_url.endswith("/api/chat"):
+                    warm_url = warm_url[:-9] + "/api/generate"
+                body = _json.dumps({"model": router.ollama_model, "prompt": "", "keep_alive": "30m"}).encode()
+                req = urllib.request.Request(warm_url, data=body, headers={"Content-Type": "application/json"})
+                urllib.request.urlopen(req, timeout=20.0).close()
+            except Exception:
+                pass
 
         threading.Thread(target=_prewarm, daemon=True).start()
         skills_dir = workspace / "skills"
