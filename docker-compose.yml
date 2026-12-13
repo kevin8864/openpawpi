@@ -1,0 +1,59 @@
+# docker-compose.yml - OpenPawPi 完整开发环境
+# 包含：OpenPawPi 应用 + Ollama (GLM-Edge)
+#
+# 启动所有服务：docker compose up -d
+# 拉取模型：    docker compose exec ollama ollama pull glm-edge-4b
+# 进入应用：    docker compose exec app bash
+# 运行程序：    docker compose exec app python src/main.py
+# 停止所有：    docker compose down
+
+services:
+  # Ollama LLM 服务
+  ollama:
+    image: ollama/ollama:latest
+    container_name: openpawpi-ollama
+    platform: linux/arm64
+    ports:
+      - "11434:11434"
+    volumes:
+      # 模型持久化存储（避免每次重新下载）
+      - ollama_data:/root/.ollama
+    environment:
+      # 保持模型加载（减少冷启动延迟）
+      - OLLAMA_KEEP_ALIVE=24h
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:11434/api/tags || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # OpenPawPi 应用
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: openpawpi-app
+    platform: linux/arm64
+    volumes:
+      # 挂载本地代码（热更新）
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      # Ollama 地址（使用 Docker 服务名）
+      - OLLAMA_URL=http://ollama:11434
+      - MODEL_NAME=glm-edge-4b
+    depends_on:
+      ollama:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+    # Ollama 模型存储卷
+    # 模型会保存在 Docker volume 中，不会丢失

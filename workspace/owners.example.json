@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "pet_name": "PawPi",
+  "owners": {
+    "KidOwner": {
+      "role": "primary_owner",
+      "permissions": ["rename", "edit_personality", "manage_skills"]
+    },
+    "ParentOwner": {
+      "role": "co_owner",
+      "permissions": ["edit_personality", "manage_skills", "enroll_family", "manage_owners"]
+    }
+  }
+}

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPawPi Sim-to-Real Lab</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111c33; --border:rgba(148,163,184,0.22); --text:#f8fafc; --muted:#94a3b8; --blue:#38bdf8; --green:#34d399; --amber:#fbbf24; --pink:#f472b6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif; background:radial-gradient(circle at top,#172554,#0b1120 60%); color:var(--text); padding:24px 16px 64px; line-height:1.65; }
+    .wrap { max-width:980px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .nav a, .lang-btn { text-decoration:none; color:#cbd5e1; background:rgba(255,255,255,0.06); border:1px solid var(--border); padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; }
+    .lang-btn.active, .lang-btn:hover, .nav a:hover { background:var(--blue); color:#0b1120; border-color:var(--blue); }
+    .hero { text-align:center; padding:26px 18px; border-radius:24px; background:linear-gradient(135deg,rgba(56,189,248,0.14),rgba(52,211,153,0.10)); border:1px solid var(--border); margin-bottom:22px; }
+    .hero h1 { margin:0 0 10px; font-size:32px; }
+    .hero p { margin:0 auto; max-width:740px; color:#cbd5e1; font-size:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; margin-bottom:18px; }
+    .card h2 { margin:0 0 8px; font-size:21px; }
+    .sub { color:var(--muted); margin:0 0 16px; font-size:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    @media (max-width:760px) { .grid-3, .grid-2 { grid-template-columns:1fr; } }
+    .mini { background:rgba(15,23,42,0.75); border:1px solid var(--border); border-radius:14px; padding:15px; }
+    .mini h3 { margin:0 0 6px; font-size:16px; }
+    .mini p, .mini li { color:#cbd5e1; font-size:14px; margin:0; }
+    .mini ul { padding-left:18px; margin:6px 0 0; }
+    .tag-blue { color:var(--blue); } .tag-green { color:var(--green); } .tag-amber { color:var(--amber); } .tag-pink { color:var(--pink); }
+    .lab { background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.35); border-radius:16px; padding:18px; }
+    .slider-row { display:grid; grid-template-columns:160px 1fr 48px; gap:10px; align-items:center; margin-bottom:10px; font-size:14px; }
+    input[type=range] { width:100%; accent-color:var(--blue); }
+    pre { background:#020617; color:#7dd3fc; padding:12px 14px; border-radius:12px; overflow-x:auto; font-size:13px; margin:12px 0 0; border:1px solid rgba(56,189,248,0.2); }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(52,211,153,0.18); color:var(--green); margin-top:8px; }
+    details { background:rgba(15,23,42,0.72); border:1px solid var(--border); border-radius:14px; padding:12px 15px; margin-bottom:10px; }
+    summary { cursor:pointer; font-weight:800; font-size:15px; }
+    details p { color:#cbd5e1; font-size:14px; margin:8px 0 4px; }
+    footer { text-align:center; color:var(--muted); font-size:13px; margin-top:24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="nav">
+        <a id="nav-home" href="index.html" data-i18n="navHome"></a>
+        <a id="nav-arch" href="architecture.html" data-i18n="navArch"></a>
+        <a id="nav-kids" href="kids_guide.html" data-i18n="navKids"></a>
+      </div>
+      <div class="nav">
+        <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+        <button class="lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+        <button class="lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+        <button class="lang-btn" data-lang="de" onclick="setLang('de')">Deutsch</button>
+        <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1 data-i18n="heroTitle"></h1>
+      <p data-i18n="heroSub"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s1Title"></h2>
+      <p class="sub" data-i18n="s1Sub"></p>
+      <div class="grid-3">
+        <div class="mini"><h3 class="tag-amber" data-i18n="c1Title"></h3><p data-i18n="c1Body"></p></div>
+        <div class="mini"><h3 class="tag-blue" data-i18n="c2Title"></h3><p data-i18n="c2Body"></p></div>
+        <div class="mini"><h3 class="tag-green" data-i18n="c3Title"></h3><p data-i18n="c3Body"></p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s2Title"></h2>
+      <p class="sub" data-i18n="s2Sub"></p>
+      <div class="grid-2">
+        <div class="mini"><h3 class="tag-blue" data-i18n="u1Title"></h3><p data-i18n="u1Body"></p></div>
+        <div class="mini"><h3 class="tag-pink" data-i18n="u2Title"></h3><p data-i18n="u2Body"></p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sBcTitle"></h2>
+      <p class="sub" data-i18n="sBcSub"></p>
+      <div class="grid-2">
+        <div class="mini"><h3 class="tag-blue" data-i18n="bc1Title"></h3><p data-i18n="bc1Body"></p></div>
+        <div class="mini"><h3 class="tag-green" data-i18n="bc2Title"></h3><p data-i18n="bc2Body"></p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sEvoTitle"></h2>
+      <p class="sub" data-i18n="sEvoSub"></p>
+      <div class="grid-3">
+        <div class="mini" style="padding:0;overflow:hidden;">
+          <img src="assets/sim2real/rl_stable_trot_evolution.gif" alt="RL Stable Trot Evolution" style="width:100%;display:block;" loading="lazy" />
+          <div style="padding:12px 14px;">
+            <h3 class="tag-blue" data-i18n="e1Title"></h3>
+            <p data-i18n="e1Body"></p>
+          </div>
+        </div>
+        <div class="mini" style="padding:0;overflow:hidden;">
+          <img src="assets/sim2real/rl_push_recovery_evolution.gif" alt="RL Push Recovery Evolution" style="width:100%;display:block;" loading="lazy" />
+          <div style="padding:12px 14px;">
+            <h3 class="tag-green" data-i18n="e2Title"></h3>
+            <p data-i18n="e2Body"></p>
+          </div>
+        </div>
+        <div class="mini" style="padding:0;overflow:hidden;">
+          <img src="assets/sim2real/rl_dash_jump_evolution.gif" alt="RL Dash Jump Evolution" style="width:100%;display:block;" loading="lazy" />
+          <div style="padding:12px 14px;">
+            <h3 class="tag-pink" data-i18n="e3Title"></h3>
+            <p data-i18n="e3Body"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s3Title"></h2>
+      <p class="sub" data-i18n="s3Sub"></p>
+      <div class="lab">
+        <div class="slider-row"><label data-i18n="lblSpeed"></label><input id="sl-speed" type="range" min="0" max="5" step="0.5" value="2.5" oninput="updateLab()" /><span id="v-speed">2.5</span></div>
+        <div class="slider-row"><label data-i18n="lblJump"></label><input id="sl-jump" type="range" min="0" max="5" step="0.5" value="0.5" oninput="updateLab()" /><span id="v-jump">0.5</span></div>
+        <div class="slider-row"><label data-i18n="lblBal"></label><input id="sl-bal" type="range" min="0" max="5" step="0.5" value="2.0" oninput="updateLab()" /><span id="v-bal">2.0</span></div>
+        <div class="badge" id="lab-badge"></div>
+        <pre id="lab-cmd"></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s4Title"></h2>
+      <p class="sub" data-i18n="s4Sub"></p>
+      <details open><summary data-i18n="m1Title"></summary><p data-i18n="m1Body"></p><pre>mjpython -m sim2real.viewer --policy packs/rl_push_recovery/policy.json</pre></details>
+      <details><summary data-i18n="m2Title"></summary><p data-i18n="m2Body"></p><pre>python3 -m sim2real.train_ppo --task dash_jump --steps 90000 --randomize</pre></details>
+      <details><summary data-i18n="m3Title"></summary><p data-i18n="m3Body"></p><pre>python3 -m sim2real.train_ppo --task trot --randomize --weak-leg rb</pre></details>
+      <details><summary data-i18n="m4Title"></summary><p data-i18n="m4Body"></p><pre>python3 -m skills_loader install https://github.com/kevin8864/openpawpi-skills</pre></details>
+    </section>
+
+    <footer data-i18n="footer"></footer>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        navHome: "🏠 首页", navArch: "🏗️ 架构图解", navKids: "🧒 少儿开发指南",
+        heroTitle: "🎮 Sim-to-Real 虚拟游乐场教程",
+        heroSub: "为什么电脑里 30 秒就能教会机器狗冲刺跳跃、抗推不倒？给 10–16 岁小小工程师的强化学习入门指南。",
+        s1Title: "1. 什么是 Sim-to-Real？（用游戏秒懂）",
+        s1Sub: "在现实里摔 1 万次会摔坏舵机；在虚拟物理引擎（MuJoCo）里，小狗 30 秒就能试错 9 万步，摔倒瞬间复活！",
+        c1Title: "① 虚拟游乐场（Sim）", c1Body: "电脑用牛顿力学模拟重力、地面摩擦和 8 个舵机，16 秒就能练 45,000 步，不费电、不伤硬件。",
+        c2Title: "② 奖励与试错（RL）", c2Body: "就像训练真小狗给零食：走得快、站得稳就加分（Reward），摔倒扣分。AI 自己摸索出最棒的步态！",
+        c3Title: "③ 拷进真狗（to-Real）", c3Body: "把练成的 75 KB 肌肉记忆（policy.json）拷到树莓派 5，零 GPU 实时 25–50 Hz 驱动真狗！",
+        s2Title: "2. 电脑怎么知道你的机器狗长什么样？",
+        s2Sub: "只要把机器人的尺寸、重量和关节写成图纸（URDF / MJCF XML），理论上任何刚体机器人都能搬进仿真！",
+        u1Title: "📐 机器人图纸（puppypi.xml）", u1Body: "我们直接读取 PuppyPi 官方开源图纸：轴距 15.6 cm、跨距 8.4 cm、8 个关节限位与 0.5 N·m 扭矩，原汁原味还原。",
+        u2Title: "🛡️ 真机零件不准怎么办？", u2Body: "训练时开启 --randomize（域随机化），让 AI 在轻微偏斜、不同摩擦和单腿无力中练抗造；真机再配 calibration.json 微调。",
+        sBcTitle: "🧠 大脑 vs. ⚡ 小脑：开机如何自动拥有这些反应？",
+        sBcSub: "就像真正的小狗：大脑负责思考“做什么”，小脑负责毫秒级反射“怎么稳稳做到”——两条线开机同时醒来！",
+        bc1Title: "🧠 大脑（Cerebrum · ~1 Hz）", bc1Body: "Gemini / Ollama + MCP 技能库：开机自动扫描 workspace/skills/，负责聊天、查天气、猜区号、认人，并决定什么时候切换动作策略。",
+        bc2Title: "⚡ 小脑（Cerebellum · 25–50 Hz）", bc2Body: "PolicyRunner + SafetyGuard：不经过大模型！每 0.04 秒读取 IMU 姿态与舵机角度，被推自动启动 rl_push_recovery 稳住重心，遇悬崖毫秒急停。",
+        sEvoTitle: "🎬 真实强化学习演进实录（Apple M3 Pro 实测）",
+        sEvoSub: "每张 GIF 完整记录小狗从第 0 步到学会动作的 4 阶段演进与实时 HUD 分数：",
+        e1Title: "#1 稳定小跑 · 57.6 秒练成", e1Body: "157,696 步达标停训：前进 0.001 m → 1.609 m，奖励 95.2 → 179.95（160/160 步稳态不倒）。",
+        e2Title: "#3 抗猛推平衡 · 59.7 秒达峰值", e2Body: "开启 --randomize 随机化：从第 1 推即翻（41/160 步）进化到硬扛全部 4 次猛推（160/160 步），奖励 123.96 → 501.72。",
+        e3Title: "#2 冲刺起跳 · 1,009 万步实测", e3Body: "安全限位 [-1.1, 1.1] rad 下实测：奖励 240.1 → 278.8（冲刺 0.565 m），四脚同时离地最高 2.67 cm。",
+        s3Title: "3. 互动实验台：调出你的专属小狗性格！",
+        s3Sub: "拖动下面 3 个奖励权重滑块，看看你会训练出哪种动作，并生成对应的训练命令：",
+        lblSpeed: "🏃 前冲速度权重", lblJump: "🦘 腾空跳跃权重", lblBal: "🛡️ 抗推平衡权重",
+        bDash: "🔥 预测结果：狂飙冲刺跳（dash_jump）", bBal: "🛡️ 预测结果：被推不倒自平衡（push_recovery）", bTrot: "🐾 预测结果：稳态小跑（trot）",
+        s4Title: "4. 4 关 Sim-to-Real 闯关任务",
+        s4Sub: "在 Mac Mini 本地 3D 调教 + Google Colab 云端加速，一步步成为小小机器人科学家：",
+        m1Title: "第 1 关：在 Mac 上打开 3D 窗口亲手推一推小狗", m1Body: "双击小狗后按住 Ctrl + 右键拖动推它，观察它如何自己找回平衡！",
+        m2Title: "第 2 关：用 --randomize 训练抗造冲刺跳跃", m2Body: "在本地 Mac 或 Google Colab（OpenPawPi_Train_Motion.ipynb）跑 30 秒，生成 policy.json 和 preview.gif。",
+        m3Title: "第 3 关：模拟“腿受过伤”的单腿护航训练", m3Body: "把某条腿力矩降到 50%，看 AI 怎么学会用另外三条健康腿保护受伤的腿走路！",
+        m4Title: "第 4 关：发明你的新绝活并上架社区商店", m4Body: "试试训一个“欢快迎宾跳 / 原地转圈 / 摔倒爬起”，提 PR 上架到 openpawpi-skills 让全球机器狗一起学！",
+        footer: "OpenPawPi Sim-to-Real 互动教程 · 6 国语言支持 · 离线可用"
+      },
+      en: {
+        navHome: "🏠 Home", navArch: "🏗️ Architecture", navKids: "🧒 Builder Guide",
+        heroTitle: "🎮 Sim-to-Real Virtual Playground Guide",
+        heroSub: "How can a robot dog learn to sprint, hop, and recover from pushes in 30 seconds? A hands-on RL guide for young builders (ages 10–16).",
+        s1Title: "1. What is Sim-to-Real? (Think Video Games!)",
+        s1Sub: "Falling 10,000 times on a real robot breaks servos. Inside MuJoCo physics simulation, AI practices 90,000 steps in 30 seconds with instant respawns!",
+        c1Title: "① Virtual Playground (Sim)", c1Body: "Newtonian physics simulates gravity, floor friction, and 8 servos — 45,000 steps in 16 seconds with zero broken parts.",
+        c2Title: "② Treats & Trial-and-Error (RL)", c2Body: "Just like training a real puppy with treats: moving forward and staying upright earn reward points; falling loses points.",
+        c3Title: "③ Copy to Real Robot (to-Real)", c3Body: "Export a tiny 75 KB muscle-memory file (policy.json) and run it at 25–50 Hz on Raspberry Pi 5 CPU — no GPU needed!",
+        s2Title: "2. How Does the Computer Know What PuppyPi Looks Like?",
+        s2Sub: "Write any robot's dimensions, mass, and joints into a blueprint (URDF / MJCF XML), and almost any rigid robot can be simulated!",
+        u1Title: "📐 Robot Blueprint (puppypi.xml)", u1Body: "Derived from PuppyPi's open-source URDF: 15.6 cm wheelbase, 8.4 cm track, 8 pitch joints, and 0.5 N·m torque limits.",
+        u2Title: "🛡️ What If Real Parts Are Worn or Imperfect?", u2Body: "Turn on --randomize (Domain Randomization) so AI practices with slight offsets & slippery floors, then fine-tune per robot with calibration.json.",
+        sBcTitle: "🧠 Cerebrum vs. ⚡ Cerebellum: Always-On Instincts at Boot",
+        sBcSub: "Just like a real dog: the Cerebrum decides WHAT to do, while the Cerebellum handles millisecond reflexes for HOW to stay balanced!",
+        bc1Title: "🧠 Cerebrum (Thinking Brain · ~1 Hz)", bc1Body: "Gemini / Ollama + MCP Skills: auto-loads workspace/skills/ at boot for chatting, weather, quizzes, face/voice ID, and picking which motion policy to run.",
+        bc2Title: "⚡ Cerebellum (Motor Reflex · 25–50 Hz)", bc2Body: "PolicyRunner + SafetyGuard: bypasses the LLM! Reads IMU tilt & joints every 0.04s so rl_push_recovery catches shoves and cliffs trigger instant stops.",
+        sEvoTitle: "🎬 Real RL Training Evolution (Apple M3 Pro Benchmarks)",
+        sEvoSub: "4-stage learning progression from Step 0 to mastered policy with live MuJoCo HUD metrics:",
+        e1Title: "#1 Stable Trot · 57.6s", e1Body: "Auto-stopped at 157,696 steps: distance 0.001 m → 1.609 m, reward 95.2 → 179.95 (160/160 steps).",
+        e2Title: "#3 Push-Recovery · 59.7s peak", e2Body: "With --randomize on: improved from flipping on shove #1 (41/160) to surviving all 4 shoves (160/160), reward 123.96 → 501.72.",
+        e3Title: "#2 Dash & Hop · 10M-step log", e3Body: "Under safe [-1.1, 1.1] rad clamps: reward 240.1 → 278.8 (0.565 m sprint), up to 2.67 cm 4-foot air clearance.",
+        s3Title: "3. Interactive Reward Lab: Design Your Puppy's Style!",
+        s3Sub: "Drag the 3 reward sliders below to see which behavior your AI will invent and copy the exact command:",
+        lblSpeed: "🏃 Sprint Speed", lblJump: "🦘 Hop Height", lblBal: "🛡️ Push Balance",
+        bDash: "🔥 Predicted Policy: Forward Dash & Jump (dash_jump)", bBal: "🛡️ Predicted Policy: Push-Recovery Balance (push_recovery)", bTrot: "🐾 Predicted Policy: Stable Trot (trot)",
+        s4Title: "4. Four Sim-to-Real Missions",
+        s4Sub: "Use local Mac 3D viewer for hands-on testing and Google Colab for zero-setup cloud training:",
+        m1Title: "Mission 1: Open the 3D Window and Push PuppyPi", m1Body: "Double-click the robot, then hold Ctrl + Right-Click drag to shove it and watch it recover!",
+        m2Title: "Mission 2: Train a Rugged Dash-Jump with --randomize", m2Body: "Run locally or in Google Colab (OpenPawPi_Train_Motion.ipynb) in ~30s to export policy.json + preview.gif.",
+        m3Title: "Mission 3: Train Weak-Leg Adaptation", m3Body: "Cut one leg's torque to 50% and watch AI learn to protect the injured leg with the other three!",
+        m4Title: "Mission 4: Invent a New Trick & Publish to openpawpi-skills", m4Body: "Create Play-Bow, Excited Spin, or Self-Righting and share your Motion Policy Pack with the world!",
+        footer: "OpenPawPi Sim-to-Real Guide · 6 Languages · Offline Ready"
+      },
+      ja: {
+        navHome: "🏠 ホーム", navArch: "🏗️ アーキテクチャ", navKids: "🧒 開発ガイド",
+        heroTitle: "🎮 Sim-to-Real 仮想トレーニングガイド",
+        heroSub: "なぜ30秒でロボット犬がダッシュやバランスを覚えられるのか？10〜16歳向けの強化学習入門。",
+        s1Title: "1. Sim-to-Real とは？",
+        s1Sub: "実機で1万回転ぶと壊れますが、MuJoCo 仮想空間なら30秒で9万ステップ練習できます。",
+        c1Title: "① 仮想空間（Sim）", c1Body: "重力・摩擦・8関節を物理計算。16秒で45,000ステップ安全に練習できます。",
+        c2Title: "② ごほうび学習（RL）", c2Body: "前に進み安定すると加点、転ぶと減点。AIが自分で歩き方を見つけます。",
+        c3Title: "③ 実機へ転送（to-Real）", c3Body: "75 KB の policy.json を Pi 5 にコピーし、GPU なしで 25–50 Hz 実行します。",
+        s2Title: "2. ロボットの形をどうやって教える？",
+        s2Sub: "サイズ・重さ・関節を設計図（URDF / MJCF XML）に書けば、どんな剛体ロボットも再現できます。",
+        u1Title: "📐 設計図（puppypi.xml）", u1Body: "公式 URDF から 15.6 cm の車体長・8関節・0.5 N·m トルクを忠実に再現。",
+        u2Title: "🛡️ 部品のズレや摩耗への対策", u2Body: "--randomize で誤差込みの学習を行い、実機は calibration.json で微調整します。",
+        sBcTitle: "🧠 大脳 vs. ⚡ 小脳：起動時から動く仕組み",
+        sBcSub: "本物の犬と同じように、大脳が「何をするか」を考え、小脳がミリ秒単位で「どう安定させるか」を守ります。",
+        bc1Title: "🧠 大脳（思考 · 約1 Hz）", bc1Body: "Gemini / Ollama + MCP スキル：起動時に workspace/skills/ を自動読込し、会話・天気・クイズ・モーション切替を担当します。",
+        bc2Title: "⚡ 小脳（運動反射 · 25–50 Hz）", bc2Body: "PolicyRunner + SafetyGuard：LLM を待たずに 0.04 秒ごとに姿勢を監視し、押されたら即座にバランスを回復します。",
+        sEvoTitle: "🎬 実測 RL 学習進化ギャラリー（Apple M3 Pro）",
+        sEvoSub: "ステップ0の転倒から習得まで4段階の進化とリアルタイム HUD スコアを記録：",
+        e1Title: "#1 安定トロット · 57.6秒", e1Body: "157,696歩で自動達成：前進 0.001 m → 1.609 m、報酬 95.2 → 179.95（160/160歩）。",
+        e2Title: "#3 耐衝撃バランス · 59.7秒ピーク", e2Body: "--randomize 有効：1回目で転倒（41/160歩）から4回連続耐える（160/160歩）へ進化、報酬 123.96 → 501.72。",
+        e3Title: "#2 ダッシュ＆ホップ · 1,009万歩実測", e3Body: "安全制限 [-1.1, 1.1] rad で報酬 240.1 → 278.8（0.565 m 疾走）、4脚同時離地 最大 2.67 cm。",
+        s3Title: "3. インタラクティブ報酬ラボ",
+        s3Sub: "スライダーを動かしてAIが覚える動きとコマンドを試しましょう：",
+        lblSpeed: "🏃 前進スピード", lblJump: "🦘 ジャンプ高さ", lblBal: "🛡️ 耐押しバランス",
+        bDash: "🔥 予測ポリシー：ダッシュ＆ジャンプ（dash_jump）", bBal: "🛡️ 予測ポリシー：耐押しバランス（push_recovery）", bTrot: "🐾 予測ポリシー：安定トロット（trot）",
+        s4Title: "4. 4つの Sim-to-Real ミッション",
+        s4Sub: "Mac の 3D ビューアと Google Colab を組み合わせて挑戦しよう：",
+        m1Title: "ミッション 1：3D 画面でロボット犬を押してみる", m1Body: "ダブルクリック後、Ctrl + 右ドラッグで押してバランス回復を観察！",
+        m2Title: "ミッション 2：--randomize でダッシュジャンプを学習", m2Body: "ローカルまたは Google Colab で約30秒学習し、policy.json と GIF を出力。",
+        m3Title: "ミッション 3：片脚が弱い状態の適応学習", m3Body: "1本の脚の力を50%に落とし、残り3本で支える動きを学習させます。",
+        m4Title: "ミッション 4：オリジナル技を openpawpi-skills で公開", m4Body: "回転や起き上がりなど新しい技を作って世界中の仲間と共有しよう！",
+        footer: "OpenPawPi Sim-to-Real ガイド · 6言語対応 · オフライン利用可"
+      },
+      es: {
+        navHome: "🏠 Inicio", navArch: "🏗️ Arquitectura", navKids: "🧒 Guía Inicial",
+        heroTitle: "🎮 Guía Interactiva Sim-to-Real",
+        heroSub: "¿Cómo aprende un perro robot a correr, saltar y equilibrarse en 30 segundos? Guía práctica de aprendizaje por refuerzo (10–16 años).",
+        s1Title: "1. ¿Qué es Sim-to-Real?",
+        s1Sub: "Caerse 10,000 veces en el mundo real rompería los servos. En MuJoCo la IA practica 90,000 pasos en 30 segundos sin daños.",
+        c1Title: "① Parque Virtual (Sim)", c1Body: "Física real de gravedad, fricción y 8 articulaciones: 45,000 pasos en 16 segundos.",
+        c2Title: "② Premios y Ensayo (RL)", c2Body: "Como premiar a un cachorro: avanzar y mantenerse recto suma puntos; caerse resta.",
+        c3Title: "③ Al Robot Real (to-Real)", c3Body: "Exporta un archivo policy.json de 75 KB que corre a 25–50 Hz en Raspberry Pi 5 sin GPU.",
+        s2Title: "2. ¿Cómo sabe la computadora cómo es PuppyPi?",
+        s2Sub: "Escribiendo medidas, masa y articulaciones en un plano (URDF / MJCF XML), casi cualquier robot rígido puede simularse.",
+        u1Title: "📐 Plano del Robot (puppypi.xml)", u1Body: "Basado en el URDF oficial: 15.6 cm entre ejes, 8 articulaciones y límite de 0.5 N·m.",
+        u2Title: "🛡️ ¿Y si las piezas reales no son perfectas?", u2Body: "Usa --randomize (aleatorización de dominio) para entrenar resistencia y calibration.json en el robot.",
+        sBcTitle: "🧠 Cerebro vs. ⚡ Cerebelo: Instintos al Encender",
+        sBcSub: "Igual que un perro real: el cerebro decide QUÉ hacer y el cerebelo controla en milisegundos CÓMO mantener el equilibrio.",
+        bc1Title: "🧠 Cerebro (Pensamiento · ~1 Hz)", bc1Body: "Gemini / Ollama + Habilidades MCP: carga automáticamente workspace/skills/ al encender para conversar, clima, juegos y elegir políticas.",
+        bc2Title: "⚡ Cerebelo (Reflejos · 25–50 Hz)", bc2Body: "PolicyRunner + SafetyGuard: sin esperar al LLM, lee el IMU cada 0.04s para resistir empujones y frenar ante bordes.",
+        sEvoTitle: "🎬 Evolución Real de Entrenamiento RL (Apple M3 Pro)",
+        sEvoSub: "Progresión en 4 fases desde el paso 0 hasta la política aprendida con métricas HUD:",
+        e1Title: "#1 Trote Estable · 57.6s", e1Body: "157,696 pasos: distancia 0.001 m → 1.609 m, recompensa 95.2 → 179.95 (160/160 pasos).",
+        e2Title: "#3 Anti-Empujón · 59.7s pico", e2Body: "Con --randomize: de caer en el 1er empujón (41/160) a resistir los 4 empujones (160/160), recompensa 123.96 → 501.72.",
+        e3Title: "#2 Sprint y Salto · 10M pasos", e3Body: "Con límites seguros [-1.1, 1.1] rad: recompensa 240.1 → 278.8 (0.565 m sprint), hasta 2.67 cm de salto.",
+        s3Title: "3. Laboratorio de Recompensas Interactivo",
+        s3Sub: "Mueve los 3 controles para diseñar el estilo de tu perro robot:",
+        lblSpeed: "🏃 Velocidad", lblJump: "🦘 Altura de Salto", lblBal: "🛡️ Equilibrio",
+        bDash: "🔥 Política prevista: Carrera y Salto (dash_jump)", bBal: "🛡️ Política prevista: Equilibrio Antiempuje (push_recovery)", bTrot: "🐾 Política prevista: Trote Estable (trot)",
+        s4Title: "4. Cuatro Misiones Sim-to-Real",
+        s4Sub: "Combina el visor 3D local en Mac con Google Colab en la nube:",
+        m1Title: "Misión 1: Abre el visor 3D y empuja a PuppyPi", m1Body: "Haz doble clic y mantén Ctrl + clic derecho para empujarlo y ver cómo se equilibra.",
+        m2Title: "Misión 2: Entrena un salto rápido con --randomize", m2Body: "Ejecuta en tu Mac o Google Colab en 30s para generar policy.json y preview.gif.",
+        m3Title: "Misión 3: Adaptación con una pata débil", m3Body: "Reduce al 50% la fuerza de una pata y observa cómo las otras tres la protegen.",
+        m4Title: "Misión 4: Publica tu truco en openpawpi-skills", m4Body: "Crea giros o levantarse tras caer y compártelo con toda la comunidad.",
+        footer: "Guía Sim-to-Real OpenPawPi · 6 Idiomas · Uso Offline"
+      },
+      de: {
+        navHome: "🏠 Start", navArch: "🏗️ Architektur", navKids: "🧒 Einsteiger-Guide",
+        heroTitle: "🎮 Sim-to-Real Interaktiver Guide",
+        heroSub: "Wie lernt ein Roboterhund in 30 Sekunden zu sprinten und Stöße abzufangen? Einsteiger-Guide für 10–16 Jahre.",
+        s1Title: "1. Was ist Sim-to-Real?",
+        s1Sub: "10.000 Stürze in echt würden Servos zerstören. In MuJoCo trainiert die KI 90.000 Schritte in 30 Sekunden gefahrlos.",
+        c1Title: "① Virtueller Spielplatz (Sim)", c1Body: "Echte Physik mit Schwerkraft, Reibung und 8 Gelenken — 45.000 Schritte in 16 Sekunden.",
+        c2Title: "② Belohnung & Lernen (RL)", c2Body: "Wie Leckerlis für einen Welpen: Vorwärtslaufen und Balance geben Punkte, Hinfallen kostet Punkte.",
+        c3Title: "③ Auf den echten Hund (to-Real)", c3Body: "Eine 75 KB policy.json läuft ohne GPU mit 25–50 Hz direkt auf dem Raspberry Pi 5.",
+        s2Title: "2. Woher kennt der Computer PuppyPi?",
+        s2Sub: "Mit Maßen, Gewicht und Gelenken in einem Bauplan (URDF / MJCF XML) lässt sich fast jeder Roboter simulieren.",
+        u1Title: "📐 Roboter-Bauplan (puppypi.xml)", u1Body: "Direkt aus dem offiziellen URDF: 15,6 cm Radstand, 8 Gelenke und 0,5 N·m Drehmoment.",
+        u2Title: "🛡️ Was, wenn echte Teile ungenau sind?", u2Body: "Nutze --randomize (Domain Randomization) beim Training und calibration.json auf dem Roboter.",
+        sBcTitle: "🧠 Großhirn vs. ⚡ Kleinhirn: Sofort aktiv beim Start",
+        sBcSub: "Wie bei einem echten Hund: Das Großhirn entscheidet WAS getan wird, das Kleinhirn regelt in Millisekunden WIE das Gleichgewicht hält.",
+        bc1Title: "🧠 Großhirn (Denken · ~1 Hz)", bc1Body: "Gemini / Ollama + MCP-Skills: lädt workspace/skills/ automatisch beim Start für Gespräche, Wetter, Quiz und Policy-Wechsel.",
+        bc2Title: "⚡ Kleinhirn (Reflexe · 25–50 Hz)", bc2Body: "PolicyRunner + SafetyGuard: ohne LLM-Verzögerung prüft es alle 0,04s den IMU-Sensor und fängt Stöße sofort ab.",
+        sEvoTitle: "🎬 Echte RL-Trainingsentwicklung (Apple M3 Pro)",
+        sEvoSub: "4-Stufen-Lernverlauf von Schritt 0 bis zur gelernten Bewegung mit Live-HUD:",
+        e1Title: "#1 Stabiler Trab · 57,6s", e1Body: "157.696 Schritte: Distanz 0,001 m → 1,609 m, Belohnung 95,2 → 179,95 (160/160 Schritte).",
+        e2Title: "#3 Stoß-Balance · 59,7s Bestwert", e2Body: "Mit --randomize: von 41/160 auf 160/160 Schritte über alle 4 Stöße, Belohnung 123,96 → 501,72.",
+        e3Title: "#2 Sprint & Sprung · 10M Schritte", e3Body: "Sichere Gelenkgrenzen [-1,1, 1,1] rad: Belohnung 240,1 → 278,8 (0,565 m Sprint), bis 2,67 cm Sprunghöhe.",
+        s3Title: "3. Interaktives Belohnungs-Labor",
+        s3Sub: "Verschiebe die 3 Regler und sieh, welche Gangart deine KI erfindet:",
+        lblSpeed: "🏃 Sprint-Tempo", lblJump: "🦘 Sprunghöhe", lblBal: "🛡️ Balance-Schutz",
+        bDash: "🔥 Ergebnis: Sprint & Sprung (dash_jump)", bBal: "🛡️ Ergebnis: Stoßfeste Balance (push_recovery)", bTrot: "🐾 Ergebnis: Stabiler Trab (trot)",
+        s4Title: "4. Vier Sim-to-Real Missionen",
+        s4Sub: "Nutze den lokalen 3D-Viewer auf dem Mac und Google Colab in der Cloud:",
+        m1Title: "Mission 1: 3D-Fenster öffnen und PuppyPi anstupsen", m1Body: "Doppelklick + Ctrl + Rechtsklick ziehen, um ihn anzuschubsen und die Balance zu testen.",
+        m2Title: "Mission 2: Robusten Sprint mit --randomize trainieren", m2Body: "In 30 Sekunden lokal oder in Google Colab policy.json und preview.gif erzeugen.",
+        m3Title: "Mission 3: Anpassung bei schwachem Bein", m3Body: "Reduziere ein Bein auf 50% Kraft und beobachte, wie die anderen drei ausgleichen.",
+        m4Title: "Mission 4: Eigenen Trick in openpawpi-skills teilen", m4Body: "Erfinde neue Tricks wie Drehen oder Aufstehen und teile dein Motion Pack!",
+        footer: "OpenPawPi Sim-to-Real Guide · 6 Sprachen · Offline nutzbar"
+      },
+      fr: {
+        navHome: "🏠 Accueil", navArch: "🏗️ Architecture", navKids: "🧒 Guide Débutant",
+        heroTitle: "🎮 Guide Interactif Sim-to-Real",
+        heroSub: "Comment un chien robot apprend-il à sprinter et garder l'équilibre en 30 secondes ? Guide pratique d'IA pour les 10–16 ans.",
+        s1Title: "1. Qu'est-ce que le Sim-to-Real ?",
+        s1Sub: "Tomber 10 000 fois en vrai casserait les moteurs. Dans MuJoCo, l'IA s'entraîne 90 000 pas en 30 secondes sans risque.",
+        c1Title: "① Terrain Virtuel (Sim)", c1Body: "Gravité, friction et 8 articulations réalistes : 45 000 pas en 16 secondes.",
+        c2Title: "② Récompenses (RL)", c2Body: "Comme dresser un chiot : avancer et rester droit rapportent des points ; tomber en retire.",
+        c3Title: "③ Sur le Vrai Robot (to-Real)", c3Body: "Un fichier policy.json de 75 Ko tourne à 25–50 Hz sur Raspberry Pi 5 sans GPU.",
+        s2Title: "2. Comment l'ordinateur connaît-il PuppyPi ?",
+        s2Sub: "En décrivant dimensions, masse et articulations (URDF / MJCF XML), presque tout robot rigide peut être simulé.",
+        u1Title: "📐 Plan du Robot (puppypi.xml)", u1Body: "Issu de l'URDF officiel : empattement 15,6 cm, 8 articulations et couple de 0,5 N·m.",
+        u2Title: "🛡️ Et si les pièces réelles ont du jeu ?", u2Body: "Activez --randomize (randomisation de domaine) puis ajustez finement avec calibration.json.",
+        sBcTitle: "🧠 Cerveau vs. ⚡ Cervelet : Réflexes dès le Démarrage",
+        sBcSub: "Comme un vrai chien : le cerveau décide QUOI faire et le cervelet gère en millisecondes COMMENT rester en équilibre.",
+        bc1Title: "🧠 Cerveau (Réflexion · ~1 Hz)", bc1Body: "Gemini / Ollama + Compétences MCP : charge automatiquement workspace/skills/ au démarrage pour discuter, consulter la météo et changer de politique.",
+        bc2Title: "⚡ Cervelet (Réflexes · 25–50 Hz)", bc2Body: "PolicyRunner + SafetyGuard : sans attendre le LLM, lit l'IMU toutes les 0,04s pour résister aux poussées et stopper au bord d'une marche.",
+        sEvoTitle: "🎬 Évolution Réelle d'Entraînement RL (Apple M3 Pro)",
+        sEvoSub: "Progression en 4 étapes du pas 0 à la politique apprise avec scores HUD en direct :",
+        e1Title: "#1 Trot Stable · 57,6s", e1Body: "157 696 pas : distance 0,001 m → 1,609 m, score 95,2 → 179,95 (160/160 pas).",
+        e2Title: "#3 Anti-Chute · 59,7s pic", e2Body: "Avec --randomize : de 41/160 à 160/160 pas sur les 4 poussées, score 123,96 → 501,72.",
+        e3Title: "#2 Sprint & Saut · 10M pas", e3Body: "Limites sûres [-1,1, 1,1] rad : score 240,1 → 278,8 (sprint 0,565 m), jusqu'à 2,67 cm de saut.",
+        s3Title: "3. Labo Interactif de Récompenses",
+        s3Sub: "Déplacez les 3 curseurs pour concevoir le style de votre robot :",
+        lblSpeed: "🏃 Vitesse", lblJump: "🦘 Hauteur de Saut", lblBal: "🛡️ Équilibre",
+        bDash: "🔥 Politique prévue : Sprint & Saut (dash_jump)", bBal: "🛡️ Politique prévue : Équilibre Anti-Poussée (push_recovery)", bTrot: "🐾 Politique prévue : Trot Stable (trot)",
+        s4Title: "4. Quatre Missions Sim-to-Real",
+        s4Sub: "Combinez la vue 3D locale sur Mac et Google Colab dans le cloud :",
+        m1Title: "Mission 1 : Ouvrir la vue 3D et pousser PuppyPi", m1Body: "Double-cliquez puis Ctrl + clic droit pour le pousser et observer son équilibre.",
+        m2Title: "Mission 2 : Entraîner un sprint robuste avec --randomize", m2Body: "Lancez en local ou sur Google Colab en 30s pour créer policy.json et preview.gif.",
+        m3Title: "Mission 3 : Adaptation avec une patte affaiblie", m3Body: "Réduisez une patte à 50% de force et regardez les trois autres compenser.",
+        m4Title: "Mission 4 : Publier votre tour sur openpawpi-skills", m4Body: "Inventez de nouveaux tours et partagez votre Motion Pack avec la communauté !",
+        footer: "Guide Sim-to-Real OpenPawPi · 6 Langues · Hors-ligne"
+      }
+    };
+    let currentLang = "en";
+    function updateLab() {
+      const sp = parseFloat(document.getElementById("sl-speed").value);
+      const jp = parseFloat(document.getElementById("sl-jump").value);
+      const bl = parseFloat(document.getElementById("sl-bal").value);
+      document.getElementById("v-speed").textContent = sp.toFixed(1);
+      document.getElementById("v-jump").textContent = jp.toFixed(1);
+      document.getElementById("v-bal").textContent = bl.toFixed(1);
+      const t = I18N[currentLang];
+      let task = "trot", badge = t.bTrot;
+      if (jp >= 2.5 || sp >= 3.5) { task = "dash_jump"; badge = t.bDash; }
+      else if (bl >= 3.0 && sp <= 1.5) { task = "push_recovery"; badge = t.bBal; }
+      document.getElementById("lab-badge").textContent = badge;
+      document.getElementById("lab-cmd").textContent =
+        `python3 -m sim2real.train_ppo --task ${task} --steps 80000 --randomize\n# reward = ${sp.toFixed(1)}*fwd_vel + ${jp.toFixed(1)}*jump + ${bl.toFixed(1)}*upright`;
+    }
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "en";
+      currentLang = lang;
+      localStorage.setItem("openpawpi_lang", lang);
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (t[k] !== undefined) el.textContent = t[k]; });
+      document.getElementById("nav-home").href = "index.html?lang=" + lang;
+      document.getElementById("nav-arch").href = "architecture.html?lang=" + lang;
+      document.getElementById("nav-kids").href = "kids_guide.html?lang=" + lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      updateLab();
+    }
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    const saved = localStorage.getItem("openpawpi_lang");
+    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+    setLang(urlLang || saved || (I18N[nav] ? nav : "en"));
+  </script>
+</body>
+</html>

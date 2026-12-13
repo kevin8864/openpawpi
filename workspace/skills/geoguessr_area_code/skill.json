@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "geoguessr_area_code",
+  "name": "GeoGuessr US Area Code Challenge",
+  "version": "1.0.0",
+  "description": "Interactive US telephone area code & city/state guessing game with hints, scoring, and celebration streaks.",
+  "author": "OpenPawPi Community",
+  "permissions": ["voice", "motion", "memory"],
+  "tags": ["game", "geography", "kids", "trivia", "template"],
+  "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
+  "min_openpawpi_version": "0.2.0"
+}

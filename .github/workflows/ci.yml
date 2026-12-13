@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit tests
+        run: |
+          python3 -m unittest tests/test_mcp_server.py tests/test_mcp_wave3.py tests/test_brain_router.py tests/test_sync_deploy.py tests/test_vision_faces.py tests/test_audio_player.py tests/test_autonomy.py tests/test_hot_reload.py tests/test_skill_packaging.py tests/test_geoguessr_skill.py tests/test_mac_tts.py -v
+
+      - name: Check deploy shell scripts
+        run: |
+          bash -n deploy/install_pi5.sh deploy/deploy_to_pi5.sh
+
+      - name: Verify MCP stdio round-trip
+        run: |
+          python3 -c '
+          from brain.voice_bridge import MCPStdioClient
+          with MCPStdioClient(backend="mock") as mcp:
+              tools = mcp.tools()
+              assert len(tools) >= 7, f"expected >=7 tools, got {len(tools)}"
+              res = mcp.call("puppy_express_emotion", {"emotion": "happy"})
+              assert "wave" in str(res), f"unexpected result: {res}"
+          print("MCP stdio E2E OK")
+          '

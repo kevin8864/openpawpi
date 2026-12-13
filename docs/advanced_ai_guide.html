@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPawPi Advanced AI Robotics Guide</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #111827; --panel2: #1e293b;
+      --ink: #f8fafc; --muted: #94a3b8;
+      --cyan: #22d3ee; --purple: #a78bfa; --green: #34d399; --amber: #fbbf24; --red: #f87171;
+      --border: rgba(148, 163, 184, 0.22); --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at 80% 10%, #2e1065 0%, #0b1020 48%, #070b14 100%);
+      color: var(--ink); line-height: 1.7;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 80px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-btn {
+      text-decoration: none; cursor: pointer; background: var(--panel2); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700;
+    }
+    .pill-btn:hover, .pill-btn.active { border-color: var(--cyan); color: var(--cyan); }
+    .hero { background: linear-gradient(135deg, rgba(167,139,250,0.18), rgba(34,211,238,0.15)); border: 1px solid rgba(167,139,250,0.4); border-radius: 26px; padding: 32px; margin-bottom: 26px; }
+    .badge { display: inline-block; background: rgba(34,211,238,0.18); color: var(--cyan); padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; margin-bottom: 10px; }
+    .hero h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; }
+    .hero p { margin: 0; color: #cbd5e1; max-width: 780px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; margin-bottom: 24px; }
+    .card h2 { margin: 0 0 6px; font-size: 22px; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .tool-card { background: var(--panel2); border: 2px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; transition: all 0.2s; }
+    .tool-card:hover, .tool-card.active { border-color: var(--cyan); transform: translateY(-3px); }
+    .tool-icon { font-size: 32px; margin-bottom: 6px; }
+    .tool-name { font-weight: 800; font-size: 16px; }
+    .tool-stage { font-size: 12px; color: var(--cyan); font-weight: 700; margin-bottom: 6px; }
+    .tool-desc { font-size: 13px; color: #cbd5e1; }
+    .detail-box { margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: #0f172a; border-left: 4px solid var(--purple); font-size: 14.5px; color: #e2e8f0; }
+    details.mission { margin-top: 12px; background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
+    details.mission[open] { border-color: var(--cyan); }
+    details.mission summary { cursor: pointer; font-weight: 800; font-size: 14.5px; color: var(--cyan); list-style: none; }
+    details.mission summary::-webkit-details-marker { display: none; }
+    .mission-body { margin-top: 12px; font-size: 14px; color: #cbd5e1; }
+    .mission-body ol { margin: 6px 0 10px; padding-left: 20px; }
+    .challenge-pill { background: rgba(251, 191, 36, 0.14); border-left: 4px solid var(--amber); padding: 10px 14px; border-radius: 10px; font-size: 13.5px; color: #fde68a; margin-top: 8px; }
+    .prompt-box { border-radius: 16px; padding: 18px; border: 2px solid var(--border); background: var(--panel2); }
+    .prompt-bad { border-color: rgba(248,113,113,0.5); }
+    .prompt-good { border-color: rgba(52,211,153,0.55); }
+    .prompt-tag { font-size: 12.5px; font-weight: 800; margin-bottom: 8px; }
+    pre { background: #020617; color: #e2e8f0; padding: 14px; border-radius: 12px; overflow-x: auto; font-size: 13px; margin: 8px 0 0; white-space: pre-wrap; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+    .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; padding: 16px; background: #0f172a; border-radius: 16px; border: 1px solid var(--border); }
+    .flow-step { background: var(--panel2); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-weight: 800; font-size: 13.5px; }
+    .flow-arrow { color: var(--cyan); font-weight: 900; }
+    .rule-list { margin: 18px 0 0; padding-left: 20px; color: #cbd5e1; }
+    .rule-list li { margin-bottom: 8px; }
+    code { background: #020617; color: #7dd3fc; padding: 2px 6px; border-radius: 6px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="font-weight:800; font-size:17px;">⚡ OpenPawPi · Advanced AI Dev</div>
+      <div class="nav-group">
+        <button class="pill-btn lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+        <button class="pill-btn lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+        <button class="pill-btn lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+        <button class="pill-btn lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+        <button class="pill-btn lang-btn" data-lang="de" onclick="setLang('de')">Deutsch</button>
+        <button class="pill-btn lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
+        <a class="pill-btn" id="nav-home" href="index.html" data-i18n="navHome"></a>
+        <a class="pill-btn" id="nav-kids" href="kids_guide.html" data-i18n="navKids"></a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="badge" data-i18n="badge"></div>
+      <h1 data-i18n="heroTitle"></h1>
+      <p data-i18n="heroSub"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s1Title"></h2>
+      <p class="sub" data-i18n="s1Sub"></p>
+      <div class="grid-3">
+        <div class="tool-card active" onclick="showTool('vscode', this)">
+          <div class="tool-stage">STAGE 1</div>
+          <div class="tool-icon">💻</div>
+          <div class="tool-name">VSCode + Python</div>
+          <div class="tool-desc" data-i18n="t1Desc"></div>
+        </div>
+        <div class="tool-card" onclick="showTool('agy', this)">
+          <div class="tool-stage">STAGE 2</div>
+          <div class="tool-icon">🌌</div>
+          <div class="tool-name">VSCode + AGY (Gemini)</div>
+          <div class="tool-desc" data-i18n="t2Desc"></div>
+        </div>
+        <div class="tool-card" onclick="showTool('orca', this)">
+          <div class="tool-stage">STAGE 3</div>
+          <div class="tool-icon">🐋</div>
+          <div class="tool-name">Orca Multi-Agent</div>
+          <div class="tool-desc" data-i18n="t3Desc"></div>
+        </div>
+      </div>
+      <div class="detail-box" id="tool-detail"></div>
+
+      <div style="margin-top:18px;">
+        <details class="mission">
+          <summary data-i18n="m1Sum"></summary>
+          <div class="mission-body" data-i18n-html="m1Body"></div>
+        </details>
+        <details class="mission">
+          <summary data-i18n="m2Sum"></summary>
+          <div class="mission-body" data-i18n-html="m2Body"></div>
+        </details>
+        <details class="mission">
+          <summary data-i18n="m3Sum"></summary>
+          <div class="mission-body" data-i18n-html="m3Body"></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s2Title"></h2>
+      <p class="sub" data-i18n="s2Sub"></p>
+      <div class="grid-2">
+        <div class="prompt-box prompt-bad">
+          <div class="prompt-tag" style="color:var(--red);" data-i18n="badTag"></div>
+          <pre data-i18n="badPrompt"></pre>
+        </div>
+        <div class="prompt-box prompt-good">
+          <div class="prompt-tag" style="color:var(--green);" data-i18n="goodTag"></div>
+          <pre data-i18n="goodPrompt"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s3Title"></h2>
+      <p class="sub" data-i18n="s3Sub"></p>
+      <div class="flow" data-i18n-html="flowHtml"></div>
+      <ul class="rule-list">
+        <li data-i18n-html="r1"></li>
+        <li data-i18n-html="r2"></li>
+        <li data-i18n-html="r3"></li>
+      </ul>
+    </section>
+
+    <footer data-i18n="footer"></footer>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        navHome: "🏠 首页", navKids: "🧒 入门指南",
+        badge: "🚀 10–16 岁青少年进阶 · AI 机器人开发",
+        heroTitle: "进阶指南：在 VSCode 里用 AGY (Gemini) 与 Orca 打造更强的帕皮",
+        heroSub: "当你能独立写出 Python 的 if/else、循环、字典和函数，恭喜你！现在你就是「项目主控」——不用换编辑器，直接在 VSCode 里启用 AGY (Gemini)，再进阶到 Orca 多 Agent 协作。",
+        s1Title: "🧭 一、从新手到 AI 架构师的 3 阶工具箱（点击查看）",
+        s1Sub: "不要跳过第一阶！先在 VSCode 里打牢 Python 内功，再在同一个 VSCode 里解锁 AGY (Gemini)，最后进阶 Orca 多 Agent 并行开发。",
+        t1Desc: "亲手写 if/else、函数、字典与测试，真正看懂代码",
+        t2Desc: "不用换软件！直接在 VSCode 里请 AGY 解释报错、写插件、跑测试",
+        t3Desc: "同时开多个 Worktree，让多个 AI 并行开发 + 交叉 Code Review",
+        tools: {
+          vscode: "<strong>💻 Stage 1 · VSCode + Python 基础</strong>：打牢编程内功——变量、列表/字典、<code>if/else</code>、循环、函数与读懂报错堆栈。",
+          agy: "<strong>🌌 Stage 2 · VSCode + Antigravity（AGY + Gemini）</strong>：零切换成本，直接在熟悉的 VSCode 里运行！既能当老师逐行解释报错，又能一起规划架构、写热加载插件、跑 <code>unittest</code> 与容器验证。",
+          orca: "<strong>🐋 Stage 3 · Orca 多 Agent 并行开发</strong>：像指挥一支工程小队！在 Orca 里同时开多个隔离的 Git Worktree，让不同 AI 并行写代码、互相 Code Review，再推送 CI 合并。"
+        },
+        m1Sum: "📖 展开实操任务 1（Stage 1 · VSCode + Python）：写一个情绪→动作映射字典",
+        m1Body: "<ol><li>在 VSCode 打开 <code>OpenPawPi</code>，新建 <code>my_mood_map.py</code>。</li><li>用 <code>dict</code> 和 <code>if/else</code> 把 3 种心情（<code>happy</code>/<code>sleepy</code>/<code>curious</code>）映射到 <code>create_backend('mock').run_action(...)</code>。</li><li>在终端运行 <code>python3 my_mood_map.py</code> 并打印 <code>puppy.get_status()</code>。</li></ol><div class='challenge-pill'>🌟 <strong>探索挑战</strong>：如果用户输入了字典里没有的心情，怎么写安全兜底才不会报错崩溃？</div>",
+        m2Sum: "📖 展开实操任务 2（Stage 2 · VSCode + AGY Gemini）：热加载你的第一个技能插件",
+        m2Body: "<ol><li>直接在 VSCode 里让 AGY (Gemini) 逐行解释 <code>tests/test_audio_player.py</code>。</li><li>用「目标 + 边界 + 验收」三段式 Prompt 让 AGY 帮你创建 <code>workspace/skills/hello_trick/plugin.py</code>。</li><li>运行 <code>python3 -m unittest tests/test_hot_reload.py -v</code>，并在 Mock 模式调用 <code>puppy_reload</code> 零重启生效！</li></ol><div class='challenge-pill'>🌟 <strong>探索挑战</strong>：帕皮运行中改一下 <code>plugin.py</code> 返回的台词，再喊一次 <code>puppy_reload</code>，看看是不是立刻变了！</div>",
+        m3Sum: "📖 展开实操任务 3（Stage 3 · Orca 多 Agent）：并行 Worktree + 交叉 Code Review",
+        m3Body: "<ol><li>为新功能开一个独立 Worktree 分支（绝不直接改 <code>main</code>）。</li><li>让 Worker A 实现功能并写单测，再让 Worker B 只读审查 <code>git diff main..分支名</code>。</li><li>修完 P0/P1 问题后 push 到 GitHub，等 CI 全绿再合并并清理 Worktree。</li></ol><div class='challenge-pill'>🌟 <strong>探索挑战</strong>：对比第二个 AI 审出了哪些第一个 AI 没注意到的边界 bug——这就是专业团队必须做 Code Review 的原因！</div>",
+        s2Title: "🎯 二、怎么给 AGY (Gemini) 写高质量工程 Prompt？",
+        s2Sub: "高手和普通用户的最大区别：不让 AI 瞎猜，而是说清「目标 + 边界 + 怎么验证」。",
+        badTag: "❌ 模糊 Prompt（容易写崩）", badPrompt: "帮我给机器狗加一个唱歌功能。",
+        goodTag: "✅ 工程师级 Prompt（AGY / Gemini 最爱）",
+        goodPrompt: "在 workspace/skills/dinosaur_song/ 新增热加载插件 plugin.py：\n1. 提供工具 play_dino_song，播放 workspace/audio/dino.wav 并做 wave 动作；\n2. 找不到音频时返回友好错误，不能崩溃；\n3. 补齐 unittest 并运行通过，不修改其他目录。",
+        s3Title: "🛡️ 三、专业工程工作流（Orca + AGY + GitHub）",
+        s3Sub: "AI 写代码再快，也要守住工程纪律：隔离开发 → 独立审查 → 自动测试 → 合并热加载。",
+        flowHtml: "<div class='flow-step'>1. 🌿 开 Worktree</div><div class='flow-arrow'>→</div><div class='flow-step'>2. 🤖 AI 实现+单测</div><div class='flow-arrow'>→</div><div class='flow-step'>3. 🔍 AI Code Review</div><div class='flow-arrow'>→</div><div class='flow-step'>4. ☁️ Push &amp; CI</div><div class='flow-arrow'>→</div><div class='flow-step'>5. 🧹 合并清理</div><div class='flow-arrow'>→</div><div class='flow-step'>6. ⚡ 喊帕皮 Reload</div>",
+        r1: "<strong>主控原则 1：读懂 Diff 再合并</strong> — 永远不要闭着眼睛把 AI 写的代码直接合并进 <code>main</code>。",
+        r2: "<strong>主控原则 2：测试是安全带</strong> — 每个新功能都要配 <code>unittest</code>，在 Mock 与容器全绿后再上真机。",
+        r3: "<strong>主控原则 3：把 AI 当老师用</strong> — 看到不懂的 Python 语法，直接让 AGY (Gemini) 举例子讲原理！",
+        footer: "OpenPawPi 青少年进阶 AI 开发指南 · 6 国语言 · 离线可用"
+      },
+      en: {
+        navHome: "🏠 Home", navKids: "🧒 Beginner Guide",
+        badge: "🚀 AGES 10–16 · NEXT-LEVEL AI ROBOTICS",
+        heroTitle: "Level Up: Build PawPi 10x Faster with VSCode + AGY (Gemini) & Orca",
+        heroSub: "Once you can write Python if/else, loops, dicts, and functions on your own, you're ready to lead! Run Antigravity (AGY + Gemini) right inside VSCode, then scale up to multi-agent Orca.",
+        s1Title: "🧭 1. The 3-Stage Builder Toolkit (Click each stage)",
+        s1Sub: "Master Python fundamentals in VSCode first, then unlock AGY (Gemini) inside the same VSCode, and finally scale to parallel Orca multi-agent workflows.",
+        t1Desc: "Write if/else, functions, dicts & tests by hand to truly understand code",
+        t2Desc: "No new editor needed! Run AGY right inside VSCode to learn, build & test",
+        t3Desc: "Open parallel Git worktrees so multiple AI workers build & review together",
+        tools: {
+          vscode: "<strong>💻 Stage 1 · VSCode + Core Python</strong>: Build rock-solid foundations — variables, lists/dicts, <code>if/else</code>, loops, functions, and reading error tracebacks.",
+          agy: "<strong>🌌 Stage 2 · VSCode + Antigravity (AGY + Gemini)</strong>: Runs right inside VSCode! Ask AGY to explain bugs, co-design new skills, write hot-reload plugins, and run <code>unittest</code> & ARM64 checks.",
+          orca: "<strong>🐋 Stage 3 · Orca Multi-Agent Orchestration</strong>: Conduct an orchestra of AI workers! Spin up isolated Git worktrees in parallel, have another AI run Code Review, push to GitHub CI, and merge cleanly."
+        },
+        m1Sum: "📖 Open Mission 1 (Stage 1 · VSCode + Python): Build a Mood-to-Action Dict",
+        m1Body: "<ol><li>Open <code>OpenPawPi</code> in VSCode and create <code>my_mood_map.py</code>.</li><li>Use a Python <code>dict</code> + <code>if/else</code> to map 3 moods (<code>happy</code>, <code>sleepy</code>, <code>curious</code>) to <code>create_backend('mock').run_action(...)</code>.</li><li>Run <code>python3 my_mood_map.py</code> in the terminal and check <code>puppy.get_status()</code>.</li></ol><div class='challenge-pill'>🌟 <strong>Explore Challenge</strong>: What if someone types an unknown mood? Add a safe fallback so your script never crashes!</div>",
+        m2Sum: "📖 Open Mission 2 (Stage 2 · VSCode + AGY Gemini): Ship Your First Hot-Reload Plugin",
+        m2Body: "<ol><li>Right inside VSCode, ask AGY (Gemini) to explain <code>tests/test_audio_player.py</code> line by line.</li><li>Give AGY a 3-part prompt (Goal + Boundaries + Verification) to create <code>workspace/skills/hello_trick/plugin.py</code>.</li><li>Run <code>python3 -m unittest tests/test_hot_reload.py -v</code>, then call <code>puppy_reload</code> in Mock mode for zero-restart activation!</li></ol><div class='challenge-pill'>🌟 <strong>Explore Challenge</strong>: Edit the reply text in <code>plugin.py</code> while PawPi is running, call <code>puppy_reload</code>, and watch it update live!</div>",
+        m3Sum: "📖 Open Mission 3 (Stage 3 · Orca Multi-Agent): Parallel Worktree + Cross Code Review",
+        m3Body: "<ol><li>Create a dedicated worktree branch for your feature (never edit <code>main</code> directly).</li><li>Have Worker A implement the skill + <code>unittest</code>, then launch Worker B read-only to review <code>git diff main..your-branch</code>.</li><li>Fix any P0/P1 findings, push to GitHub CI, merge to <code>main</code>, and delete the worktree cleanly.</li></ol><div class='challenge-pill'>🌟 <strong>Explore Challenge</strong>: Compare what edge-case bugs Reviewer B caught that Worker A missed — that's why pros always do Code Review!</div>",
+        s2Title: "🎯 2. How to Give AGY (Gemini) Engineer-Grade Prompts",
+        s2Sub: "Great engineers don't make AI guess — they clearly specify Goal + Boundaries + Verification.",
+        badTag: "❌ Vague Prompt (Easy to break things)", badPrompt: "Add a singing feature to the robot dog.",
+        goodTag: "✅ Engineer-Grade Prompt (What AGY + Gemini love)",
+        goodPrompt: "Create a hot-reload plugin at workspace/skills/dinosaur_song/plugin.py:\n1. Expose tool play_dino_song that plays workspace/audio/dino.wav and runs 'wave';\n2. If the audio file is missing, return a friendly error dict without crashing;\n3. Add unittest coverage, run it, and do not touch files outside this skill.",
+        s3Title: "🛡️ 3. The Pro Engineering Workflow (Orca + AGY + GitHub)",
+        s3Sub: "Fast AI coding still needs discipline: isolated branches → independent review → automated CI → hot-reload on PawPi.",
+        flowHtml: "<div class='flow-step'>1. 🌿 Worktree</div><div class='flow-arrow'>→</div><div class='flow-step'>2. 🤖 AI Build + Tests</div><div class='flow-arrow'>→</div><div class='flow-step'>3. 🔍 AI Review</div><div class='flow-arrow'>→</div><div class='flow-step'>4. ☁️ Push &amp; CI</div><div class='flow-arrow'>→</div><div class='flow-step'>5. 🧹 Merge &amp; Clean</div><div class='flow-arrow'>→</div><div class='flow-step'>6. ⚡ Reload PawPi</div>",
+        r1: "<strong>Captain Rule 1: Read the Diff</strong> — Never blindly merge AI code into <code>main</code> without understanding what changed and why.",
+        r2: "<strong>Captain Rule 2: Tests Are Your Seatbelt</strong> — Every new skill gets <code>unittest</code> + Mock checks before running on the real robot.",
+        r3: "<strong>Captain Rule 3: Use AI as a Mentor</strong> — Whenever you see unfamiliar Python syntax, ask AGY (Gemini) to explain it with examples!",
+        footer: "OpenPawPi Advanced AI Robotics Guide · 6 Languages · Offline Ready"
+      },
+      ja: {
+        navHome: "🏠 ホーム", navKids: "🧒 入門ガイド",
+        badge: "🚀 10〜16歳向け上級編 · AI ロボット開発",
+        heroTitle: "上級ガイド：VSCode + AGY (Gemini) と Orca で PawPi 開発を10倍速に",
+        heroSub: "Python の基礎（if/else・ループ・辞書・関数）が書けるようになったら、エディタを変えずに VSCode 内で AGY (Gemini) を動かし、さらに Orca 並列開発へ進もう！",
+        s1Title: "🧭 1. 3段階ツールボックス（クリックして詳細を表示）",
+        s1Sub: "VSCode で Python の基礎を固め、同じ VSCode 内で AGY (Gemini) を使いこなし、Orca 並列開発へステップアップ。",
+        t1Desc: "if/else・関数・辞書・テストを自分の手で書く",
+        t2Desc: "エディタ変更不要！VSCode 内で AGY に質問・プラグイン作成・テスト実行",
+        t3Desc: "複数 Worktree で並列開発＋クロス Code Review",
+        tools: {
+          vscode: "<strong>💻 Stage 1 · VSCode + Python 基礎</strong>：変数、辞書、<code>if/else</code>、ループ、エラー読解を確実に身につける段階。",
+          agy: "<strong>🌌 Stage 2 · VSCode + Antigravity (AGY + Gemini)</strong>：使い慣れた VSCode の中でそのまま動作！エラー解説からプラグイン開発・<code>unittest</code> 実行まで一緒に進められます。",
+          orca: "<strong>🐋 Stage 3 · Orca マルチエージェント</strong>：独立した Worktree で複数 AI に同時開発・相互レビューを任せ、CI を通して安全にマージ。"
+        },
+        m1Sum: "📖 実践ミッション 1（VSCode + Python）：気分→動作の辞書を作る",
+        m1Body: "<ol><li>VSCode で <code>my_mood_map.py</code> を作成。</li><li><code>dict</code> と <code>if/else</code> で3つの気分を <code>create_backend('mock').run_action(...)</code> に割り当てる。</li><li>ターミナルで <code>python3 my_mood_map.py</code> を実行して確認。</li></ol><div class='challenge-pill'>🌟 <strong>探索チャレンジ</strong>：未登録の気分が入力されても落ちない安全なフォールバックを追加してみよう！</div>",
+        m2Sum: "📖 実践ミッション 2（VSCode + AGY Gemini）：初のホットリロード・プラグイン作成",
+        m2Body: "<ol><li>VSCode 内で AGY (Gemini) に <code>tests/test_audio_player.py</code> を1行ずつ解説してもらう。</li><li>「目的・範囲・テスト」を明記して <code>workspace/skills/hello_trick/plugin.py</code> を作成。</li><li><code>unittest</code> を通し、Mock モードで <code>puppy_reload</code> を呼んで再起動なしで反映！</li></ol><div class='challenge-pill'>🌟 <strong>探索チャレンジ</strong>：実行中にセリフを書き換えて <code>puppy_reload</code> で即反映されるのを確かめよう！</div>",
+        m3Sum: "📖 実践ミッション 3（Orca）：並列 Worktree ＋ クロス Code Review",
+        m3Body: "<ol><li><code>main</code> を直接触らず専用の Worktree ブランチを作成。</li><li>Worker A が実装＋テスト、Worker B が読み取り専用で <code>git diff</code> をレビュー。</li><li>指摘を修正して GitHub CI を緑にし、マージ後に Worktree を削除。</li></ol><div class='challenge-pill'>🌟 <strong>探索チャレンジ</strong>：2人目の AI が見つけたバグを確認しよう。これがプロが Code Review を欠かさない理由です！</div>",
+        s2Title: "🎯 2. AGY (Gemini) への良いプロンプトの書き方",
+        s2Sub: "「目的＋範囲＋テスト確認」の3点を伝えるのがプロのコツ。",
+        badTag: "❌ あいまいなプロンプト", badPrompt: "ロボット犬に歌う機能を追加して。",
+        goodTag: "✅ エンジニア品質のプロンプト",
+        goodPrompt: "workspace/skills/dinosaur_song/plugin.py を作成してください：\n1. play_dino_song で dino.wav 再生＋wave 動作；\n2. ファイルが無い時はクラッシュせずエラーを返す；\n3. unittest を追加して実行し、他ディレクトリは変更しない。",
+        s3Title: "🛡️ 3. プロの開発フロー（Orca + AGY + GitHub）",
+        s3Sub: "分離開発 → 独立レビュー → 自動 CI → ホットリロード。",
+        flowHtml: "<div class='flow-step'>1. 🌿 Worktree</div><div class='flow-arrow'>→</div><div class='flow-step'>2. 🤖 AI実装+テスト</div><div class='flow-arrow'>→</div><div class='flow-step'>3. 🔍 AIレビュー</div><div class='flow-arrow'>→</div><div class='flow-step'>4. ☁️ Push &amp; CI</div><div class='flow-arrow'>→</div><div class='flow-step'>5. 🧹 マージ整理</div><div class='flow-arrow'>→</div><div class='flow-step'>6. ⚡ Reload</div>",
+        r1: "<strong>ルール1：Diff を読んでからマージ</strong> — 変更内容を理解せずに <code>main</code> へ入れない。",
+        r2: "<strong>ルール2：テストはシートベルト</strong> — Mock とコンテナで全合格してから実機へ。",
+        r3: "<strong>ルール3：AI を先生として使う</strong> — 分からない Python 構文はその場で AGY に例付きで質問！",
+        footer: "OpenPawPi 上級 AI ロボット開発ガイド · 6言語対応"
+      },
+      es: {
+        navHome: "🏠 Inicio", navKids: "🧒 Guía Inicial",
+        badge: "🚀 10–16 AÑOS · ROBÓTICA CON IA AVANZADA",
+        heroTitle: "Sube de Nivel: Crea PawPi 10x más rápido con VSCode + AGY (Gemini) y Orca",
+        heroSub: "Cuando ya escribes if/else, bucles, diccionarios y funciones en Python por tu cuenta, ¡no cambies de editor! Usa Antigravity (AGY + Gemini) dentro de VSCode y luego escala a Orca.",
+        s1Title: "🧭 1. Caja de Herramientas en 3 Etapas (Haz clic)",
+        s1Sub: "Domina Python en VSCode, activa AGY (Gemini) dentro del mismo VSCode y luego usa Orca multi-agente.",
+        t1Desc: "Escribe if/else, funciones, diccionarios y tests a mano",
+        t2Desc: "¡Sin cambiar de editor! Usa AGY dentro de VSCode para aprender, crear y probar",
+        t3Desc: "Worktrees paralelos con varios agentes y Code Review cruzado",
+        tools: {
+          vscode: "<strong>💻 Stage 1 · VSCode + Python</strong>: Bases sólidas de variables, diccionarios, <code>if/else</code>, bucles y errores.",
+          agy: "<strong>🌌 Stage 2 · VSCode + Antigravity (AGY + Gemini)</strong>: Funciona dentro de VSCode para explicar errores, crear plugins hot-reload y correr <code>unittest</code>.",
+          orca: "<strong>🐋 Stage 3 · Orca Multi-Agente</strong>: Orquesta varios workers IA en worktrees aislados con revisión cruzada y CI en GitHub."
+        },
+        m1Sum: "📖 Misión 1 (VSCode + Python): Diccionario de estados de ánimo",
+        m1Body: "<ol><li>Crea <code>my_mood_map.py</code> en VSCode.</li><li>Usa un <code>dict</code> y <code>if/else</code> para asignar 3 estados de ánimo a <code>create_backend('mock').run_action(...)</code>.</li><li>Ejecuta <code>python3 my_mood_map.py</code> y verifica <code>puppy.get_status()</code>.</li></ol><div class='challenge-pill'>🌟 <strong>Reto</strong>: ¿Qué pasa si alguien escribe un estado desconocido? Añade una respuesta segura para que no falle.</div>",
+        m2Sum: "📖 Misión 2 (VSCode + AGY Gemini): Tu primer plugin Hot-Reload",
+        m2Body: "<ol><li>En VSCode, pide a AGY (Gemini) que explique <code>tests/test_audio_player.py</code> línea por línea.</li><li>Usa un prompt en 3 partes (Objetivo + Límites + Pruebas) para crear <code>workspace/skills/hello_trick/plugin.py</code>.</li><li>Ejecuta <code>unittest</code> y llama a <code>puppy_reload</code> en modo Mock sin reiniciar.</li></ol><div class='challenge-pill'>🌟 <strong>Reto</strong>: Cambia el texto en <code>plugin.py</code> con PawPi en marcha y recárgalo en vivo con <code>puppy_reload</code>.</div>",
+        m3Sum: "📖 Misión 3 (Orca): Worktree paralelo + Code Review cruzado",
+        m3Body: "<ol><li>Crea una rama worktree (nunca edites <code>main</code> directamente).</li><li>Worker A programa y prueba; Worker B revisa <code>git diff</code> en modo solo lectura.</li><li>Corrige hallazgos, haz push a GitHub CI, fusiona y limpia el worktree.</li></ol><div class='challenge-pill'>🌟 <strong>Reto</strong>: Observa qué errores detectó el segundo agente que el primero pasó por alto.</div>",
+        s2Title: "🎯 2. Cómo escribir prompts de ingeniero para AGY (Gemini)",
+        s2Sub: "Especifica siempre: Objetivo + Límites + Verificación.",
+        badTag: "❌ Prompt vago", badPrompt: "Haz que el perro robot cante.",
+        goodTag: "✅ Prompt de ingeniero",
+        goodPrompt: "Crea workspace/skills/dinosaur_song/plugin.py:\n1. Herramienta play_dino_song (reproduce dino.wav + acción wave);\n2. Si falta el audio, devuelve error amigable sin fallar;\n3. Añade unittest, ejecútalo y no toques otros directorios.",
+        s3Title: "🛡️ 3. Flujo Profesional (Orca + AGY + GitHub)",
+        s3Sub: "Ramas aisladas → Revisión independiente → CI automático → Hot-Reload.",
+        flowHtml: "<div class='flow-step'>1. 🌿 Worktree</div><div class='flow-arrow'>→</div><div class='flow-step'>2. 🤖 IA + Tests</div><div class='flow-arrow'>→</div><div class='flow-step'>3. 🔍 Revisión IA</div><div class='flow-arrow'>→</div><div class='flow-step'>4. ☁️ Push &amp; CI</div><div class='flow-arrow'>→</div><div class='flow-step'>5. 🧹 Merge</div><div class='flow-arrow'>→</div><div class='flow-step'>6. ⚡ Reload</div>",
+        r1: "<strong>Regla 1: Lee el Diff</strong> — Nunca fusiones código de IA a <code>main</code> sin entender qué cambió.",
+        r2: "<strong>Regla 2: Los tests son tu cinturón</strong> — Valida con <code>unittest</code> en modo Mock antes del robot real.",
+        r3: "<strong>Regla 3: Usa la IA como mentor</strong> — Pregunta a AGY (Gemini) cuando veas sintaxis nueva.",
+        footer: "Guía Avanzada OpenPawPi · 6 Idiomas · Offline"
+      },
+      de: {
+        navHome: "🏠 Start", navKids: "🧒 Einsteiger-Guide",
+        badge: "🚀 10–16 JAHRE · KI-ROBOTIK FÜR FORTGESCHRITTENE",
+        heroTitle: "Level Up: Entwickle PawPi mit VSCode + AGY (Gemini) & Orca",
+        heroSub: "Sobald du if/else, Schleifen, Dicts und Funktionen in Python selbst schreibst, nutze Antigravity (AGY + Gemini) direkt in VSCode und skaliere später mit Orca!",
+        s1Title: "🧭 1. Das 3-Stufen-Toolkit (Klicken zum Erkunden)",
+        s1Sub: "Erst Python in VSCode meistern, dann AGY (Gemini) direkt in VSCode freischalten und mit Orca parallel entwickeln.",
+        t1Desc: "if/else, Funktionen, Dicts & Tests selbst schreiben",
+        t2Desc: "Kein Editor-Wechsel! AGY direkt in VSCode für Erklärungen, Plugins & Tests",
+        t3Desc: "Parallele Worktrees + gegenseitiges KI-Code-Review",
+        tools: {
+          vscode: "<strong>💻 Stage 1 · VSCode + Python</strong>: Solide Grundlagen in Variablen, Dicts, <code>if/else</code> und Fehleranalyse.",
+          agy: "<strong>🌌 Stage 2 · VSCode + Antigravity (AGY + Gemini)</strong>: Läuft direkt in VSCode — erklärt Fehler, baut Hot-Reload-Plugins und führt <code>unittest</code> aus.",
+          orca: "<strong>🐋 Stage 3 · Orca Multi-Agent</strong>: Mehrere KI-Worker parallel in isolierten Worktrees mit Code-Review und GitHub CI."
+        },
+        m1Sum: "📖 Mission 1 (VSCode + Python): Stimmungs-Dict bauen",
+        m1Body: "<ol><li>Erstelle <code>my_mood_map.py</code> in VSCode.</li><li>Verbinde 3 Stimmungen per <code>dict</code> und <code>if/else</code> mit <code>create_backend('mock').run_action(...)</code>.</li><li>Starte <code>python3 my_mood_map.py</code> im Terminal.</li></ol><div class='challenge-pill'>🌟 <strong>Challenge</strong>: Füge einen sicheren Fallback für unbekannte Eingaben hinzu!</div>",
+        m2Sum: "📖 Mission 2 (VSCode + AGY Gemini): Erstes Hot-Reload-Plugin",
+        m2Body: "<ol><li>Lass dir in VSCode <code>tests/test_audio_player.py</code> von AGY erklären.</li><li>Erstelle mit einem 3-teiligen Prompt <code>workspace/skills/hello_trick/plugin.py</code>.</li><li>Führe <code>unittest</code> aus und lade das Plugin live per <code>puppy_reload</code>!</li></ol><div class='challenge-pill'>🌟 <strong>Challenge</strong>: Ändere den Antworttext im laufenden Betrieb und teste <code>puppy_reload</code>!</div>",
+        m3Sum: "📖 Mission 3 (Orca): Paralleles Worktree + Cross-Review",
+        m3Body: "<ol><li>Neuen Worktree-Branch erstellen (nie direkt auf <code>main</code>).</li><li>Worker A baut + testet, Worker B prüft <code>git diff</code> im Read-Only-Modus.</li><li>Funde beheben, zu GitHub CI pushen, mergen und aufräumen.</li></ol><div class='challenge-pill'>🌟 <strong>Challenge</strong>: Schau dir an, welche Bugs der zweite KI-Reviewer entdeckt hat!</div>",
+        s2Title: "🎯 2. Profi-Prompts für AGY (Gemini)",
+        s2Sub: "Immer klar angeben: Ziel + Grenzen + Testnachweis.",
+        badTag: "❌ Zu vage", badPrompt: "Mach, dass der Roboter singen kann.",
+        goodTag: "✅ Ingenieur-Prompt",
+        goodPrompt: "Erstelle workspace/skills/dinosaur_song/plugin.py:\n1. Tool play_dino_song (dino.wav + wave);\n2. Bei fehlender Datei sauberer Fehler ohne Absturz;\n3. unittest ergänzen, ausführen, andere Ordner nicht ändern.",
+        s3Title: "🛡️ 3. Profi-Workflow (Orca + AGY + GitHub)",
+        s3Sub: "Isolierte Branches → Unabhängiges Review → CI → Hot-Reload.",
+        flowHtml: "<div class='flow-step'>1. 🌿 Worktree</div><div class='flow-arrow'>→</div><div class='flow-step'>2. 🤖 KI + Tests</div><div class='flow-arrow'>→</div><div class='flow-step'>3. 🔍 KI-Review</div><div class='flow-arrow'>→</div><div class='flow-step'>4. ☁️ Push &amp; CI</div><div class='flow-arrow'>→</div><div class='flow-step'>5. 🧹 Merge</div><div class='flow-arrow'>→</div><div class='flow-step'>6. ⚡ Reload</div>",
+        r1: "<strong>Regel 1: Immer das Diff lesen</strong> — Niemals blind nach <code>main</code> mergen.",
+        r2: "<strong>Regel 2: Tests sind der Sicherheitsgurt</strong> — Erst <code>unittest</code> im Mock-Modus bestehen.",
+        r3: "<strong>Regel 3: KI als Mentor nutzen</strong> — Lass dir neue Python-Konzepte direkt von AGY erklären!",
+        footer: "OpenPawPi Fortgeschrittenen-Guide · 6 Sprachen"
+      },
+      fr: {
+        navHome: "🏠 Accueil", navKids: "🧒 Guide Débutant",
+        badge: "🚀 10–16 ANS · ROBOTIQUE IA AVANCÉE",
+        heroTitle: "Niveau Supérieur : Développer PawPi avec VSCode + AGY (Gemini) & Orca",
+        heroSub: "Dès que tu écris des if/else, boucles, dictionnaires et fonctions en Python seul, utilise Antigravity (AGY + Gemini) directement dans VSCode puis passe à Orca !",
+        s1Title: "🧭 1. Boîte à Outils en 3 Étapes (Cliquez pour explorer)",
+        s1Sub: "Maîtrise Python dans VSCode, débloque AGY (Gemini) dans le même VSCode, puis passe au multi-agent avec Orca.",
+        t1Desc: "Écrire if/else, fonctions, dictionnaires et tests à la main",
+        t2Desc: "Sans changer d'éditeur ! AGY dans VSCode pour apprendre, coder et tester",
+        t3Desc: "Worktrees parallèles + revue de code croisée",
+        tools: {
+          vscode: "<strong>💻 Stage 1 · VSCode + Python</strong> : Bases solides en variables, dictionnaires, <code>if/else</code> et débogage.",
+          agy: "<strong>🌌 Stage 2 · VSCode + Antigravity (AGY + Gemini)</strong> : Tourne dans VSCode pour expliquer les erreurs, créer des plugins hot-reload et lancer <code>unittest</code>.",
+          orca: "<strong>🐋 Stage 3 · Orca Multi-Agent</strong> : Orchestrer plusieurs workers IA dans des worktrees isolés avec revue croisée et GitHub CI."
+        },
+        m1Sum: "📖 Mission 1 (VSCode + Python) : Dictionnaire d'humeurs",
+        m1Body: "<ol><li>Crée <code>my_mood_map.py</code> dans VSCode.</li><li>Associe 3 humeurs via un <code>dict</code> et <code>if/else</code> à <code>create_backend('mock').run_action(...)</code>.</li><li>Lance <code>python3 my_mood_map.py</code> dans le terminal.</li></ol><div class='challenge-pill'>🌟 <strong>Défi</strong> : Ajoute une sécurité si l'utilisateur tape une humeur inconnue !</div>",
+        m2Sum: "📖 Mission 2 (VSCode + AGY Gemini) : Premier plugin Hot-Reload",
+        m2Body: "<ol><li>Dans VSCode, demande à AGY d'expliquer <code>tests/test_audio_player.py</code>.</li><li>Utilise un prompt en 3 parties pour créer <code>workspace/skills/hello_trick/plugin.py</code>.</li><li>Lance <code>unittest</code> puis appelle <code>puppy_reload</code> en mode Mock sans redémarrer !</li></ol><div class='challenge-pill'>🌟 <strong>Défi</strong> : Modifie le texte dans <code>plugin.py</code> à chaud et recharge avec <code>puppy_reload</code> !</div>",
+        m3Sum: "📖 Mission 3 (Orca) : Worktree parallèle + Revue croisée",
+        m3Body: "<ol><li>Crée une branche worktree (ne jamais modifier <code>main</code> directement).</li><li>Worker A code et teste ; Worker B relit <code>git diff</code> en lecture seule.</li><li>Corrige, pousse sur GitHub CI, fusionne et nettoie le worktree.</li></ol><div class='challenge-pill'>🌟 <strong>Défi</strong> : Observe les bugs repérés par le second agent que le premier avait manqués !</div>",
+        s2Title: "🎯 2. Écrire de bons prompts pour AGY (Gemini)",
+        s2Sub: "Précise toujours : Objectif + Limites + Vérification.",
+        badTag: "❌ Prompt trop flou", badPrompt: "Fais chanter le chien robot.",
+        goodTag: "✅ Prompt d'ingénieur",
+        goodPrompt: "Crée workspace/skills/dinosaur_song/plugin.py :\n1. Outil play_dino_song (dino.wav + action wave) ;\n2. Si le fichier manque, retourner une erreur propre sans planter ;\n3. Ajouter unittest, l'exécuter et ne rien modifier ailleurs.",
+        s3Title: "🛡️ 3. Workflow Pro (Orca + AGY + GitHub)",
+        s3Sub: "Branches isolées → Revue indépendante → CI automatique → Hot-Reload.",
+        flowHtml: "<div class='flow-step'>1. 🌿 Worktree</div><div class='flow-arrow'>→</div><div class='flow-step'>2. 🤖 IA + Tests</div><div class='flow-arrow'>→</div><div class='flow-step'>3. 🔍 Revue IA</div><div class='flow-arrow'>→</div><div class='flow-step'>4. ☁️ Push &amp; CI</div><div class='flow-arrow'>→</div><div class='flow-step'>5. 🧹 Merge</div><div class='flow-arrow'>→</div><div class='flow-step'>6. ⚡ Reload</div>",
+        r1: "<strong>Règle 1 : Lire le Diff</strong> — Ne jamais fusionner sur <code>main</code> sans comprendre les changements.",
+        r2: "<strong>Règle 2 : Les tests sont ta ceinture</strong> — Toujours valider <code>unittest</code> en mode Mock d'abord.",
+        r3: "<strong>Règle 3 : Utiliser l'IA comme mentor</strong> — Demande à AGY d'expliquer toute syntaxe Python nouvelle !",
+        footer: "Guide Avancé OpenPawPi · 6 Langues"
+      }
+    };
+    let currentLang = "en", currentTool = "vscode";
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "en";
+      currentLang = lang;
+      localStorage.setItem("openpawpi_lang", lang);
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (t[k] !== undefined) el.textContent = t[k]; });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => { const k = el.getAttribute("data-i18n-html"); if (t[k] !== undefined) el.innerHTML = t[k]; });
+      document.getElementById("tool-detail").innerHTML = t.tools[currentTool];
+      document.getElementById("nav-home").href = "index.html?lang=" + lang;
+      document.getElementById("nav-kids").href = "kids_guide.html?lang=" + lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+    }
+    function showTool(id, el) {
+      currentTool = id;
+      document.querySelectorAll(".tool-card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("tool-detail").innerHTML = I18N[currentLang].tools[id];
+    }
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    const saved = localStorage.getItem("openpawpi_lang");
+    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+    setLang(urlLang || saved || (I18N[nav] ? nav : "en"));
+  </script>
+</body>
+</html>

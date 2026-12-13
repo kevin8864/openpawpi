@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+.venv/
+
+# Secrets & local env (NEVER commit API keys)
+.env
+.env.local
+.config_*
+*gemini_key*
+*.key
+*.pem
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Runtime data, private family memories, face photos & backups
+data/
+logs/
+workspace/faces/
+workspace/voices/
+workspace/owners.json
+workspace/calibration.json
+sim2real/outputs/
+*.db
+*.tar.gz
+
+# Tests & build artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+wheels/

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPawPi Builder Guide (Ages 10-16)</title>
+  <style>
+    :root {
+      --bg: #f6f9ff; --card: #ffffff; --ink: #1e293b; --muted: #64748b;
+      --primary: #3b82f6; --primary-dark: #1d4ed8; --accent: #f59e0b; --green: #10b981;
+      --border: #e2e8f0; --code-bg: #0f172a; --code-ink: #e2e8f0;
+      --shadow: 0 10px 25px rgba(30, 41, 59, 0.08); --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, #f6f9ff 45%, #fef3c7 100%);
+      color: var(--ink); line-height: 1.7;
+    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 24px 20px 80px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .hero {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); color: #fff;
+      border-radius: 28px; padding: 32px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px;
+      align-items: center; box-shadow: 0 20px 40px rgba(37, 99, 235, 0.25);
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .hero h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.25; }
+    .hero p { margin: 0 0 20px; opacity: 0.94; font-size: 15.5px; }
+    .progress-pill { display: inline-flex; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.35); padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; }
+    .stage { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); border-radius: 22px; padding: 18px; text-align: center; }
+    .speech-bubble { background: #fff; color: var(--ink); border-radius: 16px; padding: 10px 14px; font-weight: 600; font-size: 14px; min-height: 44px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .dog-svg { width: 220px; height: 170px; overflow: visible; transition: transform 0.35s cubic-bezier(.34,1.56,.64,1); }
+    .dog-stage-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .dog-btn { border: none; background: #fff; color: var(--primary-dark); font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; transition: transform 0.15s; box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
+    .dog-btn:hover { transform: translateY(-2px); background: #fef3c7; }
+    @keyframes wag { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } }
+    @keyframes nod { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(14deg); } }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+    @keyframes moonwalk { 0% { transform: translateX(0); } 30% { transform: translateX(-18px); } 70% { transform: translateX(18px); } 100% { transform: translateX(0); } }
+    @keyframes wavepaw { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-42deg); } }
+    .anim-wag #tail { transform-origin: 48px 98px; animation: wag 0.3s ease-in-out 5; }
+    .anim-nod #head { transform-origin: 150px 76px; animation: nod 0.45s ease-in-out 3; }
+    .anim-bounce { animation: bounce 0.4s ease-in-out 3; }
+    .anim-moonwalk { animation: moonwalk 0.9s ease-in-out 2; }
+    .anim-wave #front-leg-r { transform-origin: 146px 116px; animation: wavepaw 0.4s ease-in-out 4; }
+    .anim-sit #body-group { transform: translateY(14px) rotate(-10deg); transform-origin: 110px 110px; }
+    .anim-bow #body-group { transform: translateY(8px) rotate(12deg); transform-origin: 110px 110px; }
+    .section { margin-top: 30px; background: var(--card); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .section-title { margin: 0 0 8px; font-size: 23px; }
+    .section-sub { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+    .blocks-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 780px) { .blocks-grid { grid-template-columns: repeat(2, 1fr); } }
+    .block-card { border: 2px solid var(--border); border-radius: 18px; padding: 18px 14px; text-align: center; cursor: pointer; transition: all 0.2s; background: #f8fafc; }
+    .block-card:hover, .block-card.active { border-color: var(--primary); background: #eff6ff; transform: translateY(-3px); }
+    .block-icon { font-size: 34px; margin-bottom: 8px; }
+    .block-name { font-weight: 800; font-size: 15.5px; }
+    .block-tag { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .block-detail { margin-top: 16px; padding: 16px 20px; background: #eff6ff; border-left: 5px solid var(--primary); border-radius: 12px; font-size: 15px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 780px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .step-num { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .code-box { background: var(--code-bg); color: var(--code-ink); border-radius: 14px; padding: 14px 16px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13.5px; position: relative; overflow-x: auto; margin: 10px 0; }
+    .copy-btn { position: absolute; top: 10px; right: 10px; border: none; background: rgba(255,255,255,0.16); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .playground { background: #0f172a; color: #e2e8f0; border-radius: 18px; padding: 20px; margin-top: 14px; }
+    .playground-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .py-input { flex: 1; min-width: 220px; background: #1e293b; border: 2px solid #334155; color: #38bdf8; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 15px; padding: 10px 14px; border-radius: 12px; outline: none; }
+    .run-btn { background: var(--green); color: #fff; border: none; font-weight: 800; padding: 10px 18px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+    .py-output { margin-top: 12px; background: #020617; border-radius: 10px; padding: 12px 14px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13.5px; color: #a7f3d0; min-height: 44px; white-space: pre-wrap; }
+    .level-card { border: 2px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 16px; transition: border-color 0.2s; }
+    .level-card.done { border-color: var(--green); background: #f0fdf4; }
+    .level-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .level-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #e0e7ff; color: #3730a3; }
+    .check-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--primary-dark); }
+    .check-label input { width: 18px; height: 18px; accent-color: var(--green); }
+    .quiz-q { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 640px) { .quiz-opts { grid-template-columns: 1fr; } }
+    .quiz-opt { text-align: left; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--border); background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .quiz-opt.correct { border-color: var(--green); background: #dcfce7; color: #065f46; }
+    .quiz-opt.wrong { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+    .quiz-feedback { margin-top: 8px; font-size: 14px; font-weight: 700; min-height: 22px; }
+    .tip-box { background: #fef3c7; border-left: 5px solid var(--accent); padding: 14px 18px; border-radius: 12px; font-size: 14.5px; margin-top: 14px; }
+    footer { text-align: center; margin-top: 40px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a id="nav-home" href="index.html" style="text-decoration:none; font-weight:800; color:#1d4ed8; font-size:14px;" data-i18n="navHome"></a>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="dog-btn lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+        <button class="dog-btn lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+        <button class="dog-btn lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+        <button class="dog-btn lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+        <button class="dog-btn lang-btn" data-lang="de" onclick="setLang('de')">Deutsch</button>
+        <button class="dog-btn lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="badge" data-i18n="badge"></div>
+        <h1 data-i18n="heroTitle"></h1>
+        <p data-i18n="heroSub"></p>
+        <div class="progress-pill">
+          <span data-i18n="progLabel"></span>
+          <span id="progress-text">0 / 4</span>
+          <span id="stars-text">☆☆☆☆</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="speech-bubble" id="dog-speech"></div>
+        <svg id="dog-svg" class="dog-svg" viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="110" cy="154" rx="68" ry="10" fill="rgba(15,23,42,0.22)" />
+          <g id="body-group">
+            <path id="tail" d="M 48 98 Q 22 72 34 56" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" fill="none" />
+            <rect x="56" y="112" width="16" height="38" rx="8" fill="#cbd5e1" />
+            <rect x="78" y="112" width="16" height="38" rx="8" fill="#e2e8f0" />
+            <rect x="122" y="112" width="16" height="38" rx="8" fill="#cbd5e1" />
+            <rect id="front-leg-r" x="142" y="112" width="16" height="38" rx="8" fill="#f8fafc" />
+            <rect x="48" y="74" width="112" height="50" rx="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+            <rect x="76" y="88" width="54" height="22" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="2" />
+            <text x="103" y="103" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">PawPi</text>
+            <rect id="collar" x="136" y="74" width="16" height="48" rx="6" fill="#38bdf8" />
+            <g id="head">
+              <ellipse cx="152" cy="48" rx="11" ry="18" fill="#fbbf24" transform="rotate(-15 152 48)" />
+              <rect x="138" y="42" width="58" height="44" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+              <rect x="150" y="50" width="38" height="22" rx="8" fill="#0f172a" />
+              <circle cx="162" cy="61" r="4.5" fill="#38bdf8" />
+              <circle cx="177" cy="61" r="4.5" fill="#38bdf8" />
+              <ellipse cx="195" cy="66" rx="5" ry="4" fill="#1e293b" />
+            </g>
+          </g>
+        </svg>
+        <div class="dog-stage-btns">
+          <button class="dog-btn" onclick="doDog('wave')" data-i18n="btnWave"></button>
+          <button class="dog-btn" onclick="doDog('sit')" data-i18n="btnSit"></button>
+          <button class="dog-btn" onclick="doDog('nod')" data-i18n="btnNod"></button>
+          <button class="dog-btn" onclick="doDog('bow')" data-i18n="btnBow"></button>
+          <button class="dog-btn" onclick="doDog('moonwalk')" data-i18n="btnMoon"></button>
+          <button class="dog-btn" onclick="doDog('happy')" data-i18n="btnHappy"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-i18n="p1Title"></h2>
+      <p class="section-sub" data-i18n="p1Sub"></p>
+      <div class="blocks-grid">
+        <div class="block-card active" onclick="showBlock('brain', this)"><div class="block-icon">🧠</div><div class="block-name" data-i18n="b1Name"></div><div class="block-tag" data-i18n="b1Tag"></div></div>
+        <div class="block-card" onclick="showBlock('body', this)"><div class="block-icon">🦾</div><div class="block-name" data-i18n="b2Name"></div><div class="block-tag" data-i18n="b2Tag"></div></div>
+        <div class="block-card" onclick="showBlock('skills', this)"><div class="block-icon">🃏</div><div class="block-name" data-i18n="b3Name"></div><div class="block-tag" data-i18n="b3Tag"></div></div>
+        <div class="block-card" onclick="showBlock('memory', this)"><div class="block-icon">📔</div><div class="block-name" data-i18n="b4Name"></div><div class="block-tag" data-i18n="b4Tag"></div></div>
+      </div>
+      <div class="block-detail" id="block-detail"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-i18n="p2Title"></h2>
+      <p class="section-sub" data-i18n="p2Sub"></p>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">1</div><h3 data-i18n="s1H"></h3><p data-i18n-html="s1P"></p></div>
+        <div class="step-card"><div class="step-num">2</div><h3 data-i18n="s2H"></h3><p data-i18n-html="s2P"></p></div>
+        <div class="step-card"><div class="step-num">3</div><h3 data-i18n="s3H"></h3><p data-i18n-html="s3P"></p></div>
+      </div>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)" data-i18n="copyBtn"></button>
+<pre style="margin:0"># 1. Run unit tests
+python3 -m unittest tests/test_mcp_server.py tests/test_brain_router.py tests/test_vision_faces.py -v
+
+# 2. Chat with simulated PawPi (offline via Ollama)
+python3 -m brain --backend mock --offline --once "Hi PawPi, wave!"</pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-i18n="playTitle"></h2>
+      <p class="section-sub" data-i18n="playSub"></p>
+      <div class="playground">
+        <div style="font-size:13px; color:#94a3b8;">
+          <span data-i18n="tryLabel"></span>
+          <code style="color:#fbbf24; cursor:pointer;" onclick="fillPy('puppy.run_action(&quot;wave&quot;)')">puppy.run_action("wave")</code> ·
+          <code style="color:#fbbf24; cursor:pointer;" onclick="fillPy('puppy.run_action(&quot;moonwalk&quot;)')">puppy.run_action("moonwalk")</code> ·
+          <code style="color:#fbbf24; cursor:pointer;" onclick="fillPy('puppy.speak(&quot;Hello PawPi!&quot;)')">puppy.speak("Hello PawPi!")</code>
+        </div>
+        <div class="playground-row">
+          <input id="py-input" class="py-input" value='puppy.run_action("wave")' />
+          <button class="run-btn" onclick="runPy()" data-i18n="runBtn"></button>
+        </div>
+        <div class="py-output" id="py-output"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-i18n="p3Title"></h2>
+      <p class="section-sub" data-i18n="p3Sub"></p>
+
+      <div class="level-card" id="card-l1">
+        <div class="level-header">
+          <div><span class="level-badge">LEVEL 1</span><h3 style="margin:6px 0 0;" data-i18n="l1H"></h3></div>
+          <label class="check-label"><input type="checkbox" data-level="1" onchange="saveProgress()" /> <span data-i18n="doneLabel"></span></label>
+        </div>
+        <p data-i18n-html="l1P"></p>
+      </div>
+
+      <div class="level-card" id="card-l2">
+        <div class="level-header">
+          <div><span class="level-badge">LEVEL 2</span><h3 style="margin:6px 0 0;" data-i18n="l2H"></h3></div>
+          <label class="check-label"><input type="checkbox" data-level="2" onchange="saveProgress()" /> <span data-i18n="doneLabel"></span></label>
+        </div>
+        <p data-i18n-html="l2P"></p>
+        <div class="code-box">
+          <button class="copy-btn" onclick="copyCode(this)" data-i18n="copyBtn"></button>
+<pre style="margin:0">from mcp_server.backends import create_backend
+
+puppy = create_backend("mock")
+
+def happy_combo(name):
+    if name == "Alex":
+        puppy.speak("Welcome back! Watch my moonwalk!")
+        puppy.run_action("moonwalk")
+    else:
+        puppy.speak(f"Hi {name}!")
+        puppy.run_action("wave")
+
+happy_combo("Alex")
+print(puppy.get_status())</pre>
+        </div>
+        <div class="tip-box" data-i18n-html="l2Tip"></div>
+      </div>
+
+      <div class="level-card" id="card-l3">
+        <div class="level-header">
+          <div><span class="level-badge">LEVEL 3</span><h3 style="margin:6px 0 0;" data-i18n="l3H"></h3></div>
+          <label class="check-label"><input type="checkbox" data-level="3" onchange="saveProgress()" /> <span data-i18n="doneLabel"></span></label>
+        </div>
+        <p data-i18n-html="l3P"></p>
+        <div class="code-box">
+          <button class="copy-btn" onclick="copyCode(this)" data-i18n="copyBtn"></button>
+<pre style="margin:0">git checkout -b myname/happy-combo
+git add my_first_trick.py
+git commit -m "feat: add happy combo trick"
+git push -u origin myname/happy-combo</pre>
+        </div>
+      </div>
+
+      <div class="level-card" id="card-l4">
+        <div class="level-header">
+          <div><span class="level-badge">LEVEL 4</span><h3 style="margin:6px 0 0;" data-i18n="l4H"></h3></div>
+          <label class="check-label"><input type="checkbox" data-level="4" onchange="saveProgress()" /> <span data-i18n="doneLabel"></span></label>
+        </div>
+        <p data-i18n-html="l4P"></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-i18n="p4Title"></h2>
+      <p class="section-sub" data-i18n="p4Sub"></p>
+      <div class="quiz-q">
+        <strong data-i18n="q1Q"></strong>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answer(this, true, 'q1')" data-i18n="q1A"></button>
+          <button class="quiz-opt" onclick="answer(this, false, 'q1')" data-i18n="q1B"></button>
+        </div>
+        <div class="quiz-feedback" id="q1"></div>
+      </div>
+      <div class="quiz-q">
+        <strong data-i18n="q2Q"></strong>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answer(this, false, 'q2')" data-i18n="q2A"></button>
+          <button class="quiz-opt" onclick="answer(this, true, 'q2')" data-i18n="q2B"></button>
+        </div>
+        <div class="quiz-feedback" id="q2"></div>
+      </div>
+      <div class="quiz-q">
+        <strong data-i18n="q3Q"></strong>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answer(this, true, 'q3')" data-i18n="q3A"></button>
+          <button class="quiz-opt" onclick="answer(this, false, 'q3')" data-i18n="q3B"></button>
+        </div>
+        <div class="quiz-feedback" id="q3"></div>
+      </div>
+    </section>
+
+    <footer data-i18n="footer"></footer>
+  </div>
+
+  <script>
+    const DOG_META = {
+      wave: { cls: 'anim-wave', color: '#38bdf8' },
+      sit: { cls: 'anim-sit', color: '#a78bfa' },
+      nod: { cls: 'anim-nod', color: '#34d399' },
+      bow: { cls: 'anim-bow', color: '#fbbf24' },
+      moonwalk: { cls: 'anim-moonwalk', color: '#f472b6' },
+      happy: { cls: 'anim-bounce', color: '#facc15' }
+    };
+
+    const I18N = {
+      zh: {
+        navHome: "← 🏠 文档首页",
+        badge: "🐕 OpenPawPi · 10–16 岁青少年机器人开发入门",
+        heroTitle: "欢迎，年轻的机器人开发者！",
+        heroSub: "用 VSCode + Python 打造属于你自己的 AI 机器狗帕皮（PawPi）！从最基础的 if/else、字典和函数开始，安全地在电脑模拟器里做实验，再把新技能部署到真实机器狗。",
+        progLabel: "🏆 通关进度：",
+        dogIdle: "汪~ 点下面的按钮，试试指挥我吧！",
+        dogSpeech: { wave: "汪~ 挥手打招呼！👋", sit: "乖乖坐下听指令！🪑", nod: "嗯嗯，明白！🤔", bow: "鞠个躬谢谢你~ 🙇", moonwalk: "音乐响起，招牌太空步！🕺", happy: "汪汪！状态满格！🎉" },
+        btnWave: "👋 挥手", btnSit: "🪑 坐下", btnNod: "🤔 点头", btnBow: "🙇 鞠躬", btnMoon: "🕺 太空步", btnHappy: "🎉 开心",
+        p1Title: "🧩 第一课：帕皮背后的 4 大核心模块", p1Sub: "点击任意模块，看懂一台 AI 机器狗是怎么协作运转的。",
+        b1Name: "大脑 (brain/)", b1Tag: "思考与决策", b2Name: "身体 (mcp_server/)", b2Tag: "动作与语音", b3Name: "技能 (skills/)", b3Tag: "热加载插件", b4Name: "记忆 (memory)", b4Tag: "私有长期记忆",
+        blocks: {
+          brain: "<strong>🧠 大脑（<code>brain/</code>）</strong>：联网用 <strong>Gemini</strong>，断网自动切本地 <strong>Ollama</strong>，负责推理与工具调用。",
+          body: "<strong>🦾 身体（<code>mcp_server/</code>）</strong>：电脑上跑安全 Mock 模拟器，树莓派 5 上直连 ROS 2 控制真实舵机和语音。",
+          skills: "<strong>🃏 技能插件（<code>workspace/skills/</code>）</strong>：你的创作区！写 <code>SKILL.md</code> 或 <code>plugin.py</code> 即可热加载生效。",
+          memory: "<strong>📔 记忆库（<code>openpawpi-memory</code>）</strong>：私有仓库保存家人偏好和历史，与开源代码完全隔离。"
+        },
+        p2Title: "💻 第二课：在 VSCode 里 3 步跑起「虚拟帕皮」", p2Sub: "真机电池约 45 分钟，专业工程师都会先在电脑 Mock 模拟器里跑通测试，再上真机。",
+        s1H: "打开项目文件夹", s1P: "打开 <strong>VSCode</strong> → <code>File → Open Folder</code> → 选择 <code>OpenPawPi</code>。",
+        s2H: "打开内置终端", s2P: "点击菜单 <code>Terminal → New Terminal</code>（快捷键 <code>Ctrl + `</code>）。",
+        s3H: "运行测试或对话", s3P: "把下方命令贴进终端回车，看到 <code>OK</code> 说明环境完全就绪！",
+        copyBtn: "复制", copied: "已复制 ✓",
+        playTitle: "🎮 实时互动：用 1 行 Python 指挥上面的帕皮", playSub: "输入 Python 代码并点运行，实时测试模拟接口！",
+        tryLabel: "点击示例填入：", runBtn: "▶ 运行 Python", pyWait: ">>> 等待运行指令...",
+        p3Title: "🚀 第三课：4 级开发者进阶任务", p3Sub: "每完成一关勾选右侧方框，进度自动保存在浏览器里。",
+        doneLabel: "已完成",
+        l1H: "零代码：修改 SKILL.md 教帕皮新规则", l1P: "打开 <code>workspace/skills/puppypi/SKILL.md</code>，用自然语言加一条新规则（比如恐龙问答）。",
+        l2H: "Python 实战：用 def 与 if/else 写连招", l2P: "新建 <code>my_first_trick.py</code>，练习变量、函数与条件分支：",
+        l2Tip: "💡 <strong>挑战</strong>：再加两个 <code>elif</code> 分支，给不同家人定制专属动作！",
+        l3H: "GitHub 协作：用分支与 PR 提交作品", l3P: "永远不要直接改 <code>main</code>！先 <code>git checkout -b</code> 开独立分支测试，再提 PR 让 GitHub Actions 自动跑单测。",
+        l4H: "进阶：在 VSCode 里解锁 AGY (Gemini) + Orca", l4P: "打牢 Python 基础后，点击 <a href='advanced_ai_guide.html?lang=zh'>进阶指南</a>，学会当船长指挥 AI 加速开发！",
+        p4Title: "🎯 第四课：核心概念自测（3 题）", p4Sub: "检验你对模拟器、隐私双仓和 Git 分支的理解！",
+        q1Q: "1. 在电脑用 VSCode 调试代码时，应该优先用哪种模式？", q1A: "A. --backend mock（模拟器模式）", q1B: "B. 每次改一行都直接连真机跑", q1Ok: "🎉 答对！Mock 模式省电又安全。", q1No: "💡 再想想：真机电池只有 45 分钟，先在 Mock 测通更高效！",
+        q2Q: "2. 为什么要把代码仓和家庭记忆仓拆成两个仓库？", q2A: "A. 因为一个仓库装不下", q2B: "B. 代码可开源分享，家庭记忆保持私有安全", q2Ok: "🎉 完全正确！隐私与开源两不误。", q2No: "💡 提示：重点是保护家人隐私不泄露到公开仓库。",
+        q3Q: "3. 想加新技能又怕改坏主程序，正确做法是？", q3A: "A. 先 git checkout -b 开新分支测试，再提 PR", q3B: "B. 直接在 main 分支上边改边猜", q3Ok: "🎉 专业工程师的做法！", q3No: "💡 直接改 main 容易把机器狗改崩，先开分支最安全。",
+        footer: "OpenPawPi 青少年开发手册 · 6 国语言 · 离线可用"
+      },
+      en: {
+        navHome: "← 🏠 Docs Home",
+        badge: "🐕 OpenPawPi · Robotics Dev Guide (Ages 10–16)",
+        heroTitle: "Build Your Own AI Robot Dog!",
+        heroSub: "Start with VSCode + core Python (if/else, dicts, functions, tests) in a safe simulator on your laptop — then ship your custom skills directly to a real Raspberry Pi 5 robot dog.",
+        progLabel: "🏆 Builder Progress:",
+        dogIdle: "Woof! Click any button below to command me!",
+        dogSpeech: { wave: "Woof! Waving hello! 👋", sit: "Sitting and ready! 🪑", nod: "Got it, nodding! 🤔", bow: "Taking a bow! 🙇", moonwalk: "Cue the music — moonwalk time! 🕺", happy: "Woof woof! Systems 100%! 🎉" },
+        btnWave: "👋 Wave", btnSit: "🪑 Sit", btnNod: "🤔 Nod", btnBow: "🙇 Bow", btnMoon: "🕺 Moonwalk", btnHappy: "🎉 Happy",
+        p1Title: "🧩 Lesson 1: The 4 Core Modules Behind PawPi", p1Sub: "Click any module to see how the AI brain and robot hardware talk to each other.",
+        b1Name: "Brain (brain/)", b1Tag: "Reasoning & AI", b2Name: "Body (mcp_server/)", b2Tag: "Motion & Voice", b3Name: "Skills (skills/)", b3Tag: "Hot-Reload Plugins", b4Name: "Memory (memory)", b4Tag: "Private Long-Term",
+        blocks: {
+          brain: "<strong>🧠 Brain (<code>brain/</code>)</strong>: Uses <strong>Gemini</strong> online and auto-falls back to local <strong>Ollama</strong> offline. Handles reasoning, memory, and tool calling.",
+          body: "<strong>🦾 Body (<code>mcp_server/</code>)</strong>: Runs a safe Mock simulator on your laptop and real ROS 2 servo/voice control on Raspberry Pi 5.",
+          skills: "<strong>🃏 Skills & Plugins (<code>workspace/skills/</code>)</strong>: Your maker sandbox! Drop in a <code>SKILL.md</code> or <code>plugin.py</code> and hot-reload without restarting.",
+          memory: "<strong>📔 Memory Repo (<code>openpawpi-memory</code>)</strong>: Private family repo for preferences and long-term memories — cleanly separated from public code."
+        },
+        p2Title: "💻 Lesson 2: Run Virtual PawPi in VSCode (3 Steps)", p2Sub: "Real robot batteries last ~45 min, so pro robotics engineers always test in Mock Mode first.",
+        s1H: "Open the Project", s1P: "Open <strong>VSCode</strong> → <code>File → Open Folder</code> → choose <code>OpenPawPi</code>.",
+        s2H: "Open the Terminal", s2P: "Click <code>Terminal → New Terminal</code> (shortcut <code>Ctrl + `</code>).",
+        s3H: "Run Tests or Chat", s3P: "Paste the command below and hit Enter. Seeing <code>OK</code> means you're ready!",
+        copyBtn: "Copy", copied: "Copied ✓",
+        playTitle: "🎮 Live Console: Command PawPi with 1 Line of Python", playSub: "Type a real Python call below and click Run to test the robot API live!",
+        tryLabel: "Try clicking:", runBtn: "▶ Run Python", pyWait: ">>> Waiting for command...",
+        p3Title: "🚀 Lesson 3: 4-Level Builder Roadmap", p3Sub: "Check off each milestone as you build it — your progress saves automatically.",
+        doneLabel: "Completed",
+        l1H: "Zero-Code: Add a New Skill Rule in SKILL.md", l1P: "Open <code>workspace/skills/puppypi/SKILL.md</code> and write a custom rule (like a dinosaur trivia game) in plain English.",
+        l2H: "Core Python: Build a Combo with def & if/else", l2P: "Create <code>my_first_trick.py</code> to practice variables, functions, and conditionals:",
+        l2Tip: "💡 <strong>Challenge</strong>: Add 2 more <code>elif</code> branches so each family member gets a custom greeting!",
+        l3H: "GitHub Workflow: Ship with Branches & PRs", l3P: "Never edit <code>main</code> directly! Create a branch with <code>git checkout -b</code>, test it, and open a PR so GitHub Actions runs CI.",
+        l4H: "Next Level: Unlock VSCode + AGY (Gemini) & Orca", l4P: "Once Python fundamentals feel natural, open the <a href='advanced_ai_guide.html?lang=en'>Advanced AI Guide</a> to build 10x faster!",
+        p4Title: "🎯 Lesson 4: Quick Engineering Check (3 Questions)", p4Sub: "Test your grasp of Mock testing, dual-repo privacy, and Git branches!",
+        q1Q: "1. Which mode should you use first when coding in VSCode?", q1A: "A. --backend mock (Safe simulator)", q1B: "B. Test every line live on the real robot", q1Ok: "🎉 Correct! Mock mode saves battery and prevents crashes.", q1No: "💡 Hint: Real batteries last ~45 min — always test in Mock first!",
+        q2Q: "2. Why split Code and Family Memory into two GitHub repos?", q2A: "A. One repo ran out of space", q2B: "B. Share open-source code while keeping family memories private", q2Ok: "🎉 Spot on! Open code + private memories.", q2No: "💡 Hint: It's all about protecting family privacy!",
+        q3Q: "3. What's the safest way to add a new skill without breaking main?", q3A: "A. Create a branch with git checkout -b, test, and open a PR", q3B: "B. Edit main directly and hope it works", q3Ok: "🎉 True engineer workflow!", q3No: "💡 Editing main directly can break PawPi — always branch first.",
+        footer: "OpenPawPi Builder Guide (Ages 10–16) · 6 Languages · Offline Ready"
+      },
+      ja: {
+        navHome: "← 🏠 ドキュメントTOP",
+        badge: "🐕 OpenPawPi · 10〜16歳向けロボット開発入門",
+        heroTitle: "自分だけの AI ロボット犬を作ろう！",
+        heroSub: "VSCode と Python 基礎（if/else・辞書・関数）から始めて、PC のシミュレータで安全に実験し、本物の Raspberry Pi 5 ロボット犬に新スキルを届けよう！",
+        progLabel: "🏆 進捗：",
+        dogIdle: "ワン！下のボタンで命令してみて！",
+        dogSpeech: { wave: "ワン！手を振ってるよ！👋", sit: "おすわり完了！🪑", nod: "うんうん、了解！🤔", bow: "おじぎ〜！🙇", moonwalk: "ムーンウォーク披露！🕺", happy: "ワンワン！絶好調！🎉" },
+        btnWave: "👋 手を振る", btnSit: "🪑 おすわり", btnNod: "🤔 うなずく", btnBow: "🙇 おじぎ", btnMoon: "🕺 ムーンウォーク", btnHappy: "🎉 喜ぶ",
+        p1Title: "🧩 レッスン1：PawPi の 4 大モジュール", p1Sub: "クリックして AI とハードウェアの連携を見てみよう。",
+        b1Name: "頭脳 (brain/)", b1Tag: "思考・判断", b2Name: "身体 (mcp_server/)", b2Tag: "動作・音声", b3Name: "スキル (skills/)", b3Tag: "ホットリロード", b4Name: "記憶 (memory)", b4Tag: "家族専用",
+        blocks: {
+          brain: "<strong>🧠 頭脳（<code>brain/</code>）</strong>：オンラインは <strong>Gemini</strong>、オフラインは <strong>Ollama</strong> で自動切替。",
+          body: "<strong>🦾 身体（<code>mcp_server/</code>）</strong>：PC では Mock、Pi 5 では ROS 2 で実機を制御。",
+          skills: "<strong>🃏 スキル（<code>workspace/skills/</code>）</strong>：<code>SKILL.md</code> や <code>plugin.py</code> を追加して再起動なしで反映！",
+          memory: "<strong>📔 記憶（<code>openpawpi-memory</code>）</strong>：家族の思い出をプライベートリポジトリで安全管理。"
+        },
+        p2Title: "💻 レッスン2：VSCode で仮想 PawPi を3ステップ起動", p2Sub: "実機バッテリーは約45分。まずは PC の Mock モードでテストするのがプロのやり方！",
+        s1H: "フォルダを開く", s1P: "<strong>VSCode</strong> → <code>File → Open Folder</code> → <code>OpenPawPi</code> を選択。",
+        s2H: "ターミナルを開く", s2P: "<code>Terminal → New Terminal</code>（<code>Ctrl + `</code>）。",
+        s3H: "テストを実行", s3P: "下のコマンドを実行し <code>OK</code> が出れば準備完了！",
+        copyBtn: "コピー", copied: "コピー済 ✓",
+        playTitle: "🎮 ライブ体験：1行の Python で PawPi を動かす", playSub: "Python コードを入力して実行を押してみよう！",
+        tryLabel: "クリックで入力：", runBtn: "▶ 実行", pyWait: ">>> コマンド待機中...",
+        p3Title: "🚀 レッスン3：4段階ビルダールート", p3Sub: "クリアしたらチェックを入れよう（自動保存）。",
+        doneLabel: "完了",
+        l1H: "ノーコード：SKILL.md に新ルールを追加", l1P: "<code>workspace/skills/puppypi/SKILL.md</code> に自分の言葉でルールを追加しよう。",
+        l2H: "Python 実践：def と if/else でコンボ作成", l2P: "<code>my_first_trick.py</code> を作って関数と条件分岐を練習：",
+        l2Tip: "💡 <strong>チャレンジ</strong>：<code>elif</code> を2つ足して家族ごとの挨拶を作ろう！",
+        l3H: "GitHub 開発：ブランチと PR を使う", l3P: "<code>main</code> は直接編集せず、<code>git checkout -b</code> でブランチを切って PR を出そう。",
+        l4H: "次のステップ：VSCode + AGY (Gemini) & Orca", l4P: "基礎ができたら <a href='advanced_ai_guide.html?lang=ja'>上級ガイド</a> へ進もう！",
+        p4Title: "🎯 レッスン4：理解度チェック（3問）", p4Sub: "Mock・デュアルリポジトリ・Git ブランチを確認しよう！",
+        q1Q: "1. VSCode で開発するとき最初に使うモードは？", q1A: "A. --backend mock（シミュレータ）", q1B: "B. 1行ごとに実機で試す", q1Ok: "🎉 正解！安全でバッテリーも節約できます。", q1No: "💡 ヒント：まず Mock でテストしよう！",
+        q2Q: "2. コードと家族の記憶を2つのリポジトリに分ける理由は？", q2A: "A. 容量が足りないから", q2B: "B. コードは公開でき、家族のプライバシーを守れるから", q2Ok: "🎉 大正解！", q2No: "💡 ヒント：プライバシー保護が理由です。",
+        q3Q: "3. main を壊さず新スキルを追加する正しい方法は？", q3A: "A. git checkout -b でブランチを作り PR を出す", q3B: "B. main を直接書き換える", q3Ok: "🎉 プロの開発フローです！", q3No: "💡 先にブランチを作るのが安全です。",
+        footer: "OpenPawPi 開発入門ガイド（10〜16歳） · 6言語対応"
+      },
+      es: {
+        navHome: "← 🏠 Inicio",
+        badge: "🐕 OpenPawPi · Guía de Robótica (10–16 años)",
+        heroTitle: "¡Construye tu propio perro robot con IA!",
+        heroSub: "Empieza con VSCode y Python básico (if/else, dicts, funciones) en un simulador seguro en tu PC y luego lleva tus habilidades a un Raspberry Pi 5 real.",
+        progLabel: "🏆 Progreso:",
+        dogIdle: "¡Guau! ¡Haz clic en un botón para darme una orden!",
+        dogSpeech: { wave: "¡Guau! ¡Saludando! 👋", sit: "¡Sentado y listo! 🪑", nod: "¡Entendido! 🤔", bow: "¡Reverencia! 🙇", moonwalk: "¡Hora del moonwalk! 🕺", happy: "¡Guau guau! ¡Al 100%! 🎉" },
+        btnWave: "👋 Saludar", btnSit: "🪑 Sentar", btnNod: "🤔 Asentir", btnBow: "🙇 Reverencia", btnMoon: "🕺 Moonwalk", btnHappy: "🎉 Feliz",
+        p1Title: "🧩 Lección 1: Los 4 Módulos de PawPi", p1Sub: "Haz clic en cada módulo para ver cómo funciona.",
+        b1Name: "Cerebro (brain/)", b1Tag: "IA y Decisiones", b2Name: "Cuerpo (mcp_server/)", b2Tag: "Acción y Voz", b3Name: "Skills (skills/)", b3Tag: "Plugins Hot-Reload", b4Name: "Memoria (memory)", b4Tag: "Privada",
+        blocks: {
+          brain: "<strong>🧠 Cerebro (<code>brain/</code>)</strong>: Usa <strong>Gemini</strong> en línea y cambia a <strong>Ollama</strong> local sin conexión.",
+          body: "<strong>🦾 Cuerpo (<code>mcp_server/</code>)</strong>: Modo Mock seguro en PC y ROS 2 real en Raspberry Pi 5.",
+          skills: "<strong>🃏 Skills (<code>workspace/skills/</code>)</strong>: Crea <code>SKILL.md</code> o <code>plugin.py</code> con recarga en caliente.",
+          memory: "<strong>📔 Memoria (<code>openpawpi-memory</code>)</strong>: Repo privado para recuerdos familiares."
+        },
+        p2Title: "💻 Lección 2: Inicia PawPi virtual en VSCode (3 pasos)", p2Sub: "La batería real dura ~45 min, así que probamos primero en modo Mock.",
+        s1H: "Abre el proyecto", s1P: "<strong>VSCode</strong> → <code>File → Open Folder</code> → elige <code>OpenPawPi</code>.",
+        s2H: "Abre la terminal", s2P: "Menú <code>Terminal → New Terminal</code> (<code>Ctrl + `</code>).",
+        s3H: "Ejecuta tests", s3P: "Pega el comando de abajo; si sale <code>OK</code>, ¡todo listo!",
+        copyBtn: "Copiar", copied: "Copiado ✓",
+        playTitle: "🎮 Consola en vivo: 1 línea de Python para PawPi", playSub: "Escribe un comando Python y pulsa Ejecutar.",
+        tryLabel: "Prueba:", runBtn: "▶ Ejecutar", pyWait: ">>> Esperando comando...",
+        p3Title: "🚀 Lección 3: Ruta de 4 Niveles", p3Sub: "Marca cada nivel al completarlo.",
+        doneLabel: "Completado",
+        l1H: "Sin código: Añade una regla en SKILL.md", l1P: "Edita <code>workspace/skills/puppypi/SKILL.md</code> con una nueva regla.",
+        l2H: "Python: Crea un combo con def e if/else", l2P: "Crea <code>my_first_trick.py</code> para practicar funciones y condicionales:",
+        l2Tip: "💡 <strong>Reto</strong>: Añade 2 ramas <code>elif</code> para saludos personalizados.",
+        l3H: "GitHub: Ramas y Pull Requests", l3P: "Nunca edites <code>main</code> directamente; usa <code>git checkout -b</code> y abre un PR.",
+        l4H: "Siguiente nivel: VSCode + AGY (Gemini) y Orca", l4P: "Cuando domines Python, abre la <a href='advanced_ai_guide.html?lang=es'>Guía Avanzada</a>.",
+        p4Title: "🎯 Lección 4: Quiz Rápido (3 preguntas)", p4Sub: "Comprueba tus conocimientos.",
+        q1Q: "1. ¿Qué modo debes usar primero en VSCode?", q1A: "A. --backend mock (Simulador)", q1B: "B. Probar cada línea en el robot real", q1Ok: "🎉 ¡Correcto!", q1No: "💡 Usa Mock primero para ahorrar batería.",
+        q2Q: "2. ¿Por qué separar código y memoria en dos repos?", q2A: "A. Falta de espacio", q2B: "B. Compartir código abierto y mantener la memoria privada", q2Ok: "🎉 ¡Exacto!", q2No: "💡 Es para proteger la privacidad familiar.",
+        q3Q: "3. ¿Cómo añadir un skill sin romper main?", q3A: "A. Crear rama con git checkout -b y abrir PR", q3B: "B. Editar main directamente", q3Ok: "🎉 ¡Flujo profesional!", q3No: "💡 Crea siempre una rama antes.",
+        footer: "Guía OpenPawPi (10–16 años) · 6 Idiomas"
+      },
+      de: {
+        navHome: "← 🏠 Doku-Start",
+        badge: "🐕 OpenPawPi · Robotik-Guide (10–16 Jahre)",
+        heroTitle: "Bau deinen eigenen KI-Roboterhund!",
+        heroSub: "Starte mit VSCode + Python-Grundlagen (if/else, Dicts, Funktionen) im sicheren Simulator und bringe deine Skills auf einen echten Raspberry Pi 5!",
+        progLabel: "🏆 Fortschritt:",
+        dogIdle: "Wuff! Klicke einen Button, um mich zu steuern!",
+        dogSpeech: { wave: "Wuff! Ich winke! 👋", sit: "Sitz und bereit! 🪑", nod: "Verstanden! 🤔", bow: "Verbeugung! 🙇", moonwalk: "Moonwalk-Zeit! 🕺", happy: "Wuff wuff! Alles top! 🎉" },
+        btnWave: "👋 Winken", btnSit: "🪑 Sitz", btnNod: "🤔 Nicken", btnBow: "🙇 Verbeugen", btnMoon: "🕺 Moonwalk", btnHappy: "🎉 Freuen",
+        p1Title: "🧩 Lektion 1: Die 4 Kernmodule von PawPi", p1Sub: "Klicke ein Modul an, um mehr zu erfahren.",
+        b1Name: "Gehirn (brain/)", b1Tag: "KI & Logik", b2Name: "Körper (mcp_server/)", b2Tag: "Bewegung & Sprache", b3Name: "Skills (skills/)", b3Tag: "Hot-Reload Plugins", b4Name: "Gedächtnis (memory)", b4Tag: "Privat",
+        blocks: {
+          brain: "<strong>🧠 Gehirn (<code>brain/</code>)</strong>: Nutzt online <strong>Gemini</strong> und offline <strong>Ollama</strong>.",
+          body: "<strong>🦾 Körper (<code>mcp_server/</code>)</strong>: Sicherer Mock-Simulator am PC, echtes ROS 2 auf Pi 5.",
+          skills: "<strong>🃏 Skills (<code>workspace/skills/</code>)</strong>: Deine Spielwiese für <code>SKILL.md</code> &amp; <code>plugin.py</code>.",
+          memory: "<strong>📔 Gedächtnis (<code>openpawpi-memory</code>)</strong>: Privates Repo für Familienerinnerungen."
+        },
+        p2Title: "💻 Lektion 2: Virtuellen PawPi in VSCode starten", p2Sub: "Der echte Akku hält ~45 Min — Profis testen immer zuerst im Mock-Modus!",
+        s1H: "Projekt öffnen", s1P: "<strong>VSCode</strong> → <code>File → Open Folder</code> → <code>OpenPawPi</code>.",
+        s2H: "Terminal öffnen", s2P: "<code>Terminal → New Terminal</code> (<code>Ctrl + `</code>).",
+        s3H: "Tests starten", s3P: "Befehl unten ausführen — bei <code>OK</code> bist du startklar!",
+        copyBtn: "Kopieren", copied: "Kopiert ✓",
+        playTitle: "🎮 Live-Konsole: 1 Zeile Python für PawPi", playSub: "Tippe einen Befehl ein und klicke auf Ausführen!",
+        tryLabel: "Beispiele:", runBtn: "▶ Ausführen", pyWait: ">>> Warte auf Befehl...",
+        p3Title: "🚀 Lektion 3: 4-Stufen-Roadmap", p3Sub: "Hake abgeschlossene Stufen ab.",
+        doneLabel: "Geschafft",
+        l1H: "Ohne Code: Neue Regel in SKILL.md", l1P: "Ergänze eine eigene Regel in <code>workspace/skills/puppypi/SKILL.md</code>.",
+        l2H: "Python: Kombo mit def & if/else", l2P: "Erstelle <code>my_first_trick.py</code> für Funktionen und Verzweigungen:",
+        l2Tip: "💡 <strong>Challenge</strong>: Füge 2 weitere <code>elif</code>-Zweige hinzu!",
+        l3H: "GitHub: Branches & Pull Requests", l3P: "Nie direkt auf <code>main</code> arbeiten — erst <code>git checkout -b</code>, dann PR!",
+        l4H: "Nächstes Level: VSCode + AGY (Gemini) & Orca", l4P: "Weiter im <a href='advanced_ai_guide.html?lang=de'>Fortgeschrittenen-Guide</a>!",
+        p4Title: "🎯 Lektion 4: Mini-Quiz (3 Fragen)", p4Sub: "Prüfe dein Wissen!",
+        q1Q: "1. Welchen Modus nutzt du zuerst in VSCode?", q1A: "A. --backend mock (Simulator)", q1B: "B. Jede Zeile direkt am Roboter", q1Ok: "🎉 Richtig!", q1No: "💡 Immer erst im Mock-Modus testen!",
+        q2Q: "2. Warum zwei Repos für Code und Gedächtnis?", q2A: "A. Zu wenig Speicher", q2B: "B. Open-Source-Code teilen, Familiendaten privat halten", q2Ok: "🎉 Genau richtig!", q2No: "💡 Es geht um Datenschutz!",
+        q3Q: "3. Wie fügst du sicher einen neuen Skill hinzu?", q3A: "A. Branch mit git checkout -b + PR", q3B: "B. Direkt auf main ändern", q3Ok: "🎉 Profi-Workflow!", q3No: "💡 Immer zuerst einen Branch erstellen.",
+        footer: "OpenPawPi Guide (10–16 Jahre) · 6 Sprachen"
+      },
+      fr: {
+        navHome: "← 🏠 Accueil",
+        badge: "🐕 OpenPawPi · Guide Robotique (10–16 ans)",
+        heroTitle: "Construis ton propre chien robot IA !",
+        heroSub: "Commence avec VSCode et Python (if/else, dicts, fonctions) dans un simulateur sûr sur ton PC, puis déploie tes créations sur un vrai Raspberry Pi 5 !",
+        progLabel: "🏆 Progression :",
+        dogIdle: "Ouaf ! Clique un bouton pour me commander !",
+        dogSpeech: { wave: "Ouaf ! Je fais coucou ! 👋", sit: "Assis et prêt ! 🪑", nod: "Compris ! 🤔", bow: "Révérence ! 🙇", moonwalk: "Place au moonwalk ! 🕺", happy: "Ouaf ouaf ! Super ! 🎉" },
+        btnWave: "👋 Coucou", btnSit: "🪑 Assis", btnNod: "🤔 Oui", btnBow: "🙇 Saluer", btnMoon: "🕺 Moonwalk", btnHappy: "🎉 Joie",
+        p1Title: "🧩 Leçon 1 : Les 4 Modules de PawPi", p1Sub: "Clique sur un module pour découvrir son rôle.",
+        b1Name: "Cerveau (brain/)", b1Tag: "IA & Décisions", b2Name: "Corps (mcp_server/)", b2Tag: "Mouvement & Voix", b3Name: "Skills (skills/)", b3Tag: "Plugins Hot-Reload", b4Name: "Mémoire (memory)", b4Tag: "Privée",
+        blocks: {
+          brain: "<strong>🧠 Cerveau (<code>brain/</code>)</strong> : <strong>Gemini</strong> en ligne et <strong>Ollama</strong> local hors ligne.",
+          body: "<strong>🦾 Corps (<code>mcp_server/</code>)</strong> : Simulateur Mock sur PC et ROS 2 réel sur Pi 5.",
+          skills: "<strong>🃏 Skills (<code>workspace/skills/</code>)</strong> : Ajoute <code>SKILL.md</code> ou <code>plugin.py</code> à chaud.",
+          memory: "<strong>📔 Mémoire (<code>openpawpi-memory</code>)</strong> : Dépôt privé pour les souvenirs de famille."
+        },
+        p2Title: "💻 Leçon 2 : Lancer PawPi virtuel dans VSCode", p2Sub: "La batterie réelle dure ~45 min : les pros testent toujours en mode Mock d'abord !",
+        s1H: "Ouvrir le projet", s1P: "<strong>VSCode</strong> → <code>File → Open Folder</code> → <code>OpenPawPi</code>.",
+        s2H: "Ouvrir le terminal", s2P: "<code>Terminal → New Terminal</code> (<code>Ctrl + `</code>).",
+        s3H: "Lancer les tests", s3P: "Exécute la commande ci-dessous : <code>OK</code> signifie que tout est prêt !",
+        copyBtn: "Copier", copied: "Copié ✓",
+        playTitle: "🎮 Console Live : 1 ligne Python pour PawPi", playSub: "Tape une commande Python et clique Exécuter !",
+        tryLabel: "Exemples :", runBtn: "▶ Exécuter", pyWait: ">>> En attente...",
+        p3Title: "🚀 Leçon 3 : Parcours en 4 Niveaux", p3Sub: "Coche chaque étape terminée.",
+        doneLabel: "Terminé",
+        l1H: "Sans code : Ajouter une règle dans SKILL.md", l1P: "Ajoute ta propre règle dans <code>workspace/skills/puppypi/SKILL.md</code>.",
+        l2H: "Python : Créer un combo avec def & if/else", l2P: "Crée <code>my_first_trick.py</code> pour pratiquer fonctions et conditions :",
+        l2Tip: "💡 <strong>Défi</strong> : Ajoute 2 branches <code>elif</code> pour d'autres membres !",
+        l3H: "GitHub : Branches et Pull Requests", l3P: "Ne modifie jamais <code>main</code> directement : crée une branche avec <code>git checkout -b</code> puis ouvre une PR.",
+        l4H: "Niveau suivant : VSCode + AGY (Gemini) & Orca", l4P: "Ouvre le <a href='advanced_ai_guide.html?lang=fr'>Guide Avancé</a> !",
+        p4Title: "🎯 Leçon 4 : Mini-Quiz (3 questions)", p4Sub: "Vérifie tes connaissances !",
+        q1Q: "1. Quel mode utiliser d'abord dans VSCode ?", q1A: "A. --backend mock (Simulateur)", q1B: "B. Tester chaque ligne sur le vrai robot", q1Ok: "🎉 Bravo !", q1No: "💡 Teste toujours en mode Mock d'abord !",
+        q2Q: "2. Pourquoi séparer code et mémoire en deux dépôts ?", q2A: "A. Manque de place", q2B: "B. Partager le code open-source et garder la mémoire privée", q2Ok: "🎉 Exact !", q2No: "💡 C'est pour protéger la vie privée !",
+        q3Q: "3. Comment ajouter un skill sans casser main ?", q3A: "A. Créer une branche git checkout -b + PR", q3B: "B. Modifier main directement", q3Ok: "🎉 Vrai workflow pro !", q3No: "💡 Toujours créer une branche d'abord.",
+        footer: "Guide OpenPawPi (10–16 ans) · 6 Langues"
+      }
+    };
+
+    let activeLang = "en", currentBlock = "brain";
+
+    function doDog(action, customSpeech) {
+      const svg = document.getElementById('dog-svg');
+      const speech = document.getElementById('dog-speech');
+      const collar = document.getElementById('collar');
+      const m = DOG_META[action] || DOG_META.happy;
+      svg.className.baseVal = 'dog-svg';
+      void svg.offsetWidth;
+      svg.className.baseVal = 'dog-svg ' + m.cls;
+      collar.setAttribute('fill', m.color);
+      speech.textContent = customSpeech || I18N[activeLang].dogSpeech[action] || I18N[activeLang].dogIdle;
+    }
+
+    function showBlock(key, el) {
+      currentBlock = key;
+      document.querySelectorAll('.block-card').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('block-detail').innerHTML = I18N[activeLang].blocks[key];
+    }
+
+    function copyCode(btn) {
+      navigator.clipboard?.writeText(btn.parentElement.querySelector('pre').innerText);
+      btn.textContent = I18N[activeLang].copied;
+      setTimeout(() => btn.textContent = I18N[activeLang].copyBtn, 1500);
+    }
+
+    function fillPy(cmd) { document.getElementById('py-input').value = cmd; runPy(); }
+
+    function runPy() {
+      const raw = document.getElementById('py-input').value.trim();
+      const out = document.getElementById('py-output');
+      const actMatch = raw.match(/^puppy\.run_action\(\s*["']([a-zA-Z0-9_-]+)["']\s*\)$/);
+      const speakMatch = raw.match(/^puppy\.speak\(\s*["'](.+)["']\s*\)$/);
+      if (actMatch) {
+        const act = actMatch[1];
+        if (DOG_META[act]) {
+          doDog(act);
+          out.style.color = '#a7f3d0';
+          out.textContent = `>>> {'success': True, 'action': '${act}', 'backend': 'mock'}`;
+        } else {
+          out.style.color = '#fca5a5';
+          out.textContent = `>>> ValueError: unknown action '${act}' (try wave / sit / nod / bow / moonwalk / happy)`;
+        }
+      } else if (speakMatch) {
+        doDog('happy', '🗣️ ' + speakMatch[1]);
+        out.style.color = '#a7f3d0';
+        out.textContent = `>>> {'success': True, 'text': '${speakMatch[1]}'}`;
+      } else {
+        out.style.color = '#fde68a';
+        out.textContent = `>>> Try: puppy.run_action("wave") or puppy.speak("Hello PawPi!")`;
+      }
+    }
+
+    function answer(btn, isCorrect, qId) {
+      btn.parentElement.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      const fb = document.getElementById(qId);
+      const t = I18N[activeLang];
+      fb.textContent = isCorrect ? t[qId + 'Ok'] : t[qId + 'No'];
+      fb.style.color = isCorrect ? '#059669' : '#d97706';
+      if (isCorrect) doDog('happy');
+    }
+
+    function saveProgress() {
+      const boxes = document.querySelectorAll('input[data-level]');
+      const done = [];
+      boxes.forEach(b => {
+        const card = document.getElementById('card-l' + b.dataset.level);
+        if (b.checked) { done.push(b.dataset.level); card.classList.add('done'); }
+        else { card.classList.remove('done'); }
+      });
+      localStorage.setItem('openpawpi_kids_progress', JSON.stringify(done));
+      document.getElementById('progress-text').textContent = `${done.length} / 4`;
+      document.getElementById('stars-text').textContent = '★'.repeat(done.length) + '☆'.repeat(4 - done.length);
+      if (done.length === 4) doDog('moonwalk');
+    }
+
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "en";
+      activeLang = lang;
+      localStorage.setItem("openpawpi_lang", lang);
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (t[k] !== undefined) el.textContent = t[k]; });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => { const k = el.getAttribute("data-i18n-html"); if (t[k] !== undefined) el.innerHTML = t[k]; });
+      document.getElementById("dog-speech").textContent = t.dogIdle;
+      document.getElementById("py-output").textContent = t.pyWait;
+      document.getElementById("block-detail").innerHTML = t.blocks[currentBlock];
+      document.getElementById("nav-home").href = "index.html?lang=" + lang;
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.style.background = b.dataset.lang === lang ? "#2563eb" : "#fff";
+        b.style.color = b.dataset.lang === lang ? "#fff" : "#1d4ed8";
+      });
+    }
+
+    (function init() {
+      try {
+        JSON.parse(localStorage.getItem('openpawpi_kids_progress') || '[]').forEach(lvl => {
+          const box = document.querySelector(`input[data-level="${lvl}"]`);
+          if (box) box.checked = true;
+        });
+        saveProgress();
+      } catch (e) {}
+      const urlLang = new URLSearchParams(location.search).get("lang");
+      const savedLang = localStorage.getItem("openpawpi_lang");
+      const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+      setLang(urlLang || savedLang || (I18N[nav] ? nav : "en"));
+    })();
+  </script>
+</body>
+</html>

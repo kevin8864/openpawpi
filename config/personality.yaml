@@ -1,0 +1,48 @@
+# OpenPawPi 配置文件
+
+# 机器狗信息
+name: "PawPi"
+nickname: "帕皮"
+version: "0.1.0"
+
+# 性格设置
+personality:
+  traits:
+    - playful      # 活泼
+    - curious      # 好奇
+    - loyal        # 忠诚
+    - mischievous  # 调皮
+
+  speaking_style:
+    max_sentences: 2      # 最多说几句话
+    use_onomatopoeia: true # 使用拟声词（汪~）
+    response_speed: fast   # 响应速度
+
+  emotions:
+    default: happy
+    happiness_threshold: 0.7
+
+# LLM 配置
+llm:
+  provider: ollama
+  model: glm-edge-4b
+  url: http://localhost:11434
+  fallback_model: glm-edge-1.8b
+  options:
+    temperature: 0.8
+    num_predict: 128
+
+# 记忆配置
+memory:
+  db_path: data/memory.db
+  max_short_term: 10
+  backup_interval: 300  # 秒
+  backup_path: data/memory_backup.json
+
+# 唤醒词
+wake_word: "帕皮"
+
+# 日志配置
+logging:
+  level: INFO
+  file: logs/openpawpi.log

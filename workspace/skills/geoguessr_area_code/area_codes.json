@@ -1,0 +1,3162 @@
+[
+  {
+    "code": "907",
+    "city": "Anchorage",
+    "state": "AK",
+    "state_name": "Alaska",
+    "tier": "easy",
+    "aliases": [
+      "Alaska"
+    ],
+    "hint": "Glaciers and northern lights point here."
+  },
+  {
+    "code": "205",
+    "city": "Birmingham",
+    "state": "AL",
+    "state_name": "Alabama",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Alabama (AL)."
+  },
+  {
+    "code": "251",
+    "city": "Mobile",
+    "state": "AL",
+    "state_name": "Alabama",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Alabama (AL)."
+  },
+  {
+    "code": "256",
+    "city": "Huntsville",
+    "state": "AL",
+    "state_name": "Alabama",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Alabama (AL)."
+  },
+  {
+    "code": "334",
+    "city": "Montgomery",
+    "state": "AL",
+    "state_name": "Alabama",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Alabama (AL)."
+  },
+  {
+    "code": "659",
+    "city": "Birmingham",
+    "state": "AL",
+    "state_name": "Alabama",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Alabama (AL)."
+  },
+  {
+    "code": "938",
+    "city": "Huntsville",
+    "state": "AL",
+    "state_name": "Alabama",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Alabama (AL)."
+  },
+  {
+    "code": "479",
+    "city": "Fayetteville",
+    "state": "AR",
+    "state_name": "Arkansas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Arkansas (AR)."
+  },
+  {
+    "code": "501",
+    "city": "Little Rock",
+    "state": "AR",
+    "state_name": "Arkansas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Arkansas (AR)."
+  },
+  {
+    "code": "870",
+    "city": "Jonesboro",
+    "state": "AR",
+    "state_name": "Arkansas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Arkansas (AR)."
+  },
+  {
+    "code": "480",
+    "city": "Scottsdale",
+    "state": "AZ",
+    "state_name": "Arizona",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Arizona (AZ)."
+  },
+  {
+    "code": "520",
+    "city": "Tucson",
+    "state": "AZ",
+    "state_name": "Arizona",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Arizona (AZ)."
+  },
+  {
+    "code": "602",
+    "city": "Phoenix",
+    "state": "AZ",
+    "state_name": "Arizona",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Desert sunshine and Camelback Mountain."
+  },
+  {
+    "code": "623",
+    "city": "Glendale",
+    "state": "AZ",
+    "state_name": "Arizona",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Arizona (AZ)."
+  },
+  {
+    "code": "928",
+    "city": "Flagstaff",
+    "state": "AZ",
+    "state_name": "Arizona",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Arizona (AZ)."
+  },
+  {
+    "code": "209",
+    "city": "Stockton",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "213",
+    "city": "Los Angeles",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "easy",
+    "aliases": [
+      "LA"
+    ],
+    "hint": "Downtown is home to this classic code."
+  },
+  {
+    "code": "279",
+    "city": "Sacramento",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "310",
+    "city": "Los Angeles",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "easy",
+    "aliases": [
+      "LA",
+      "Santa Monica"
+    ],
+    "hint": "Hollywood and Santa Monica are clues."
+  },
+  {
+    "code": "323",
+    "city": "Los Angeles",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "341",
+    "city": "Oakland",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "350",
+    "city": "Stockton",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "408",
+    "city": "San Jose",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "easy",
+    "aliases": [
+      "Silicon Valley"
+    ],
+    "hint": "Heart of Silicon Valley."
+  },
+  {
+    "code": "415",
+    "city": "San Francisco",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "easy",
+    "aliases": [
+      "SF"
+    ],
+    "hint": "Picture the Golden Gate Bridge."
+  },
+  {
+    "code": "424",
+    "city": "Los Angeles",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "442",
+    "city": "Oceanside",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "510",
+    "city": "Oakland",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "530",
+    "city": "Redding",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "559",
+    "city": "Fresno",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "562",
+    "city": "Long Beach",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "619",
+    "city": "San Diego",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "The zoo and sunny beaches are clues."
+  },
+  {
+    "code": "626",
+    "city": "Pasadena",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "628",
+    "city": "San Francisco",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "650",
+    "city": "San Mateo",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "657",
+    "city": "Anaheim",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "661",
+    "city": "Bakersfield",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "669",
+    "city": "San Jose",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "707",
+    "city": "Santa Rosa",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "714",
+    "city": "Anaheim",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "747",
+    "city": "Burbank",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "760",
+    "city": "Palm Springs",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "805",
+    "city": "Santa Barbara",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "818",
+    "city": "Burbank",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "820",
+    "city": "Santa Barbara",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "831",
+    "city": "Monterey",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "840",
+    "city": "San Bernardino",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "858",
+    "city": "San Diego",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "909",
+    "city": "San Bernardino",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "916",
+    "city": "Sacramento",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "925",
+    "city": "Concord",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "949",
+    "city": "Irvine",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "951",
+    "city": "Riverside",
+    "state": "CA",
+    "state_name": "California",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in California (CA)."
+  },
+  {
+    "code": "303",
+    "city": "Denver",
+    "state": "CO",
+    "state_name": "Colorado",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "The Rocky Mountains rise nearby."
+  },
+  {
+    "code": "719",
+    "city": "Colorado Springs",
+    "state": "CO",
+    "state_name": "Colorado",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Colorado (CO)."
+  },
+  {
+    "code": "720",
+    "city": "Denver",
+    "state": "CO",
+    "state_name": "Colorado",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Colorado (CO)."
+  },
+  {
+    "code": "970",
+    "city": "Fort Collins",
+    "state": "CO",
+    "state_name": "Colorado",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Colorado (CO)."
+  },
+  {
+    "code": "983",
+    "city": "Denver",
+    "state": "CO",
+    "state_name": "Colorado",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Colorado (CO)."
+  },
+  {
+    "code": "203",
+    "city": "New Haven",
+    "state": "CT",
+    "state_name": "Connecticut",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Connecticut (CT)."
+  },
+  {
+    "code": "475",
+    "city": "Bridgeport",
+    "state": "CT",
+    "state_name": "Connecticut",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Connecticut (CT)."
+  },
+  {
+    "code": "860",
+    "city": "Hartford",
+    "state": "CT",
+    "state_name": "Connecticut",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Connecticut (CT)."
+  },
+  {
+    "code": "959",
+    "city": "Hartford",
+    "state": "CT",
+    "state_name": "Connecticut",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Connecticut (CT)."
+  },
+  {
+    "code": "202",
+    "city": "Washington, D.C.",
+    "state": "DC",
+    "state_name": "District of Columbia",
+    "tier": "easy",
+    "aliases": [
+      "Washington DC",
+      "Washington",
+      "DC"
+    ],
+    "hint": "Think the White House and the National Mall."
+  },
+  {
+    "code": "302",
+    "city": "Wilmington",
+    "state": "DE",
+    "state_name": "Delaware",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Delaware (DE)."
+  },
+  {
+    "code": "239",
+    "city": "Fort Myers",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "305",
+    "city": "Miami",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "South Beach and palm trees fit this place."
+  },
+  {
+    "code": "321",
+    "city": "Orlando",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "352",
+    "city": "Gainesville",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "386",
+    "city": "Daytona Beach",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "407",
+    "city": "Orlando",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Theme parks and sunshine point here."
+  },
+  {
+    "code": "448",
+    "city": "Tallahassee",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "561",
+    "city": "West Palm Beach",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "656",
+    "city": "Tampa",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "689",
+    "city": "Orlando",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "727",
+    "city": "St. Petersburg",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "728",
+    "city": "West Palm Beach",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "754",
+    "city": "Fort Lauderdale",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "772",
+    "city": "Port St. Lucie",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "786",
+    "city": "Miami",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "813",
+    "city": "Tampa",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "850",
+    "city": "Tallahassee",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "863",
+    "city": "Lakeland",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "904",
+    "city": "Jacksonville",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "941",
+    "city": "Sarasota",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "954",
+    "city": "Fort Lauderdale",
+    "state": "FL",
+    "state_name": "Florida",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Florida (FL)."
+  },
+  {
+    "code": "229",
+    "city": "Albany",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "404",
+    "city": "Atlanta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "easy",
+    "aliases": [
+      "ATL"
+    ],
+    "hint": "Peachtree Street and a giant aquarium are clues."
+  },
+  {
+    "code": "470",
+    "city": "Atlanta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "478",
+    "city": "Macon",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "678",
+    "city": "Atlanta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "706",
+    "city": "Augusta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "762",
+    "city": "Augusta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "770",
+    "city": "Marietta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "912",
+    "city": "Savannah",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "943",
+    "city": "Atlanta",
+    "state": "GA",
+    "state_name": "Georgia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Georgia (GA)."
+  },
+  {
+    "code": "808",
+    "city": "Honolulu",
+    "state": "HI",
+    "state_name": "Hawaii",
+    "tier": "easy",
+    "aliases": [
+      "Hawaii"
+    ],
+    "hint": "Waikiki Beach is a strong clue."
+  },
+  {
+    "code": "319",
+    "city": "Cedar Rapids",
+    "state": "IA",
+    "state_name": "Iowa",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Iowa (IA)."
+  },
+  {
+    "code": "515",
+    "city": "Des Moines",
+    "state": "IA",
+    "state_name": "Iowa",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Iowa (IA)."
+  },
+  {
+    "code": "563",
+    "city": "Davenport",
+    "state": "IA",
+    "state_name": "Iowa",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Iowa (IA)."
+  },
+  {
+    "code": "641",
+    "city": "Mason City",
+    "state": "IA",
+    "state_name": "Iowa",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Iowa (IA)."
+  },
+  {
+    "code": "712",
+    "city": "Sioux City",
+    "state": "IA",
+    "state_name": "Iowa",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Iowa (IA)."
+  },
+  {
+    "code": "208",
+    "city": "Boise",
+    "state": "ID",
+    "state_name": "Idaho",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Idaho (ID)."
+  },
+  {
+    "code": "986",
+    "city": "Boise",
+    "state": "ID",
+    "state_name": "Idaho",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Idaho (ID)."
+  },
+  {
+    "code": "217",
+    "city": "Springfield",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "224",
+    "city": "Evanston",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "309",
+    "city": "Peoria",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "312",
+    "city": "Chicago",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "easy",
+    "aliases": [
+      "CHI",
+      "Chi-Town"
+    ],
+    "hint": "The L train and the Bean are nearby."
+  },
+  {
+    "code": "331",
+    "city": "Naperville",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "447",
+    "city": "Springfield",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "464",
+    "city": "Cicero",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "618",
+    "city": "Belleville",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "630",
+    "city": "Naperville",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "708",
+    "city": "Cicero",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "730",
+    "city": "Belleville",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "773",
+    "city": "Chicago",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "779",
+    "city": "Rockford",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "815",
+    "city": "Rockford",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "847",
+    "city": "Evanston",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "872",
+    "city": "Chicago",
+    "state": "IL",
+    "state_name": "Illinois",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Illinois (IL)."
+  },
+  {
+    "code": "219",
+    "city": "Gary",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "260",
+    "city": "Fort Wayne",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "317",
+    "city": "Indianapolis",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "easy",
+    "aliases": [
+      "Indy"
+    ],
+    "hint": "Famous for the Indy 500 race."
+  },
+  {
+    "code": "463",
+    "city": "Indianapolis",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "574",
+    "city": "South Bend",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "765",
+    "city": "Lafayette",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "812",
+    "city": "Evansville",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "930",
+    "city": "Evansville",
+    "state": "IN",
+    "state_name": "Indiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Indiana (IN)."
+  },
+  {
+    "code": "316",
+    "city": "Wichita",
+    "state": "KS",
+    "state_name": "Kansas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Kansas (KS)."
+  },
+  {
+    "code": "620",
+    "city": "Hutchinson",
+    "state": "KS",
+    "state_name": "Kansas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Kansas (KS)."
+  },
+  {
+    "code": "785",
+    "city": "Topeka",
+    "state": "KS",
+    "state_name": "Kansas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Kansas (KS)."
+  },
+  {
+    "code": "913",
+    "city": "Kansas City",
+    "state": "KS",
+    "state_name": "Kansas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Kansas (KS)."
+  },
+  {
+    "code": "270",
+    "city": "Bowling Green",
+    "state": "KY",
+    "state_name": "Kentucky",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Kentucky (KY)."
+  },
+  {
+    "code": "364",
+    "city": "Bowling Green",
+    "state": "KY",
+    "state_name": "Kentucky",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Kentucky (KY)."
+  },
+  {
+    "code": "502",
+    "city": "Louisville",
+    "state": "KY",
+    "state_name": "Kentucky",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Kentucky (KY)."
+  },
+  {
+    "code": "606",
+    "city": "Ashland",
+    "state": "KY",
+    "state_name": "Kentucky",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Kentucky (KY)."
+  },
+  {
+    "code": "859",
+    "city": "Lexington",
+    "state": "KY",
+    "state_name": "Kentucky",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Kentucky (KY)."
+  },
+  {
+    "code": "225",
+    "city": "Baton Rouge",
+    "state": "LA",
+    "state_name": "Louisiana",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Louisiana (LA)."
+  },
+  {
+    "code": "318",
+    "city": "Shreveport",
+    "state": "LA",
+    "state_name": "Louisiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Louisiana (LA)."
+  },
+  {
+    "code": "337",
+    "city": "Lafayette",
+    "state": "LA",
+    "state_name": "Louisiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Louisiana (LA)."
+  },
+  {
+    "code": "504",
+    "city": "New Orleans",
+    "state": "LA",
+    "state_name": "Louisiana",
+    "tier": "easy",
+    "aliases": [
+      "NOLA"
+    ],
+    "hint": "Jazz and the French Quarter are clues."
+  },
+  {
+    "code": "985",
+    "city": "Houma",
+    "state": "LA",
+    "state_name": "Louisiana",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Louisiana (LA)."
+  },
+  {
+    "code": "339",
+    "city": "Boston",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "351",
+    "city": "Lowell",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "413",
+    "city": "Springfield",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "508",
+    "city": "Worcester",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "617",
+    "city": "Boston",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Fenway Park and the Freedom Trail are nearby."
+  },
+  {
+    "code": "774",
+    "city": "Worcester",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "781",
+    "city": "Waltham",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "857",
+    "city": "Boston",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "978",
+    "city": "Lowell",
+    "state": "MA",
+    "state_name": "Massachusetts",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Massachusetts (MA)."
+  },
+  {
+    "code": "240",
+    "city": "Rockville",
+    "state": "MD",
+    "state_name": "Maryland",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Maryland (MD)."
+  },
+  {
+    "code": "301",
+    "city": "Rockville",
+    "state": "MD",
+    "state_name": "Maryland",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Maryland (MD)."
+  },
+  {
+    "code": "410",
+    "city": "Baltimore",
+    "state": "MD",
+    "state_name": "Maryland",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Maryland (MD)."
+  },
+  {
+    "code": "443",
+    "city": "Baltimore",
+    "state": "MD",
+    "state_name": "Maryland",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Maryland (MD)."
+  },
+  {
+    "code": "667",
+    "city": "Baltimore",
+    "state": "MD",
+    "state_name": "Maryland",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Maryland (MD)."
+  },
+  {
+    "code": "207",
+    "city": "Portland",
+    "state": "ME",
+    "state_name": "Maine",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Maine (ME)."
+  },
+  {
+    "code": "231",
+    "city": "Muskegon",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "248",
+    "city": "Troy",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "269",
+    "city": "Kalamazoo",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "313",
+    "city": "Detroit",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "easy",
+    "aliases": [
+      "Motor City"
+    ],
+    "hint": "Motown music and cars point here."
+  },
+  {
+    "code": "517",
+    "city": "Lansing",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "586",
+    "city": "Warren",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "616",
+    "city": "Grand Rapids",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "679",
+    "city": "Dearborn",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "734",
+    "city": "Ann Arbor",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "810",
+    "city": "Flint",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "906",
+    "city": "Marquette",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "947",
+    "city": "Troy",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "989",
+    "city": "Saginaw",
+    "state": "MI",
+    "state_name": "Michigan",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Michigan (MI)."
+  },
+  {
+    "code": "218",
+    "city": "Duluth",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Minnesota (MN)."
+  },
+  {
+    "code": "320",
+    "city": "St. Cloud",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Minnesota (MN)."
+  },
+  {
+    "code": "507",
+    "city": "Rochester",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Minnesota (MN)."
+  },
+  {
+    "code": "612",
+    "city": "Minneapolis",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "easy",
+    "aliases": [
+      "Twin Cities"
+    ],
+    "hint": "The Mall of America is in the area."
+  },
+  {
+    "code": "651",
+    "city": "St. Paul",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Minnesota (MN)."
+  },
+  {
+    "code": "763",
+    "city": "Brooklyn Park",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Minnesota (MN)."
+  },
+  {
+    "code": "952",
+    "city": "Bloomington",
+    "state": "MN",
+    "state_name": "Minnesota",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Minnesota (MN)."
+  },
+  {
+    "code": "314",
+    "city": "St. Louis",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "easy",
+    "aliases": [
+      "Saint Louis"
+    ],
+    "hint": "The Gateway Arch rises over the Mississippi."
+  },
+  {
+    "code": "417",
+    "city": "Springfield",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "557",
+    "city": "St. Louis",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "573",
+    "city": "Columbia",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "636",
+    "city": "O'Fallon",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "660",
+    "city": "Sedalia",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "816",
+    "city": "Kansas City",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "975",
+    "city": "Kansas City",
+    "state": "MO",
+    "state_name": "Missouri",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Missouri (MO)."
+  },
+  {
+    "code": "228",
+    "city": "Gulfport",
+    "state": "MS",
+    "state_name": "Mississippi",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Mississippi (MS)."
+  },
+  {
+    "code": "601",
+    "city": "Jackson",
+    "state": "MS",
+    "state_name": "Mississippi",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Mississippi (MS)."
+  },
+  {
+    "code": "662",
+    "city": "Tupelo",
+    "state": "MS",
+    "state_name": "Mississippi",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Mississippi (MS)."
+  },
+  {
+    "code": "769",
+    "city": "Jackson",
+    "state": "MS",
+    "state_name": "Mississippi",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Mississippi (MS)."
+  },
+  {
+    "code": "406",
+    "city": "Billings",
+    "state": "MT",
+    "state_name": "Montana",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Montana (MT)."
+  },
+  {
+    "code": "252",
+    "city": "Greenville",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "336",
+    "city": "Greensboro",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "472",
+    "city": "Fayetteville",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "704",
+    "city": "Charlotte",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "The Queen City in North Carolina."
+  },
+  {
+    "code": "743",
+    "city": "Greensboro",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "828",
+    "city": "Asheville",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "910",
+    "city": "Fayetteville",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "919",
+    "city": "Raleigh",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "980",
+    "city": "Charlotte",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "984",
+    "city": "Raleigh",
+    "state": "NC",
+    "state_name": "North Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in North Carolina (NC)."
+  },
+  {
+    "code": "701",
+    "city": "Fargo",
+    "state": "ND",
+    "state_name": "North Dakota",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in North Dakota (ND)."
+  },
+  {
+    "code": "308",
+    "city": "Grand Island",
+    "state": "NE",
+    "state_name": "Nebraska",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Nebraska (NE)."
+  },
+  {
+    "code": "402",
+    "city": "Omaha",
+    "state": "NE",
+    "state_name": "Nebraska",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Nebraska (NE)."
+  },
+  {
+    "code": "531",
+    "city": "Omaha",
+    "state": "NE",
+    "state_name": "Nebraska",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Nebraska (NE)."
+  },
+  {
+    "code": "603",
+    "city": "Manchester",
+    "state": "NH",
+    "state_name": "New Hampshire",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New Hampshire (NH)."
+  },
+  {
+    "code": "201",
+    "city": "Jersey City",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "551",
+    "city": "Jersey City",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "609",
+    "city": "Trenton",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "640",
+    "city": "Trenton",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "732",
+    "city": "Edison",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "848",
+    "city": "Edison",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "856",
+    "city": "Camden",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "862",
+    "city": "Newark",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "908",
+    "city": "Elizabeth",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "973",
+    "city": "Newark",
+    "state": "NJ",
+    "state_name": "New Jersey",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New Jersey (NJ)."
+  },
+  {
+    "code": "505",
+    "city": "Albuquerque",
+    "state": "NM",
+    "state_name": "New Mexico",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New Mexico (NM)."
+  },
+  {
+    "code": "575",
+    "city": "Las Cruces",
+    "state": "NM",
+    "state_name": "New Mexico",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New Mexico (NM)."
+  },
+  {
+    "code": "702",
+    "city": "Las Vegas",
+    "state": "NV",
+    "state_name": "Nevada",
+    "tier": "easy",
+    "aliases": [
+      "Vegas"
+    ],
+    "hint": "The Strip lights up this city."
+  },
+  {
+    "code": "725",
+    "city": "Las Vegas",
+    "state": "NV",
+    "state_name": "Nevada",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Nevada (NV)."
+  },
+  {
+    "code": "775",
+    "city": "Reno",
+    "state": "NV",
+    "state_name": "Nevada",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Nevada (NV)."
+  },
+  {
+    "code": "212",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "easy",
+    "aliases": [
+      "NYC",
+      "New York",
+      "Manhattan"
+    ],
+    "hint": "Think skyscrapers and Central Park."
+  },
+  {
+    "code": "315",
+    "city": "Syracuse",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "332",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "347",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "363",
+    "city": "Hempstead",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "516",
+    "city": "Hempstead",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "518",
+    "city": "Albany",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "585",
+    "city": "Rochester",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "607",
+    "city": "Binghamton",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "631",
+    "city": "Islip",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "646",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "680",
+    "city": "Syracuse",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "716",
+    "city": "Buffalo",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "718",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "easy",
+    "aliases": [
+      "NYC",
+      "Brooklyn",
+      "Queens"
+    ],
+    "hint": "Covers Brooklyn, Queens, the Bronx, and Staten Island."
+  },
+  {
+    "code": "838",
+    "city": "Albany",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "845",
+    "city": "Poughkeepsie",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "914",
+    "city": "Yonkers",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "917",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "929",
+    "city": "New York City",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "934",
+    "city": "Islip",
+    "state": "NY",
+    "state_name": "New York",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in New York (NY)."
+  },
+  {
+    "code": "216",
+    "city": "Cleveland",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Rock and Roll Hall of Fame sits on Lake Erie."
+  },
+  {
+    "code": "220",
+    "city": "Newark",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "234",
+    "city": "Akron",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "283",
+    "city": "Cincinnati",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "326",
+    "city": "Dayton",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "330",
+    "city": "Akron",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "380",
+    "city": "Columbus",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "419",
+    "city": "Toledo",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "440",
+    "city": "Parma",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "513",
+    "city": "Cincinnati",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "567",
+    "city": "Toledo",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "614",
+    "city": "Columbus",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "740",
+    "city": "Zanesville",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "937",
+    "city": "Dayton",
+    "state": "OH",
+    "state_name": "Ohio",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Ohio (OH)."
+  },
+  {
+    "code": "405",
+    "city": "Oklahoma City",
+    "state": "OK",
+    "state_name": "Oklahoma",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Oklahoma (OK)."
+  },
+  {
+    "code": "539",
+    "city": "Tulsa",
+    "state": "OK",
+    "state_name": "Oklahoma",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Oklahoma (OK)."
+  },
+  {
+    "code": "580",
+    "city": "Lawton",
+    "state": "OK",
+    "state_name": "Oklahoma",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Oklahoma (OK)."
+  },
+  {
+    "code": "918",
+    "city": "Tulsa",
+    "state": "OK",
+    "state_name": "Oklahoma",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Oklahoma (OK)."
+  },
+  {
+    "code": "458",
+    "city": "Eugene",
+    "state": "OR",
+    "state_name": "Oregon",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Oregon (OR)."
+  },
+  {
+    "code": "503",
+    "city": "Portland",
+    "state": "OR",
+    "state_name": "Oregon",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Bridges and coffee in the Pacific Northwest."
+  },
+  {
+    "code": "541",
+    "city": "Eugene",
+    "state": "OR",
+    "state_name": "Oregon",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Oregon (OR)."
+  },
+  {
+    "code": "971",
+    "city": "Portland",
+    "state": "OR",
+    "state_name": "Oregon",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Oregon (OR)."
+  },
+  {
+    "code": "215",
+    "city": "Philadelphia",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "easy",
+    "aliases": [
+      "Philly"
+    ],
+    "hint": "The Liberty Bell rings here."
+  },
+  {
+    "code": "223",
+    "city": "Lancaster",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "267",
+    "city": "Philadelphia",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "272",
+    "city": "Scranton",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "412",
+    "city": "Pittsburgh",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Steel bridges where three rivers meet."
+  },
+  {
+    "code": "445",
+    "city": "Philadelphia",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "484",
+    "city": "Allentown",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "570",
+    "city": "Scranton",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "582",
+    "city": "Erie",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "610",
+    "city": "Allentown",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "717",
+    "city": "Harrisburg",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "724",
+    "city": "New Castle",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "814",
+    "city": "Erie",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "835",
+    "city": "Allentown",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "878",
+    "city": "Pittsburgh",
+    "state": "PA",
+    "state_name": "Pennsylvania",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Pennsylvania (PA)."
+  },
+  {
+    "code": "401",
+    "city": "Providence",
+    "state": "RI",
+    "state_name": "Rhode Island",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Rhode Island (RI)."
+  },
+  {
+    "code": "803",
+    "city": "Columbia",
+    "state": "SC",
+    "state_name": "South Carolina",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in South Carolina (SC)."
+  },
+  {
+    "code": "839",
+    "city": "Columbia",
+    "state": "SC",
+    "state_name": "South Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in South Carolina (SC)."
+  },
+  {
+    "code": "843",
+    "city": "Charleston",
+    "state": "SC",
+    "state_name": "South Carolina",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in South Carolina (SC)."
+  },
+  {
+    "code": "854",
+    "city": "Charleston",
+    "state": "SC",
+    "state_name": "South Carolina",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in South Carolina (SC)."
+  },
+  {
+    "code": "864",
+    "city": "Greenville",
+    "state": "SC",
+    "state_name": "South Carolina",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in South Carolina (SC)."
+  },
+  {
+    "code": "605",
+    "city": "Sioux Falls",
+    "state": "SD",
+    "state_name": "South Dakota",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in South Dakota (SD)."
+  },
+  {
+    "code": "423",
+    "city": "Chattanooga",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Tennessee (TN)."
+  },
+  {
+    "code": "615",
+    "city": "Nashville",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Music Row gives this city away."
+  },
+  {
+    "code": "629",
+    "city": "Nashville",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Tennessee (TN)."
+  },
+  {
+    "code": "731",
+    "city": "Jackson",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Tennessee (TN)."
+  },
+  {
+    "code": "865",
+    "city": "Knoxville",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Tennessee (TN)."
+  },
+  {
+    "code": "901",
+    "city": "Memphis",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Tennessee (TN)."
+  },
+  {
+    "code": "931",
+    "city": "Clarksville",
+    "state": "TN",
+    "state_name": "Tennessee",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Tennessee (TN)."
+  },
+  {
+    "code": "210",
+    "city": "San Antonio",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "214",
+    "city": "Dallas",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "The Texas State Fair and a skyline landmark."
+  },
+  {
+    "code": "254",
+    "city": "Waco",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "281",
+    "city": "Houston",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "325",
+    "city": "Abilene",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "346",
+    "city": "Houston",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "361",
+    "city": "Corpus Christi",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "409",
+    "city": "Beaumont",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "430",
+    "city": "Tyler",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "432",
+    "city": "Midland",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "469",
+    "city": "Dallas",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "512",
+    "city": "Austin",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "Live music and the Texas Capitol are clues."
+  },
+  {
+    "code": "682",
+    "city": "Fort Worth",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "713",
+    "city": "Houston",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "NASA's Johnson Space Center is nearby."
+  },
+  {
+    "code": "726",
+    "city": "San Antonio",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "737",
+    "city": "Austin",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "806",
+    "city": "Lubbock",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "817",
+    "city": "Fort Worth",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "830",
+    "city": "New Braunfels",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "832",
+    "city": "Houston",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "903",
+    "city": "Tyler",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "915",
+    "city": "El Paso",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "936",
+    "city": "Conroe",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "940",
+    "city": "Denton",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "945",
+    "city": "Dallas",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "956",
+    "city": "Laredo",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "972",
+    "city": "Dallas",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "979",
+    "city": "College Station",
+    "state": "TX",
+    "state_name": "Texas",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Texas (TX)."
+  },
+  {
+    "code": "385",
+    "city": "Salt Lake City",
+    "state": "UT",
+    "state_name": "Utah",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Utah (UT)."
+  },
+  {
+    "code": "435",
+    "city": "St. George",
+    "state": "UT",
+    "state_name": "Utah",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Utah (UT)."
+  },
+  {
+    "code": "801",
+    "city": "Salt Lake City",
+    "state": "UT",
+    "state_name": "Utah",
+    "tier": "easy",
+    "aliases": [
+      "SLC"
+    ],
+    "hint": "The Wasatch Mountains frame this city."
+  },
+  {
+    "code": "276",
+    "city": "Bristol",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "434",
+    "city": "Charlottesville",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "540",
+    "city": "Roanoke",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "571",
+    "city": "Arlington",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "703",
+    "city": "Arlington",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "757",
+    "city": "Virginia Beach",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "804",
+    "city": "Richmond",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "826",
+    "city": "Roanoke",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "948",
+    "city": "Virginia Beach",
+    "state": "VA",
+    "state_name": "Virginia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Virginia (VA)."
+  },
+  {
+    "code": "802",
+    "city": "Burlington",
+    "state": "VT",
+    "state_name": "Vermont",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Vermont (VT)."
+  },
+  {
+    "code": "206",
+    "city": "Seattle",
+    "state": "WA",
+    "state_name": "Washington",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "The Space Needle points the way."
+  },
+  {
+    "code": "253",
+    "city": "Tacoma",
+    "state": "WA",
+    "state_name": "Washington",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Washington (WA)."
+  },
+  {
+    "code": "360",
+    "city": "Olympia",
+    "state": "WA",
+    "state_name": "Washington",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Washington (WA)."
+  },
+  {
+    "code": "425",
+    "city": "Bellevue",
+    "state": "WA",
+    "state_name": "Washington",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Washington (WA)."
+  },
+  {
+    "code": "509",
+    "city": "Spokane",
+    "state": "WA",
+    "state_name": "Washington",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Washington (WA)."
+  },
+  {
+    "code": "564",
+    "city": "Olympia",
+    "state": "WA",
+    "state_name": "Washington",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Washington (WA)."
+  },
+  {
+    "code": "262",
+    "city": "Kenosha",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Wisconsin (WI)."
+  },
+  {
+    "code": "274",
+    "city": "Green Bay",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Wisconsin (WI)."
+  },
+  {
+    "code": "414",
+    "city": "Milwaukee",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "easy",
+    "aliases": [],
+    "hint": "On the western shore of Lake Michigan."
+  },
+  {
+    "code": "534",
+    "city": "Eau Claire",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Wisconsin (WI)."
+  },
+  {
+    "code": "608",
+    "city": "Madison",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Wisconsin (WI)."
+  },
+  {
+    "code": "715",
+    "city": "Eau Claire",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in Wisconsin (WI)."
+  },
+  {
+    "code": "920",
+    "city": "Green Bay",
+    "state": "WI",
+    "state_name": "Wisconsin",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Wisconsin (WI)."
+  },
+  {
+    "code": "304",
+    "city": "Charleston",
+    "state": "WV",
+    "state_name": "West Virginia",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in West Virginia (WV)."
+  },
+  {
+    "code": "681",
+    "city": "Charleston",
+    "state": "WV",
+    "state_name": "West Virginia",
+    "tier": "hard",
+    "aliases": [],
+    "hint": "Located in West Virginia (WV)."
+  },
+  {
+    "code": "307",
+    "city": "Cheyenne",
+    "state": "WY",
+    "state_name": "Wyoming",
+    "tier": "medium",
+    "aliases": [],
+    "hint": "Located in Wyoming (WY)."
+  }
+]

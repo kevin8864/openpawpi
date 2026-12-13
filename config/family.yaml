@@ -1,0 +1,25 @@
+# 家庭成员配置
+# 用于记住每个人的偏好
+
+members:
+  - name: "主人"
+    relation: "owner"
+    voice_id: null  # 可以后续添加
+    preferences:
+      - "喜欢科技"
+      - "喜欢编程"
+    important_dates:
+      - event: "生日"
+        date: "01-01"  # MM-DD 格式
+    interaction_style: "playful"  # 可以调皮
+
+  - name: "小朋友"
+    relation: "child"
+    voice_id: null
+    preferences:
+      - "喜欢恐龙"
+      - "喜欢玩游戏"
+    interaction_style: "gentle"  # 要温柔
+
+# 通用偏好（用于陌生人）
+default_interaction_style: "friendly"

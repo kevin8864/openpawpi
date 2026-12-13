@@ -1,0 +1,8 @@
+[Unit]
+Description=OpenPawPi periodic sync timer
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+Unit=openpawpi-sync-periodic.service
+[Install]
+WantedBy=timers.target

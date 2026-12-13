@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPawPi Docs</title>
+  <style>
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .box { max-width: 960px; width: 100%; text-align: center; }
+    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+    .lang-btn {
+      border: 1px solid rgba(148,163,184,0.3); background: rgba(255,255,255,0.06);
+      color: #cbd5e1; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .lang-btn.active, .lang-btn:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    h1 { font-size: 34px; margin: 0 0 10px; }
+    p { color: #cbd5e1; margin: 0 0 28px; }
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 780px) { .cards { grid-template-columns: 1fr; } }
+    a.card {
+      text-decoration: none; color: inherit; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 26px 20px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    a.card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .icon { font-size: 42px; margin-bottom: 10px; }
+    .title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .desc { font-size: 14px; color: #94a3b8; }
+    .showcase { margin-top: 38px; text-align: left; }
+    .showcase-head { text-align: center; margin-bottom: 18px; }
+    .showcase-head h2 { font-size: 24px; margin: 0 0 6px; }
+    .showcase-head p { font-size: 14px; color: #94a3b8; margin: 0; }
+    .evo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 860px) { .evo-grid { grid-template-columns: 1fr; } }
+    .evo-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .evo-card img { width: 100%; display: block; background: #020617; }
+    .evo-body { padding: 14px 16px 16px; }
+    .evo-title { font-size: 15px; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+    .evo-stats { list-style: none; padding: 0; margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.65; }
+    .evo-stats strong { color: #f8fafc; }
+    .evo-badge {
+      display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: rgba(56,189,248,0.15); color: #7dd3fc;
+      border: 1px solid rgba(56,189,248,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="lang-bar">
+      <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+      <button class="lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+      <button class="lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+      <button class="lang-btn" data-lang="de" onclick="setLang('de')">Deutsch</button>
+      <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
+    </div>
+    <h1 id="t-title">🐕 OpenPawPi Docs</h1>
+    <p id="t-sub"></p>
+    <div class="cards">
+      <a class="card" id="link-arch" href="architecture.html">
+        <div class="icon">🏗️</div>
+        <div class="title" id="t-arch-title"></div>
+        <div class="desc" id="t-arch-desc"></div>
+      </a>
+      <a class="card" id="link-kids" href="kids_guide.html">
+        <div class="icon">🧒</div>
+        <div class="title" id="t-kids-title"></div>
+        <div class="desc" id="t-kids-desc"></div>
+      </a>
+      <a class="card" id="link-adv" href="advanced_ai_guide.html">
+        <div class="icon">⚡</div>
+        <div class="title" id="t-adv-title"></div>
+        <div class="desc" id="t-adv-desc"></div>
+      </a>
+      <a class="card" id="link-sim" href="sim2real_guide.html">
+        <div class="icon">🎮</div>
+        <div class="title" id="t-sim-title"></div>
+        <div class="desc" id="t-sim-desc"></div>
+      </a>
+    </div>
+
+    <section class="showcase">
+      <div class="showcase-head">
+        <h2 id="t-evo-title"></h2>
+        <p id="t-evo-sub"></p>
+      </div>
+      <div class="evo-grid">
+        <div class="evo-card">
+          <img src="assets/sim2real/rl_stable_trot_evolution.gif" alt="RL Stable Trot Evolution" loading="lazy" />
+          <div class="evo-body">
+            <div class="evo-title" id="t-e1-title"></div>
+            <ul class="evo-stats" id="t-e1-stats"></ul>
+            <span class="evo-badge">Apple M3 Pro · 57.6s · 157k steps</span>
+          </div>
+        </div>
+        <div class="evo-card">
+          <img src="assets/sim2real/rl_push_recovery_evolution.gif" alt="RL Push Recovery Evolution" loading="lazy" />
+          <div class="evo-body">
+            <div class="evo-title" id="t-e2-title"></div>
+            <ul class="evo-stats" id="t-e2-stats"></ul>
+            <span class="evo-badge">Apple M3 Pro · 59.7s peak · --randomize</span>
+          </div>
+        </div>
+        <div class="evo-card">
+          <img src="assets/sim2real/rl_dash_jump_evolution.gif" alt="RL Dash Jump Evolution" loading="lazy" />
+          <div class="evo-body">
+            <div class="evo-title" id="t-e3-title"></div>
+            <ul class="evo-stats" id="t-e3-stats"></ul>
+            <span class="evo-badge">Apple M3 Pro · 6.1m peak · 10M-step log</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const I18N = {
+      zh: {
+        title: "🐕 OpenPawPi 文档中心",
+        sub: "开源机器狗帕皮（PawPi）的交互式架构图解与少儿开发入门手册",
+        archTitle: "整体架构设计图解",
+        archDesc: "三层具身架构、双仓同步、三级热加载与 Sim-to-Real 路线",
+        kidsTitle: "少儿 VSCode + Python 指南",
+        kidsDesc: "会动的帕皮舞台、Python 迷你控制台、4 级闯关与测验",
+        advTitle: "进阶：AI 编程与多 Agent 协作",
+        advDesc: "打牢 Python 后，直接在 VSCode 用 AGY (Gemini) 与 Orca 提速 10 倍",
+        simTitle: "Sim-to-Real 虚拟游乐场教程",
+        simDesc: "互动奖励实验台、3D 仿真调教、Google Colab 30 秒训新绝活与 4 关任务",
+        evoTitle: "🎬 真实强化学习演进实录（Apple M3 Pro 实测）",
+        evoSub: "每张 GIF 均完整记录小狗从第 0 步跌跌撞撞到学会动作的 4 阶段演进与实时 HUD 评分",
+        e1Title: "#1 稳定小跑 (rl_stable_trot)",
+        e1Stats: "<li><strong>前进距离：</strong>0.001 m → <strong>1.609 m</strong></li><li><strong>奖励得分：</strong>95.2 → <strong>179.95</strong>（160/160 步不倒）</li><li><strong>练成耗时：</strong><strong>57.6 秒</strong>（157,696 步达标停训）</li>",
+        e2Title: "#3 抗猛推平衡 (rl_push_recovery)",
+        e2Stats: "<li><strong>抗推生存：</strong>41/160 步掀翻 → <strong>160/160 步</strong>（4 次猛推全稳住）</li><li><strong>奖励得分：</strong>123.96 → <strong>501.72</strong>（+305%）</li><li><strong>练成耗时：</strong><strong>59.7 秒</strong>达峰值（开启零件随机化）</li>",
+        e3Title: "#2 冲刺起跳 (rl_dash_jump)",
+        e3Stats: "<li><strong>四脚离地：</strong>0.14 cm → 最高 <strong>2.67 cm</strong>（安全限位下实测）</li><li><strong>综合得分：</strong>240.1 → <strong>278.8</strong>（冲刺 0.565 m，160/160 步）</li><li><strong>实测记录：</strong>6.1 分钟达最佳，完整 60 分钟 / 1,009 万步日志</li>"
+      },
+      en: {
+        title: "🐕 OpenPawPi Documentation",
+        sub: "Interactive architecture guide & kid-friendly VSCode + Python handbook for PawPi",
+        archTitle: "System Architecture Guide",
+        archDesc: "3-layer embodied OS, dual-repo sync, hot-reload plugins & Sim-to-Real roadmap",
+        kidsTitle: "Kids VSCode + Python Guide",
+        kidsDesc: "Animated PawPi stage, mini Python console, 4-level quest & interactive quiz",
+        advTitle: "Advanced: AI Dev (VSCode + AGY / Orca)",
+        advDesc: "After Python basics, level up with Antigravity (Gemini) inside VSCode & Orca",
+        simTitle: "Sim-to-Real Virtual Playground",
+        simDesc: "Interactive reward lab, 3D MuJoCo viewer, Google Colab training & 4 RL missions",
+        evoTitle: "🎬 Real RL Training Evolution (Apple M3 Pro Benchmarks)",
+        evoSub: "4-stage learning progression from Step 0 to mastered policy with live MuJoCo HUD metrics",
+        e1Title: "#1 Stable Trot (rl_stable_trot)",
+        e1Stats: "<li><strong>Distance:</strong> 0.001 m → <strong>1.609 m</strong></li><li><strong>Reward:</strong> 95.2 → <strong>179.95</strong> (160/160 steps)</li><li><strong>Time to Learn:</strong> <strong>57.6 s</strong> (157,696 steps, auto-stop)</li>",
+        e2Title: "#3 Push-Recovery (rl_push_recovery)",
+        e2Stats: "<li><strong>Knockdown Survival:</strong> 41/160 → <strong>160/160 steps</strong> (4/4 shoves)</li><li><strong>Reward:</strong> 123.96 → <strong>501.72</strong> (+305%)</li><li><strong>Peak Time:</strong> <strong>59.7 s</strong> (170k steps, --randomize on)</li>",
+        e3Title: "#2 Dash & Hop (rl_dash_jump)",
+        e3Stats: "<li><strong>4-Foot Air:</strong> 0.14 cm → up to <strong>2.67 cm</strong> (safe clamps)</li><li><strong>Reward:</strong> 240.1 → <strong>278.8</strong> (0.565 m sprint, 160/160)</li><li><strong>Benchmark:</strong> 6.1 min peak, full 60 min / 10.09M-step log</li>"
+      },
+      de: {
+        title: "🐕 OpenPawPi Dokumentation",
+        sub: "Interaktive Architektur-Übersicht & kinderfreundliches VSCode + Python Handbuch für PawPi",
+        archTitle: "Systemarchitektur-Guide",
+        archDesc: "3-Schichten-Architektur, Dual-Repo-Sync, Hot-Reload-Plugins & Sim-to-Real",
+        kidsTitle: "VSCode + Python Guide für Kinder",
+        kidsDesc: "Animierter PawPi, Mini-Python-Konsole, 4-Stufen-Abenteuer & Quiz",
+        advTitle: "Fortgeschritten: KI-Entwicklung (AGY / Orca)",
+        advDesc: "Nach Python-Grundlagen: AGY (Gemini) direkt in VSCode & Orca",
+        simTitle: "Sim-to-Real Virtueller Spielplatz",
+        simDesc: "Belohnungs-Labor, 3D MuJoCo Viewer, Google Colab Training & 4 Missionen",
+        evoTitle: "🎬 Echte RL-Trainingsentwicklung (Apple M3 Pro Benchmarks)",
+        evoSub: "4-Stufen-Lernverlauf von Schritt 0 bis zur gelernten Bewegung mit Live-HUD-Werten",
+        e1Title: "#1 Stabiler Trab (rl_stable_trot)",
+        e1Stats: "<li><strong>Distanz:</strong> 0,001 m → <strong>1,609 m</strong></li><li><strong>Belohnung:</strong> 95,2 → <strong>179,95</strong> (160/160 Schritte)</li><li><strong>Lernzeit:</strong> <strong>57,6 s</strong> (157.696 Schritte)</li>",
+        e2Title: "#3 Stoß-Balance (rl_push_recovery)",
+        e2Stats: "<li><strong>Überleben:</strong> 41/160 → <strong>160/160 Schritte</strong> (4 Stöße)</li><li><strong>Belohnung:</strong> 123,96 → <strong>501,72</strong> (+305%)</li><li><strong>Bestwert:</strong> <strong>59,7 s</strong> (170k Schritte, --randomize)</li>",
+        e3Title: "#2 Sprint & Sprung (rl_dash_jump)",
+        e3Stats: "<li><strong>Sprunghöhe:</strong> 0,14 cm → bis <strong>2,67 cm</strong> (4 Beine)</li><li><strong>Belohnung:</strong> 240,1 → <strong>278,8</strong> (0,565 m Sprint)</li><li><strong>Messung:</strong> 6,1 Min. Bestwert, 10,09 Mio. Schritte Log</li>"
+      },
+      fr: {
+        title: "🐕 Documentation OpenPawPi",
+        sub: "Guide d'architecture interactif et manuel VSCode + Python pour enfants",
+        archTitle: "Architecture du Système",
+        archDesc: "Architecture 3 couches, synchro double dépôt, plugins hot-reload & Sim-to-Real",
+        kidsTitle: "Guide VSCode + Python (Enfants)",
+        kidsDesc: "PawPi animé, mini console Python, parcours 4 niveaux et quiz interactif",
+        advTitle: "Avancé : Dev IA (VSCode + AGY / Orca)",
+        advDesc: "Après les bases Python : Antigravity (Gemini) dans VSCode et Orca",
+        simTitle: "Sim-to-Real Terrain Virtuel",
+        simDesc: "Labo de récompenses, vue 3D MuJoCo, Google Colab et 4 missions RL",
+        evoTitle: "🎬 Évolution Réelle d'Entraînement RL (Apple M3 Pro)",
+        evoSub: "Progression en 4 étapes du pas 0 à la politique apprise avec scores HUD en direct",
+        e1Title: "#1 Trot Stable (rl_stable_trot)",
+        e1Stats: "<li><strong>Distance :</strong> 0,001 m → <strong>1,609 m</strong></li><li><strong>Score :</strong> 95,2 → <strong>179,95</strong> (160/160 pas)</li><li><strong>Temps :</strong> <strong>57,6 s</strong> (157 696 pas, arrêt auto)</li>",
+        e2Title: "#3 Anti-Chute (rl_push_recovery)",
+        e2Stats: "<li><strong>Survie :</strong> 41/160 → <strong>160/160 pas</strong> (4 poussées)</li><li><strong>Score :</strong> 123,96 → <strong>501,72</strong> (+305%)</li><li><strong>Pic :</strong> <strong>59,7 s</strong> (170k pas, --randomize)</li>",
+        e3Title: "#2 Sprint & Saut (rl_dash_jump)",
+        e3Stats: "<li><strong>4 pattes en l'air :</strong> 0,14 cm → <strong>2,67 cm</strong></li><li><strong>Score :</strong> 240,1 → <strong>278,8</strong> (sprint 0,565 m)</li><li><strong>Journal :</strong> pic à 6,1 min, 10,09 M pas complets</li>"
+      },
+      ja: {
+        title: "🐕 OpenPawPi ドキュメント",
+        sub: "ロボット犬 PawPi のインタラクティブ設計図 & 子ども向け VSCode + Python ガイド",
+        archTitle: "システム全体アーキテクチャ",
+        archDesc: "3層構造、デュアルリポジトリ同期、ホットリロード、Sim-to-Real ロードマップ",
+        kidsTitle: "子ども向け VSCode + Python 入門",
+        kidsDesc: "動く PawPi ステージ、ミニ Python コンソール、4段階クエスト & クイズ",
+        advTitle: "上級編：AI開発（VSCode + AGY / Orca）",
+        advDesc: "Python 基礎の次へ：VSCode 内の Antigravity (Gemini) と Orca 並列開発",
+        simTitle: "Sim-to-Real 仮想トレーニングガイド",
+        simDesc: "報酬ラボ、3D MuJoCo ビューア、Google Colab 学習と4つのミッション",
+        evoTitle: "🎬 実測 RL 学習進化ギャラリー（Apple M3 Pro）",
+        evoSub: "ステップ0の転倒から習得まで4段階の進化とリアルタイム HUD スコアを記録",
+        e1Title: "#1 安定トロット (rl_stable_trot)",
+        e1Stats: "<li><strong>前進距離：</strong>0.001 m → <strong>1.609 m</strong></li><li><strong>報酬スコア：</strong>95.2 → <strong>179.95</strong>（160/160 歩）</li><li><strong>習得時間：</strong><strong>57.6 秒</strong>（157,696 歩で自動完了）</li>",
+        e2Title: "#3 耐衝撃バランス (rl_push_recovery)",
+        e2Stats: "<li><strong>耐衝撃：</strong>41/160 転倒 → <strong>160/160 歩</strong>（4回すべて耐える）</li><li><strong>報酬スコア：</strong>123.96 → <strong>501.72</strong>（+305%）</li><li><strong>ピーク時間：</strong><strong>59.7 秒</strong>（17万歩・ランダム化ON）</li>",
+        e3Title: "#2 ダッシュ＆ホップ (rl_dash_jump)",
+        e3Stats: "<li><strong>4脚同時離地：</strong>0.14 cm → 最大 <strong>2.67 cm</strong></li><li><strong>報酬スコア：</strong>240.1 → <strong>278.8</strong>（0.565 m 疾走）</li><li><strong>実測ログ：</strong>6.1分でベスト、60分 / 1,009万歩を記録</li>"
+      },
+      es: {
+        title: "🐕 Documentación de OpenPawPi",
+        sub: "Guía interactiva de arquitectura y manual de VSCode + Python para jóvenes ingenieros",
+        archTitle: "Arquitectura del Sistema",
+        archDesc: "3 capas, sincronización en dos repos, plugins hot-reload y Sim-to-Real",
+        kidsTitle: "Guía VSCode + Python (Principiantes)",
+        kidsDesc: "PawPi animado, mini consola Python, 4 niveles de aventura y cuestionario",
+        advTitle: "Avanzado: Desarrollo con IA (AGY / Orca)",
+        advDesc: "Después de Python básico: usa Antigravity (Gemini) en VSCode y Orca",
+        simTitle: "Sim-to-Real Parque Virtual",
+        simDesc: "Laboratorio de recompensas, visor 3D MuJoCo, Google Colab y 4 misiones RL",
+        evoTitle: "🎬 Evolución Real de Entrenamiento RL (Apple M3 Pro)",
+        evoSub: "Progresión en 4 fases desde el paso 0 hasta la política aprendida con métricas HUD",
+        e1Title: "#1 Trote Estable (rl_stable_trot)",
+        e1Stats: "<li><strong>Distancia:</strong> 0.001 m → <strong>1.609 m</strong></li><li><strong>Recompensa:</strong> 95.2 → <strong>179.95</strong> (160/160 pasos)</li><li><strong>Tiempo:</strong> <strong>57.6 s</strong> (157,696 pasos)</li>",
+        e2Title: "#3 Equilibrio Anti-Empujón (rl_push_recovery)",
+        e2Stats: "<li><strong>Supervivencia:</strong> 41/160 → <strong>160/160 pasos</strong> (4 empujones)</li><li><strong>Recompensa:</strong> 123.96 → <strong>501.72</strong> (+305%)</li><li><strong>Pico:</strong> <strong>59.7 s</strong> (170k pasos, --randomize)</li>",
+        e3Title: "#2 Sprint y Salto (rl_dash_jump)",
+        e3Stats: "<li><strong>4 patas en aire:</strong> 0.14 cm → hasta <strong>2.67 cm</strong></li><li><strong>Recompensa:</strong> 240.1 → <strong>278.8</strong> (sprint 0.565 m)</li><li><strong>Registro:</strong> pico en 6.1 min, log completo de 10.09M pasos</li>"
+      }
+    };
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "en";
+      localStorage.setItem("openpawpi_lang", lang);
+      const t = I18N[lang];
+      document.getElementById("t-title").textContent = t.title;
+      document.getElementById("t-sub").textContent = t.sub;
+      document.getElementById("t-arch-title").textContent = t.archTitle;
+      document.getElementById("t-arch-desc").textContent = t.archDesc;
+      document.getElementById("t-kids-title").textContent = t.kidsTitle;
+      document.getElementById("t-kids-desc").textContent = t.kidsDesc;
+      document.getElementById("t-adv-title").textContent = t.advTitle;
+      document.getElementById("t-adv-desc").textContent = t.advDesc;
+      document.getElementById("t-sim-title").textContent = t.simTitle;
+      document.getElementById("t-sim-desc").textContent = t.simDesc;
+      document.getElementById("t-evo-title").textContent = t.evoTitle;
+      document.getElementById("t-evo-sub").textContent = t.evoSub;
+      document.getElementById("t-e1-title").textContent = t.e1Title;
+      document.getElementById("t-e1-stats").innerHTML = t.e1Stats;
+      document.getElementById("t-e2-title").textContent = t.e2Title;
+      document.getElementById("t-e2-stats").innerHTML = t.e2Stats;
+      document.getElementById("t-e3-title").textContent = t.e3Title;
+      document.getElementById("t-e3-stats").innerHTML = t.e3Stats;
+      document.getElementById("link-arch").href = "architecture.html?lang=" + lang;
+      document.getElementById("link-kids").href = "kids_guide.html?lang=" + lang;
+      document.getElementById("link-adv").href = "advanced_ai_guide.html?lang=" + lang;
+      document.getElementById("link-sim").href = "sim2real_guide.html?lang=" + lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+    }
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    const saved = localStorage.getItem("openpawpi_lang");
+    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+    setLang(urlLang || saved || (I18N[nav] ? nav : "en"));
+  </script>
+</body>
+</html>

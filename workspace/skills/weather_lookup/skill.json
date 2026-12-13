@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "weather_lookup",
+  "name": "Live Weather Assistant",
+  "version": "1.0.0",
+  "description": "Free live weather & today's forecast lookup for any city worldwide via Open-Meteo (no API key required).",
+  "author": "OpenPawPi Community",
+  "permissions": ["voice", "network"],
+  "tags": ["weather", "utility", "daily", "template"],
+  "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
+  "min_openpawpi_version": "0.2.0"
+}

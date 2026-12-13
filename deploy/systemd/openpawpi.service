@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenPawPi agent
+After=network-online.target
+[Service]
+Type=simple
+EnvironmentFile=-%h/openpawpi/.env
+ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash 2>/dev/null || true; source "$HOME/ros2_ws/install/setup.bash" 2>/dev/null || true; exec %h/openpawpi/.venv/bin/python -m brain --backend ros2'
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

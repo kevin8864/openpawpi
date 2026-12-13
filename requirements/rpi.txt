@@ -1,0 +1,15 @@
+# OpenPawPi 树莓派专用依赖
+# 在树莓派上安装: pip install -r requirements/rpi.txt
+
+# 包含基础依赖
+-r base.txt
+
+# 语音相关（ARM64）
+pyaudio>=0.2.13
+soundfile>=0.12.0
+
+# 可选：摄像头
+# opencv-python-headless>=4.8.0
+
+# 可选：语音识别
+# whisper  # 需要从源码编译，建议用系统包

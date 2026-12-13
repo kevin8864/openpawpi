@@ -1,0 +1,89 @@
+<mujoco model="puppypi_8dof">
+  <compiler angle="radian" inertiafromgeom="true"/>
+  <option timestep="0.004" gravity="0 0 -9.81" integrator="RK4"/>
+
+  <default>
+    <joint damping="0.15" armature="0.002" limited="true" range="-1.4 1.4"/>
+    <geom friction="1.1 0.02 0.01" margin="0.001" condim="3"/>
+    <position kp="8.0" kv="0.35" forcelimited="true" forcerange="-1.4 1.4"/>
+  </default>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.88 0.94 1.0" rgb2="0.45 0.65 0.9" width="256" height="256"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.92 0.94 0.96" rgb2="0.82 0.86 0.90" width="256" height="256"/>
+    <material name="floor_mat" texture="grid" texrepeat="12 12" reflectance="0.1"/>
+    <material name="body_mat" rgba="0.15 0.19 0.28 1"/>
+    <material name="accent_mat" rgba="0.22 0.56 0.96 1"/>
+    <material name="leg_mat" rgba="0.95 0.62 0.18 1"/>
+    <material name="foot_mat" rgba="0.12 0.12 0.14 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.5 -0.8 1.8" dir="-0.2 0.4 -1" diffuse="0.9 0.9 0.9" specular="0.2 0.2 0.2"/>
+    <geom name="floor" type="plane" size="10 10 0.05" material="floor_mat"/>
+
+    <!-- PuppyPi 8-DOF chassis (dimensions matched to puppy.xacro: wheelbase 0.156m, track 0.084m) -->
+    <body name="torso" pos="0 0 0.125">
+      <freejoint name="root"/>
+      <camera name="side_cam" mode="trackcom" pos="0.18 -0.42 0.14" xyaxes="1 0 0 0 0.25 0.97"/>
+      <geom name="chassis" type="box" size="0.095 0.042 0.022" mass="0.32" material="body_mat"/>
+      <geom name="head_cam" type="box" size="0.018 0.028 0.016" pos="0.098 0 0.012" mass="0.04" material="accent_mat"/>
+      <geom name="lidar" type="cylinder" size="0.026 0.014" pos="-0.01 0 0.036" mass="0.05" material="foot_mat"/>
+
+      <!-- Left Front Leg -->
+      <body name="lf_upper" pos="0.078 0.046 0.0">
+        <joint name="lf_hip" type="hinge" axis="0 1 0"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.010" mass="0.035" material="leg_mat"/>
+        <body name="lf_lower" pos="0 0 -0.068">
+          <joint name="lf_knee" type="hinge" axis="0 1 0"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.008" mass="0.025" material="body_mat"/>
+          <geom name="lf_foot" type="sphere" pos="0 0 -0.068" size="0.011" mass="0.01" material="foot_mat"/>
+        </body>
+      </body>
+
+      <!-- Right Front Leg -->
+      <body name="rf_upper" pos="0.078 -0.046 0.0">
+        <joint name="rf_hip" type="hinge" axis="0 1 0"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.010" mass="0.035" material="leg_mat"/>
+        <body name="rf_lower" pos="0 0 -0.068">
+          <joint name="rf_knee" type="hinge" axis="0 1 0"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.008" mass="0.025" material="body_mat"/>
+          <geom name="rf_foot" type="sphere" pos="0 0 -0.068" size="0.011" mass="0.01" material="foot_mat"/>
+        </body>
+      </body>
+
+      <!-- Left Back Leg -->
+      <body name="lb_upper" pos="-0.078 0.046 0.0">
+        <joint name="lb_hip" type="hinge" axis="0 1 0"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.010" mass="0.035" material="leg_mat"/>
+        <body name="lb_lower" pos="0 0 -0.068">
+          <joint name="lb_knee" type="hinge" axis="0 1 0"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.008" mass="0.025" material="body_mat"/>
+          <geom name="lb_foot" type="sphere" pos="0 0 -0.068" size="0.011" mass="0.01" material="foot_mat"/>
+        </body>
+      </body>
+
+      <!-- Right Back Leg -->
+      <body name="rb_upper" pos="-0.078 -0.046 0.0">
+        <joint name="rb_hip" type="hinge" axis="0 1 0"/>
+        <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.010" mass="0.035" material="leg_mat"/>
+        <body name="rb_lower" pos="0 0 -0.068">
+          <joint name="rb_knee" type="hinge" axis="0 1 0"/>
+          <geom type="capsule" fromto="0 0 0 0 0 -0.068" size="0.008" mass="0.025" material="body_mat"/>
+          <geom name="rb_foot" type="sphere" pos="0 0 -0.068" size="0.011" mass="0.01" material="foot_mat"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="a_lf_hip" joint="lf_hip"/>
+    <position name="a_lf_knee" joint="lf_knee"/>
+    <position name="a_rf_hip" joint="rf_hip"/>
+    <position name="a_rf_knee" joint="rf_knee"/>
+    <position name="a_lb_hip" joint="lb_hip"/>
+    <position name="a_lb_knee" joint="lb_knee"/>
+    <position name="a_rb_hip" joint="rb_hip"/>
+    <position name="a_rb_knee" joint="rb_knee"/>
+  </actuator>
+</mujoco>

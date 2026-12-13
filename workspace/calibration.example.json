@@ -1,0 +1,6 @@
+{
+  "joint_order": ["lf_hip", "lf_knee", "rf_hip", "rf_knee", "lb_hip", "lb_knee", "rb_hip", "rb_knee"],
+  "joint_offsets": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+  "joint_scales": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+  "notes": "Copy to workspace/calibration.json on each robot to trim per-servo offsets (rad) or reduce amplitude on an injured leg."
+}

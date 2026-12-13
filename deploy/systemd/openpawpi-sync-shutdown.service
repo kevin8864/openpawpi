@@ -1,0 +1,6 @@
+[Unit]
+DefaultDependencies=no
+Before=shutdown.target reboot.target halt.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/openpawpi/deploy/memory_sync.py --root %h/openpawpi --push

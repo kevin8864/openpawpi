@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPawPi Architecture</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --panel-2: #1e293b;
+      --ink: #f1f5f9; --muted: #94a3b8;
+      --blue: #38bdf8; --indigo: #818cf8; --green: #34d399; --amber: #fbbf24; --pink: #f472b6;
+      --border: rgba(148, 163, 184, 0.2); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at 15% 10%, #172554 0%, #0b1120 45%, #090d16 100%);
+      color: var(--ink); line-height: 1.65;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-btn {
+      text-decoration: none; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 7px 13px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .nav-btn:hover, .nav-btn.active { border-color: var(--blue); color: var(--blue); }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(129,140,248,0.16));
+      border: 1px solid rgba(56,189,248,0.35); border-radius: 24px; padding: 32px; margin-bottom: 28px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 32px; }
+    .hero p { margin: 0; color: #cbd5e1; max-width: 780px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; margin-bottom: 24px; }
+    .card h2 { margin: 0 0 6px; font-size: 22px; }
+    .sub { margin: 0 0 20px; color: var(--muted); font-size: 14.5px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .layer { border-radius: 16px; padding: 18px 20px; cursor: pointer; border: 2px solid var(--border); background: var(--panel-2); transition: all 0.2s; }
+    .layer:hover, .layer.active { transform: translateX(4px); }
+    .layer.l1.active, .layer.l1:hover { border-color: var(--amber); }
+    .layer.l2.active, .layer.l2:hover { border-color: var(--blue); }
+    .layer.l3.active, .layer.l3:hover { border-color: var(--green); }
+    .layer-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .layer-title { font-size: 17px; font-weight: 800; }
+    .pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #e2e8f0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { font-size: 12.5px; padding: 4px 10px; border-radius: 8px; background: rgba(15,23,42,0.7); border: 1px solid var(--border); color: #cbd5e1; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+    .arrow { text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .inspector { margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: #0f172a; border-left: 4px solid var(--blue); font-size: 14.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .mini { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .mini h3 { margin: 0 0 8px; font-size: 16px; }
+    .mini p, .mini li { font-size: 14px; color: #cbd5e1; }
+    .mini ul { margin: 8px 0 0; padding-left: 18px; }
+    code { background: rgba(15,23,42,0.85); color: #7dd3fc; padding: 2px 6px; border-radius: 6px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+    .tag-green { color: var(--green); font-weight: 800; }
+    .tag-amber { color: var(--amber); font-weight: 800; }
+    .tag-blue  { color: var(--blue);  font-weight: 800; }
+    .tag-pink  { color: var(--pink);  font-weight: 800; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="font-weight:800; font-size:18px;">🐕 OpenPawPi · Architecture</div>
+      <div class="nav-links">
+        <button class="nav-btn lang-btn" data-lang="zh" onclick="setLang('zh')">中文</button>
+        <button class="nav-btn lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+        <button class="nav-btn lang-btn" data-lang="ja" onclick="setLang('ja')">日本語</button>
+        <button class="nav-btn lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+        <button class="nav-btn lang-btn" data-lang="de" onclick="setLang('de')">Deutsch</button>
+        <button class="nav-btn lang-btn" data-lang="fr" onclick="setLang('fr')">Français</button>
+        <a class="nav-btn" id="nav-home" href="index.html" data-i18n="navHome"></a>
+        <a class="nav-btn" id="nav-kids" href="kids_guide.html" data-i18n="navKids"></a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1 data-i18n="heroTitle"></h1>
+      <p data-i18n="heroSub"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s1Title"></h2>
+      <p class="sub" data-i18n="s1Sub"></p>
+      <div class="stack">
+        <div class="layer l1 active" onclick="inspect('l1', this)">
+          <div class="layer-top">
+            <div class="layer-title" data-i18n="l1Title"></div>
+            <span class="pill" data-i18n="l1Pill"></span>
+          </div>
+          <div class="chips">
+            <span class="chip">vision/face_registry.py</span>
+            <span class="chip">vision/camera.py</span>
+            <span class="chip">vision/scene.py</span>
+            <span class="chip">audio/voice_registry.py</span>
+            <span class="chip">autonomy/safety.py</span>
+            <span class="chip">autonomy/event_loop.py</span>
+          </div>
+        </div>
+        <div class="arrow" data-i18n="arrow1"></div>
+        <div class="layer l2" onclick="inspect('l2', this)">
+          <div class="layer-top">
+            <div class="layer-title" data-i18n="l2Title"></div>
+            <span class="pill" data-i18n="l2Pill"></span>
+          </div>
+          <div class="chips">
+            <span class="chip">brain/router.py</span>
+            <span class="chip">brain/voice_bridge.py</span>
+            <span class="chip">brain/mic_input.py</span>
+            <span class="chip">brain/emote_bridge.py</span>
+            <span class="chip">brain/owner_rbac.py</span>
+            <span class="chip">skills_loader/loader.py</span>
+            <span class="chip">workspace/SOUL.md</span>
+          </div>
+        </div>
+        <div class="arrow" data-i18n="arrow2"></div>
+        <div class="layer l3" onclick="inspect('l3', this)">
+          <div class="layer-top">
+            <div class="layer-title" data-i18n="l3Title"></div>
+            <span class="pill" data-i18n="l3Pill"></span>
+          </div>
+          <div class="chips">
+            <span class="chip">mcp_server/server.py</span>
+            <span class="chip">mcp_server/backends/ros2_backend.py</span>
+            <span class="chip">mcp_server/backends/mock_backend.py</span>
+            <span class="chip">audio/player.py</span>
+          </div>
+        </div>
+      </div>
+      <div class="inspector" id="inspector"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s2Title"></h2>
+      <p class="sub" data-i18n="s2Sub"></p>
+      <div class="grid-3">
+        <div class="mini">
+          <h3 data-i18n="repo1Title"></h3>
+          <ul data-i18n-html="repo1List"></ul>
+        </div>
+        <div class="mini">
+          <h3 data-i18n="repo3Title"></h3>
+          <ul data-i18n-html="repo3List"></ul>
+        </div>
+        <div class="mini">
+          <h3 data-i18n="repo2Title"></h3>
+          <ul data-i18n-html="repo2List"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s3Title"></h2>
+      <p class="sub" data-i18n="s3Sub"></p>
+      <div class="grid-3">
+        <div class="mini"><h3 class="tag-green" data-i18n="hr1Title"></h3><p data-i18n-html="hr1Body"></p></div>
+        <div class="mini"><h3 class="tag-blue" data-i18n="hr2Title"></h3><p data-i18n-html="hr2Body"></p></div>
+        <div class="mini"><h3 class="tag-amber" data-i18n="hr3Title"></h3><p data-i18n-html="hr3Body"></p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s4Title"></h2>
+      <div class="grid-3">
+        <div class="mini"><h3 class="tag-green" data-i18n="p1Title"></h3><ul data-i18n-html="p1List"></ul></div>
+        <div class="mini"><h3 class="tag-blue" data-i18n="p2Title"></h3><ul data-i18n-html="p2List"></ul></div>
+        <div class="mini"><h3 class="tag-pink" data-i18n="p3Title"></h3><ul data-i18n-html="p3List"></ul></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="s5Title"></h2>
+      <p class="sub" data-i18n="s5Sub"></p>
+      <div class="grid-3">
+        <div class="mini"><h3 data-i18n="tier1Title"></h3><p data-i18n-html="tier1Body"></p></div>
+        <div class="mini"><h3 data-i18n="tier2Title"></h3><p data-i18n-html="tier2Body"></p></div>
+        <div class="mini"><h3 data-i18n="tier3Title"></h3><p data-i18n-html="tier3Body"></p></div>
+      </div>
+      <p data-i18n-html="s5Safety"></p><p data-i18n-html="s5Lifecycle"></p>
+    </section>
+
+    <footer data-i18n="footer"></footer>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        navHome: "🏠 首页", navKids: "🧒 开发者指南",
+        heroTitle: "OpenPawPi 整体架构设计",
+        heroSub: "把 Hiwonder PuppyPi（树莓派 5 / ROS 2）零散的单功能脚本，升级为开机即活、事件驱动、支持热加载插件、云端 Gemini + 本地 Ollama 双大脑的轻量开源具身智能体。",
+        s1Title: "🏗️ 一、三层具身架构（点击任意一层查看细节）",
+        s1Sub: "感知与安全反射毫秒级响应；统一大脑负责理解与记忆；标准 MCP 协议隔离硬件，Mac / Windows / Pi 5 同一套代码无缝切换。",
+        l1Title: "① 感知与安全反射层（Perception & Reflex）", l1Pill: "10–50 Hz · 本地直连",
+        arrow1: "⬇️ 统一优先级事件流：SAFETY_STOP > VOICE_COMMAND > PERSON_SEEN > IDLE ⬇️",
+        l2Title: "② 统一大脑层（Hybrid Brain + Hot-Reload）", l2Pill: "Gemini 主力 + Ollama 离线兜底",
+        arrow2: "⬇️ 标准 MCP (JSON-RPC 2.0 Stdio) · 20+ 内置与插件工具 ⬇️",
+        l3Title: "③ 身体执行层（ROS 2 MCP Server + Audio）", l3Pill: "Pi 5 真机 ROS 2 / Mac & Win Mock",
+        l1: '<strong class="tag-amber">① 感知与安全反射层</strong>：摄像头内置 <strong>OpenCV YuNet + SFace 128 维人脸识别</strong> 与 <code>puppy_see</code> 多模态视觉，麦克风内置 <strong>24 维本地声纹识别（VoiceRegistry）</strong>，实现“看脸+听声”双识别；防跌落与避障直连 <code>SafetyGuard</code> 毫秒级急停。',
+        l2: '<strong class="tag-blue">② 统一大脑层</strong>：联网优先 <strong>Gemini（支持 404 自动发现最新 Flash 模型 + 0.7s 语音转写）</strong>，断网自动切本地 <strong>Ollama</strong>；内置 <code>emote_bridge</code> 旁白清洗与动作映射、<code>OwnerRBAC</code> 主人专属改名锁与思考提示音。',
+        l3: '<strong class="tag-green">③ 身体执行层</strong>：标准 MCP Server 统一收口 20+ 工具——真机对接 PuppyPi ROS 2，电脑用 <code>--backend mock --mic --tts --camera</code> 实现真眼/真耳/真嘴仿真。',
+        s2Title: "🔐 二、三仓开源生态与三级容错同步",
+        s2Sub: "核心框架、社区技能商店索引、家庭私有记忆彻底解耦；只同步数学特征向量，原始照片与录音永不外泄。",
+        repo1Title: "📦 核心框架仓：openpawpi",
+        repo1List: "<li>存放 ROS 2 MCP 桥接、视觉/声纹/RBAC 引擎、86+ 单测与 6 语言文档。</li><li>内置 2 个官方样板技能（346 区号猜谜 + 免费实时天气）。</li><li><code>.gitignore</code> 严防 Key、原图、录音与 <code>owners.json</code> 泄露。</li>",
+        repo3Title: "🧩 社区技能索引仓：openpawpi-skills",
+        repo3List: "<li>官方技能“应用商店”目录（<code>registry.json</code>）与 3 文件开发模板。</li><li>社区作者独立建仓，提 1 行 JSON PR 经 GitHub Actions 校验即可上架。</li><li>一句 <code>skills_loader install</code> + 热重载即装即用。</li>",
+        repo2Title: "📔 私有记忆仓：openpawpi-memory",
+        repo2List: "<li>保存家人档案、<code>owners.json</code> 权限与纯向量人脸/声纹特征库。</li><li>大体积原图/音频走可选局域网 <code>rsync</code>，离线自动跳过。</li><li>树莓派本地始终保留最近 10 份滚动快照。</li>",
+        s3Title: "⚡ 三、三级热加载（零重启学新技能）",
+        s3Sub: "写完新技能或传完新照片后，语音说一声「刷新技能」即可生效，无需重启树莓派。",
+        hr1Title: "Level 1 · 秒级内容热更新", hr1Body: "触发 <code>puppy_reload</code> 自动拉取并重载 <code>SOUL/USER/SKILL.md</code>、人脸库与歌单（&lt;1 秒）。",
+        hr2Title: "Level 2 · Python 插件隔离加载", hr2Body: "动态重载 <code>workspace/skills/*/plugin.py</code> 并独立 <code>try/except</code> 隔离——单个插件报错绝不弄崩整狗。",
+        hr3Title: "Level 3 · 底层驱动更新", hr3Body: "仅修改 ROS 2 驱动或 <code>systemd</code> 时，执行 3 秒 <code>systemctl restart openpawpi</code>。",
+        s4Title: "🚀 四、演进路线：语音陪伴 → Sim-to-Real 进化",
+        p1Title: "Phase 1 · 上机闭环", p1List: "<li>ROS 2 MCP 身体 + Gemini/Ollama 双大脑</li><li>开机自动同步记忆、定时与关机备份</li><li>ARM64 容器仿真 &amp; Pi 5 离线装包</li>",
+        p2Title: "Phase 2 · 主动互动与热加载", p2List: "<li>家庭人脸识别库 + 现场认人动态录入</li><li>唱歌放音乐 + 动作编排（<code>sing_and_dance</code>）</li><li>主动迎宾冷却循环 + 安全反射急停</li>",
+        p3Title: "Phase 3 · GPU 仿真训练（Sim-to-Real）", p3List: "<li>在任意 GPU 环境（Windows 游戏独显 / Linux GPU / Apple Silicon / 云端 GPU）用官方 URDF 跑 RL 训练</li><li>导出轻量 <code>.onnx</code> 下发 Pi 5 50Hz 执行</li><li>从固定动作组进化为丝滑“真狗感”小脑</li>",
+        s5Title: "5. 开放技能插件生态系统", s5Sub: "三类贡献者让每个人都能创造新能力。",
+        tier1Title: "零代码 SKILL.md（10–16岁）", tier1Body: "无需编程，编写引导式 <code>SKILL.md</code>。",
+        tier2Title: "Python plugin.py", tier2Body: "构建工具，例如 GeoGuessr 美国区号游戏。",
+        tier3Title: "动作与资源包（actions/）", tier3Body: "分享可复用的动作编排包。",
+        s5Safety: "每个插件声明 <code>skill.json</code> 清单；<code>voice</code>、<code>motion</code>、<code>audio</code>、<code>memory</code>、<code>network</code> 权限默认拒绝，<code>SafetyGuard</code> 始终是安全边界。",
+        s5Lifecycle: "生命周期：<strong>安装 → 验证 → 暂存 → 启用 → puppy_reload → 移除</strong>。",
+        footer: "OpenPawPi 架构图解 · 6 国语言支持 · 离线可用"
+      },
+      en: {
+        navHome: "🏠 Home", navKids: "🧒 Builder Guide",
+        heroTitle: "OpenPawPi System Architecture",
+        heroSub: "Turns standalone Hiwonder PuppyPi (Raspberry Pi 5 / ROS 2) demos into an always-on, event-driven, hot-reloadable embodied AI robot dog with a hybrid Cloud Gemini + Local Ollama brain.",
+        s1Title: "🏗️ 1. Three-Layer Embodied Architecture (Click any layer)",
+        s1Sub: "Millisecond local perception & safety reflexes, unified hybrid brain for reasoning & memory, and standard MCP hardware abstraction across Mac, Windows, and Pi 5.",
+        l1Title: "① Perception & Safety Reflex Layer", l1Pill: "10–50 Hz · Local Real-Time",
+        arrow1: "⬇️ Priority Event Bus: SAFETY_STOP > VOICE_COMMAND > PERSON_SEEN > IDLE ⬇️",
+        l2Title: "② Unified Hybrid Brain + Hot-Reload Plugins", l2Pill: "Gemini Primary + Ollama Offline Fallback",
+        arrow2: "⬇️ Standard MCP (JSON-RPC 2.0 Stdio) · 20+ Core & Plugin Tools ⬇️",
+        l3Title: "③ Hardware Body (ROS 2 MCP Server + Audio)", l3Pill: "Pi 5 ROS 2 / Mac & Windows Mock",
+        l1: '<strong class="tag-amber">① Perception & Reflex Layer</strong>: Local <strong>OpenCV YuNet + SFace 128-dim face recognition</strong>, <code>puppy_see</code> live camera vision, and <strong>24-dim local speaker voiceprint ID</strong> identify family by sight or voice; <code>SafetyGuard</code> triggers millisecond stops without waiting for an LLM.',
+        l2: '<strong class="tag-blue">② Unified Hybrid Brain</strong>: Low-latency <strong>Gemini</strong> (with 404 auto-model discovery + 0.7s audio STT) and automatic <strong>Ollama</strong> offline fallback, plus <code>emote_bridge</code> stage-direction cleaning, <code>OwnerRBAC</code> exclusive rename lock, and thinking chime.',
+        l3: '<strong class="tag-green">③ Hardware Body</strong>: Standard MCP server exposing 20+ tools across real PuppyPi ROS 2 on Pi 5 and full-sensory <code>--backend mock --mic --tts --camera</code> simulation on Mac/Windows.',
+        s2Title: "🔐 2. Three-Repo Ecosystem & 3-Tier Resilient Sync",
+        s2Sub: "Core framework, community skill registry, and private family memories stay cleanly decoupled — only math embeddings sync, never raw photos or audio.",
+        repo1Title: "📦 Core Framework: openpawpi",
+        repo1List: "<li>ROS 2 MCP bridge, vision/voiceprint/RBAC engines, 86+ unit tests &amp; 6-language docs.</li><li>Includes 2 official template skills (346 US area codes + free live weather).</li><li><code>.gitignore</code> blocks API keys, photos, audio &amp; private <code>owners.json</code>.</li>",
+        repo3Title: "🧩 Skills Registry: openpawpi-skills",
+        repo3List: "<li>Official community skill index (<code>registry.json</code>) &amp; 3-file starter template.</li><li>Contributors host standalone repos and submit a 1-line PR validated by CI.</li><li>One-command <code>skills_loader install</code> + zero-restart hot-reload.</li>",
+        repo2Title: "📔 Private Family: openpawpi-memory",
+        repo2List: "<li>Stores family profiles, <code>owners.json</code> permissions, and face/voiceprint embeddings only.</li><li>Optional LAN <code>rsync</code> for large media, skipping gracefully when offline.</li><li>Pi 5 always keeps the latest 10 local rolling snapshots.</li>",
+        s3Title: "⚡ 3. Three-Level Hot-Reload (Zero-Restart Skills)",
+        s3Sub: "After pushing a new skill or family photo, simply ask PawPi to reload — new abilities go live in under 1 second.",
+        hr1Title: "Level 1 · Instant Content Reload", hr1Body: "<code>puppy_reload</code> refreshes <code>SOUL/USER/SKILL.md</code>, face registry, and song list in under 1 second.",
+        hr2Title: "Level 2 · Isolated Python Plugins", hr2Body: "Dynamically reloads <code>workspace/skills/*/plugin.py</code> inside isolated <code>try/except</code> guards — one buggy plugin never crashes the robot.",
+        hr3Title: "Level 3 · Core Driver Updates", hr3Body: "Only ROS 2 driver or <code>systemd</code> changes require a 3-second <code>systemctl restart openpawpi</code>.",
+        s4Title: "🚀 4. Evolution Roadmap: Voice Companion → Sim-to-Real",
+        p1Title: "Phase 1 · Core Closed Loop", p1List: "<li>ROS 2 MCP body + Gemini/Ollama hybrid brain</li><li>Boot pull, periodic backup & shutdown sync</li><li>ARM64 Docker simulation &amp; Pi 5 offline wheels</li>",
+        p2Title: "Phase 2 · Proactive Family & Hot-Reload", p2List: "<li>Local face recognition + live guest enrollment</li><li>Music playback + choreography (<code>sing_and_dance</code>)</li><li>Greeting cooldown loop + reflexive obstacle stop</li>",
+        p3Title: "Phase 3 · GPU Sim-to-Real RL", p3List: "<li>Train RL locomotion/tricks on any GPU setup (gaming PC, Linux GPU, Apple Silicon, or cloud GPU) using official URDF</li><li>Export tiny <code>.onnx</code> policy running at 50 Hz on Pi 5</li><li>Upgrade from fixed keyframes to lifelike agile motion</li>",
+        s5Title: "5. Open Skill Plugin Ecosystem", s5Sub: "Three contributor tiers make new abilities accessible to everyone.",
+        tier1Title: "Zero-code SKILL.md (ages 10–16)", tier1Body: "Write a guided <code>SKILL.md</code> with no programming.",
+        tier2Title: "Python plugin.py", tier2Body: "Build tools such as a GeoGuessr US Area Code game.",
+        tier3Title: "Motion & Asset Packs (actions/)", tier3Body: "Share reusable motion choreography packs.",
+        s5Safety: "Every plugin declares a <code>skill.json</code> manifest. Permissions default to deny for <code>voice</code>, <code>motion</code>, <code>audio</code>, <code>memory</code>, and <code>network</code>; <code>SafetyGuard</code> remains the hard boundary.",
+        s5Lifecycle: "Lifecycle: <strong>Install → Validate → Stage → Enable → puppy_reload → Remove</strong>.",
+        footer: "OpenPawPi Architecture Guide · 6 Languages · Offline Ready"
+      },
+      ja: {
+        navHome: "🏠 ホーム", navKids: "🧒 開発ガイド",
+        heroTitle: "OpenPawPi システム全体アーキテクチャ",
+        heroSub: "Hiwonder PuppyPi（Raspberry Pi 5 / ROS 2）を、常時稼働・イベント駆動・ホットリロード対応・Gemini + ローカル Ollama のハイブリッド頭脳を持つロボット犬へ進化させます。",
+        s1Title: "🏗️ 1. 3層アーキテクチャ（クリックして詳細を表示）",
+        s1Sub: "ミリ秒単位の安全反射、ハイブリッドAI頭脳、Mac / Windows / Pi 5 共通の標準 MCP ハードウェア層。",
+        l1Title: "① 知覚・安全反射層（Perception & Reflex）", l1Pill: "10–50 Hz · ローカル即時応答",
+        arrow1: "⬇️ 優先度イベントバス：SAFETY_STOP > VOICE_COMMAND > PERSON_SEEN > IDLE ⬇️",
+        l2Title: "② 統合ハイブリッド頭脳 + ホットリロード", l2Pill: "Gemini 主力 + Ollama オフライン",
+        arrow2: "⬇️ 標準 MCP (JSON-RPC 2.0 Stdio) · 15+ ツール ⬇️",
+        l3Title: "③ 身体実行層（ROS 2 MCP Server + Audio）", l3Pill: "Pi 5 ROS 2 / PC Mock",
+        l1: '<strong class="tag-amber">① 知覚・安全反射層</strong>：ローカル顔認識（<code>FaceRegistry</code>）とミリ秒単位の障害物緊急停止（<code>SafetyGuard</code>）。',
+        l2: '<strong class="tag-blue">② 統合ハイブリッド頭脳</strong>：オンライン時は <strong>Gemini</strong>、オフライン時はローカル <strong>Ollama</strong>（<code>qwen3.5:2b</code>）へ自動切替。',
+        l3: '<strong class="tag-green">③ 身体実行層</strong>：Pi 5 の ROS 2（<code>/puppy_control/*</code>）と PC の <code>MockRobotBackend</code> を標準 MCP で統一。',
+        s2Title: "🔐 2. 3リポジトリ構成と3段階バックアップ",
+        s2Sub: "コアコード、コミュニティスキル索引、家族の記憶を完全分離。埋め込みベクトルのみ同期し、生写真や音声はローカル保持。",
+        repo1Title: "📦 コア基盤：openpawpi",
+        repo1List: "<li>ROS 2 MCP、顔/声紋認識、RBAC、86+ テスト、6言語ドキュメントを管理。</li><li>公式テンプレート2種（米国346市外局番＋無料天気）を同梱。</li><li><code>.gitignore</code> で API キーや個人データの流出を防止。</li>",
+        repo3Title: "🧩 スキル索引：openpawpi-skills",
+        repo3List: "<li>公式コミュニティスキル一覧（<code>registry.json</code>）と3ファイルひな形。</li><li>独立リポジトリで開発し、CI検証付きPRで公開可能。</li><li><code>skills_loader install</code> で再起動なし導入。</li>",
+        repo2Title: "📔 家族記憶：openpawpi-memory",
+        repo2List: "<li>家族プロフィール、<code>owners.json</code> 権限、顔・声紋ベクトルのみ保存。</li><li>大容量メディアは任意の LAN <code>rsync</code> で同期。</li><li>Pi 5 本体に直近10件のスナップショットを自動保持。</li>",
+        s3Title: "⚡ 3. 3段階ホットリロード（再起動なしで新スキル習得）",
+        s3Sub: "新しいスキルや顔写真を追加したら「リロードして」と話すだけで1秒以内に反映。",
+        hr1Title: "Level 1 · コンテンツ即時更新", hr1Body: "<code>puppy_reload</code> で <code>SOUL/USER/SKILL.md</code>・顔認識DB・曲リストを1秒未満で再読込。",
+        hr2Title: "Level 2 · Python プラグイン分離実行", hr2Body: "<code>workspace/skills/*/plugin.py</code> を独立した <code>try/except</code> で動的読込。1つのバグで本体は落ちません。",
+        hr3Title: "Level 3 · ドライバ更新", hr3Body: "ROS 2 ドライバや <code>systemd</code> 変更時のみ3秒再起動。",
+        s4Title: "🚀 4. 進化ロードマップ：音声コンパニオン → Sim-to-Real",
+        p1Title: "Phase 1 · 基本クローズドループ", p1List: "<li>ROS 2 MCP + Gemini/Ollama ハイブリッド頭脳</li><li>起動時同期・定期バックアップ・終了時保存</li><li>ARM64 Docker 検証 &amp; Pi 5 オフライン導入</li>",
+        p2Title: "Phase 2 · 家族インタラクション", p2List: "<li>ローカル顔認識＋その場で新規登録</li><li>音楽再生＋ダンス連携（<code>sing_and_dance</code>）</li><li>クールダウン付き挨拶＋障害物即時停止</li>",
+        p3Title: "Phase 3 · GPU Sim-to-Real 強化学習", p3List: "<li>任意の GPU 環境（ゲーミングPC / Linux GPU / Apple Silicon / クラウドGPU）で公式 URDF を使い RL 学習</li><li>軽量 <code>.onnx</code> を Pi 5 で 50Hz 推論</li><li>固定モーションから自然な動きへ進化</li>",
+        s5Title: "5. オープンスキルプラグインエコシステム", s5Sub: "3つの貢献者層で誰でも新しい能力を作れます。",
+        tier1Title: "ゼロコード SKILL.md（10～16歳）", tier1Body: "プログラミング不要で案内付き <code>SKILL.md</code> を書きます。",
+        tier2Title: "Python plugin.py", tier2Body: "GeoGuessr 米国市外局番ゲームなどのツールを作ります。",
+        tier3Title: "モーション＆アセットパック（actions/）", tier3Body: "再利用できるモーション振り付けを共有します。",
+        s5Safety: "各プラグインは <code>skill.json</code> を宣言し、<code>voice</code>・<code>motion</code>・<code>audio</code>・<code>memory</code>・<code>network</code> はデフォルト拒否。<code>SafetyGuard</code> が安全境界です。",
+        s5Lifecycle: "ライフサイクル：<strong>インストール → 検証 → ステージ → 有効化 → puppy_reload → 削除</strong>。",
+        footer: "OpenPawPi アーキテクチャガイド · 6言語対応 · オフライン利用可"
+      },
+      es: {
+        navHome: "🏠 Inicio", navKids: "🧒 Guía de Desarrollo",
+        heroTitle: "Arquitectura del Sistema OpenPawPi",
+        heroSub: "Convierte los scripts sueltos de PuppyPi (Raspberry Pi 5 / ROS 2) en un perro robot con IA híbrida (Gemini + Ollama local), siempre activo y con plugins hot-reload.",
+        s1Title: "🏗️ 1. Arquitectura en 3 Capas (Haz clic para explorar)",
+        s1Sub: "Reflejos locales en milisegundos, cerebro híbrido unificado y capa MCP estándar en Mac, Windows y Pi 5.",
+        l1Title: "① Capa de Percepción y Reflejos de Seguridad", l1Pill: "10–50 Hz · Tiempo Real Local",
+        arrow1: "⬇️ Bus de Eventos: SAFETY_STOP > VOICE_COMMAND > PERSON_SEEN > IDLE ⬇️",
+        l2Title: "② Cerebro Híbrido Unificado + Hot-Reload", l2Pill: "Gemini Principal + Ollama Sin Conexión",
+        arrow2: "⬇️ MCP Estándar (JSON-RPC 2.0 Stdio) · 15+ Herramientas ⬇️",
+        l3Title: "③ Cuerpo de Hardware (Servidor MCP ROS 2 + Audio)", l3Pill: "Pi 5 ROS 2 / PC Mock",
+        l1: '<strong class="tag-amber">① Percepción y Reflejos</strong>: Reconocimiento facial local (<code>FaceRegistry</code>) y parada de emergencia en milisegundos (<code>SafetyGuard</code>).',
+        l2: '<strong class="tag-blue">② Cerebro Híbrido</strong>: <strong>Gemini</strong> en línea con respaldo automático a <strong>Ollama</strong> local (<code>qwen3.5:2b</code>) sin conexión.',
+        l3: '<strong class="tag-green">③ Cuerpo</strong>: Servidor MCP estándar conectado a ROS 2 en Pi 5 y <code>MockRobotBackend</code> en Mac/Windows.',
+        s2Title: "🔐 2. Ecosistema de 3 Repos y Respaldo en 3 Niveles",
+        s2Sub: "Código central, registro comunitario de habilidades y memoria familiar privada separados: solo se sincronizan vectores matemáticos.",
+        repo1Title: "📦 Núcleo: openpawpi",
+        repo1List: "<li>Puente MCP ROS 2, visión/voz/RBAC, 86+ tests y docs en 6 idiomas.</li><li>Incluye 2 habilidades oficiales (346 códigos de EE. UU. + clima en vivo).</li><li><code>.gitignore</code> bloquea claves API, fotos y <code>owners.json</code>.</li>",
+        repo3Title: "🧩 Registro: openpawpi-skills",
+        repo3List: "<li>Índice oficial comunitario (<code>registry.json</code>) y plantilla de 3 archivos.</li><li>Los autores publican repos propios mediante PR validado por CI.</li><li>Instalación en un comando + hot-reload sin reiniciar.</li>",
+        repo2Title: "📔 Memoria Privada: openpawpi-memory",
+        repo2List: "<li>Perfiles familiares, permisos <code>owners.json</code> y solo vectores faciales/de voz.</li><li>Sincronización LAN <code>rsync</code> opcional para archivos grandes.</li><li>Pi 5 conserva siempre los últimos 10 snapshots locales.</li>",
+        s3Title: "⚡ 3. Hot-Reload en 3 Niveles (Sin Reiniciar)",
+        s3Sub: "Pídele por voz a PawPi que recargue habilidades y los nuevos plugins o rostros estarán listos en menos de 1 segundo.",
+        hr1Title: "Nivel 1 · Recarga Instantánea", hr1Body: "<code>puppy_reload</code> actualiza <code>SOUL/USER/SKILL.md</code>, rostros y canciones en &lt;1 segundo.",
+        hr2Title: "Nivel 2 · Plugins Python Aislados", hr2Body: "Recarga <code>workspace/skills/*/plugin.py</code> con aislamiento <code>try/except</code>: un fallo nunca apaga al robot.",
+        hr3Title: "Nivel 3 · Drivers del Sistema", hr3Body: "Solo cambios de ROS 2 o <code>systemd</code> requieren un reinicio de 3 segundos.",
+        s4Title: "🚀 4. Hoja de Ruta: Compañero de Voz → Sim-to-Real",
+        p1Title: "Fase 1 · Ciclo Completo", p1List: "<li>Cuerpo MCP ROS 2 + cerebro Gemini/Ollama</li><li>Sincronización al encender y apagar</li><li>Simulación Docker ARM64 y paquetes offline</li>",
+        p2Title: "Fase 2 · Familia y Hot-Reload", p2List: "<li>Reconocimiento facial local y registro en vivo</li><li>Música + baile sincronizado (<code>sing_and_dance</code>)</li><li>Saludos con enfriamiento y parada de seguridad</li>",
+        p3Title: "Fase 3 · Entrenamiento GPU (Sim-to-Real)", p3List: "<li>Entrena políticas RL en cualquier GPU (PC gaming, Linux GPU, Apple Silicon o GPU en la nube) con URDF oficial</li><li>Exporta <code>.onnx</code> ligero a 50 Hz en Pi 5</li><li>Evoluciona de animaciones fijas a movimiento natural</li>",
+        s5Title: "5. Ecosistema abierto de plugins de habilidades", s5Sub: "Tres niveles de contribución permiten crear nuevas capacidades.",
+        tier1Title: "SKILL.md sin código (10–16 años)", tier1Body: "Escribe un <code>SKILL.md</code> guiado sin programar.",
+        tier2Title: "Python plugin.py", tier2Body: "Crea herramientas como un juego GeoGuessr de códigos de área de EE. UU.",
+        tier3Title: "Paquetes de movimiento y recursos (actions/)", tier3Body: "Comparte coreografías de movimiento reutilizables.",
+        s5Safety: "Cada plugin declara un manifiesto <code>skill.json</code>; <code>voice</code>, <code>motion</code>, <code>audio</code>, <code>memory</code> y <code>network</code> están denegados por defecto. <code>SafetyGuard</code> es el límite de seguridad.",
+        s5Lifecycle: "Ciclo de vida: <strong>Instalar → Validar → Preparar → Activar → puppy_reload → Eliminar</strong>.",
+        footer: "Guía de Arquitectura OpenPawPi · 6 Idiomas · Uso Offline"
+      },
+      de: {
+        navHome: "🏠 Start", navKids: "🧒 Entwickler-Guide",
+        heroTitle: "OpenPawPi Systemarchitektur",
+        heroSub: "Verwandelt einzelne PuppyPi-Skripte (Raspberry Pi 5 / ROS 2) in einen stets aktiven, ereignisgesteuerten KI-Roboterhund mit Cloud-Gemini + lokalem Ollama-Gehirn.",
+        s1Title: "🏗️ 1. Drei-Schichten-Architektur (Klicken für Details)",
+        s1Sub: "Lokale Sicherheitsreflexe in Millisekunden, hybrides Gehirn und standardisierte MCP-Schnittstelle für Mac, Windows und Pi 5.",
+        l1Title: "① Sensorik & Sicherheitsreflexe", l1Pill: "10–50 Hz · Lokal Echtzeit",
+        arrow1: "⬇️ Prioritäts-Event-Bus: SAFETY_STOP > VOICE_COMMAND > PERSON_SEEN > IDLE ⬇️",
+        l2Title: "② Hybrides Gehirn + Hot-Reload-Plugins", l2Pill: "Gemini Primär + Ollama Offline",
+        arrow2: "⬇️ Standard MCP (JSON-RPC 2.0 Stdio) · 15+ Tools ⬇️",
+        l3Title: "③ Hardware-Körper (ROS 2 MCP Server + Audio)", l3Pill: "Pi 5 ROS 2 / PC Mock",
+        l1: '<strong class="tag-amber">① Sensorik & Reflexe</strong>: Lokale Gesichtserkennung (<code>FaceRegistry</code>) und Millisekunden-Notstopp (<code>SafetyGuard</code>).',
+        l2: '<strong class="tag-blue">② Hybrides Gehirn</strong>: Online <strong>Gemini</strong>, offline automatischer Fallback auf lokales <strong>Ollama</strong> (<code>qwen3.5:2b</code>).',
+        l3: '<strong class="tag-green">③ Hardware-Körper</strong>: Standard-MCP-Server für ROS 2 auf Pi 5 und <code>MockRobotBackend</code> auf Mac/Windows.',
+        s2Title: "🔐 2. Drei-Repo-Ökosystem & 3-Stufen-Sync",
+        s2Sub: "Kern-Framework, Community-Skill-Verzeichnis und privates Familiengedächtnis sauber getrennt — nur mathematische Vektoren werden synchronisiert.",
+        repo1Title: "📦 Kern-Framework: openpawpi",
+        repo1List: "<li>ROS 2 MCP, Vision/Stimmabdruck/RBAC, 86+ Tests &amp; Doku in 6 Sprachen.</li><li>2 offizielle Vorlagen (346 US-Vorwahlen + Live-Wetter).</li><li><code>.gitignore</code> schützt API-Keys, Fotos &amp; <code>owners.json</code>.</li>",
+        repo3Title: "🧩 Skill-Register: openpawpi-skills",
+        repo3List: "<li>Offizielles Community-Verzeichnis (<code>registry.json</code>) &amp; 3-Datei-Vorlage.</li><li>Eigene Skill-Repos per CI-geprüftem PR einreichen.</li><li>Installation per Befehl + Hot-Reload ohne Neustart.</li>",
+        repo2Title: "📔 Privates Gedächtnis: openpawpi-memory",
+        repo2List: "<li>Familienprofile, <code>owners.json</code>-Rechte und nur Gesichts-/Stimmvektoren.</li><li>Optionales LAN-<code>rsync</code> für große Mediendateien.</li><li>Pi 5 behält immer die letzten 10 lokalen Snapshots.</li>",
+        s3Title: "⚡ 3. Drei-Stufen-Hot-Reload (Ohne Neustart)",
+        s3Sub: "Neue Fähigkeiten und Fotos per Sprachbefehl in unter einer Sekunde aktivieren.",
+        hr1Title: "Stufe 1 · Sofort-Reload", hr1Body: "<code>puppy_reload</code> lädt <code>SOUL/USER/SKILL.md</code>, Gesichter und Songs in &lt;1 Sekunde neu.",
+        hr2Title: "Stufe 2 · Isolierte Python-Plugins", hr2Body: "Lädt <code>workspace/skills/*/plugin.py</code> isoliert in <code>try/except</code> — ein Plugin-Fehler stürzt nie den Roboter ab.",
+        hr3Title: "Stufe 3 · Treiber-Updates", hr3Body: "Nur bei ROS-2-Treibern oder <code>systemd</code> ist ein 3-Sekunden-Neustart nötig.",
+        s4Title: "🚀 4. Roadmap: Sprachbegleiter → Sim-to-Real",
+        p1Title: "Phase 1 · Kern-Loop", p1List: "<li>ROS 2 MCP + Gemini/Ollama Gehirn</li><li>Auto-Sync bei Start und Herunterfahren</li><li>ARM64-Docker-Test &amp; Offline-Pakete</li>",
+        p2Title: "Phase 2 · Familie & Hot-Reload", p2List: "<li>Lokale Gesichtserkennung + Live-Registrierung</li><li>Musik &amp; Tanz (<code>sing_and_dance</code>)</li><li>Begrüßungs-Cooldown + Hindernis-Notstopp</li>",
+        p3Title: "Phase 3 · GPU Sim-to-Real RL", p3List: "<li>RL-Training auf jeder GPU (Gaming-PC, Linux-GPU, Apple Silicon oder Cloud-GPU) mit offiziellem URDF</li><li>Leichtes <code>.onnx</code> mit 50 Hz auf Pi 5</li><li>Von festen Keyframes zu natürlicher Bewegung</li>",
+        s5Title: "5. Offenes Skill-Plugin-Ökosystem", s5Sub: "Drei Beitragsstufen machen neue Fähigkeiten zugänglich.",
+        tier1Title: "Codefreies SKILL.md (10–16 Jahre)", tier1Body: "Schreibe ein geführtes <code>SKILL.md</code> ohne Programmierung.",
+        tier2Title: "Python plugin.py", tier2Body: "Baue Tools wie ein GeoGuessr-Spiel mit US-Vorwahlnummern.",
+        tier3Title: "Bewegungs- und Asset-Pakete (actions/)", tier3Body: "Teile wiederverwendbare Bewegungs-Choreografien.",
+        s5Safety: "Jedes Plugin deklariert ein <code>skill.json</code>-Manifest; <code>voice</code>, <code>motion</code>, <code>audio</code>, <code>memory</code> und <code>network</code> sind standardmäßig verweigert. <code>SafetyGuard</code> bleibt die Sicherheitsgrenze.",
+        s5Lifecycle: "Lebenszyklus: <strong>Installieren → Validieren → Stagen → Aktivieren → puppy_reload → Entfernen</strong>.",
+        footer: "OpenPawPi Architektur-Guide · 6 Sprachen · Offline nutzbar"
+      },
+      fr: {
+        navHome: "🏠 Accueil", navKids: "🧒 Guide Développeur",
+        heroTitle: "Architecture Système OpenPawPi",
+        heroSub: "Transforme les scripts isolés PuppyPi (Raspberry Pi 5 / ROS 2) en un chien robot IA toujours actif, piloté par événements, avec cerveau hybride Gemini + Ollama.",
+        s1Title: "🏗️ 1. Architecture en 3 Couches (Cliquez pour explorer)",
+        s1Sub: "Réflexes locaux en millisecondes, cerveau hybride unifié et serveur MCP standard sur Mac, Windows et Pi 5.",
+        l1Title: "① Perception & Réflexes de Sécurité", l1Pill: "10–50 Hz · Temps Réel Local",
+        arrow1: "⬇️ Bus d'Événements : SAFETY_STOP > VOICE_COMMAND > PERSON_SEEN > IDLE ⬇️",
+        l2Title: "② Cerveau Hybride Unifié + Hot-Reload", l2Pill: "Gemini Principal + Ollama Hors-Ligne",
+        arrow2: "⬇️ MCP Standard (JSON-RPC 2.0 Stdio) · 15+ Outils ⬇️",
+        l3Title: "③ Corps Matériel (Serveur MCP ROS 2 + Audio)", l3Pill: "Pi 5 ROS 2 / PC Mock",
+        l1: '<strong class="tag-amber">① Perception & Réflexes</strong> : Reconnaissance faciale locale (<code>FaceRegistry</code>) et arrêt d’urgence instantané (<code>SafetyGuard</code>).',
+        l2: '<strong class="tag-blue">② Cerveau Hybride</strong> : <strong>Gemini</strong> en ligne avec bascule automatique sur <strong>Ollama</strong> local (<code>qwen3.5:2b</code>).',
+        l3: '<strong class="tag-green">③ Corps Matériel</strong> : Serveur MCP standard relié à ROS 2 sur Pi 5 et <code>MockRobotBackend</code> sur Mac/Windows.',
+        s2Title: "🔐 2. Écosystème en 3 Dépôts & Synchro 3 Niveaux",
+        s2Sub: "Framework principal, registre communautaire et mémoire familiale séparés : seuls les vecteurs mathématiques sont synchronisés.",
+        repo1Title: "📦 Framework : openpawpi",
+        repo1List: "<li>Pont MCP ROS 2, vision/voix/RBAC, 86+ tests et docs en 6 langues.</li><li>2 compétences officielles incluses (346 indicatifs US + météo).</li><li><code>.gitignore</code> bloque clés API, photos et <code>owners.json</code>.</li>",
+        repo3Title: "🧩 Registre : openpawpi-skills",
+        repo3List: "<li>Annuaire officiel (<code>registry.json</code>) et modèle en 3 fichiers.</li><li>Dépôts indépendants publiés par PR validé par CI.</li><li>Installation en une commande + hot-reload sans redémarrage.</li>",
+        repo2Title: "📔 Mémoire Privée : openpawpi-memory",
+        repo2List: "<li>Profils familiaux, droits <code>owners.json</code> et vecteurs visages/voix uniquement.</li><li>Option LAN <code>rsync</code> pour médias volumineux.</li><li>Pi 5 conserve toujours les 10 derniers snapshots locaux.</li>",
+        s3Title: "⚡ 3. Hot-Reload en 3 Niveaux (Sans Redémarrage)",
+        s3Sub: "Demandez simplement à PawPi de recharger ses compétences pour activer de nouveaux plugins en moins d'une seconde.",
+        hr1Title: "Niveau 1 · Rechargement Instantané", hr1Body: "<code>puppy_reload</code> recharge <code>SOUL/USER/SKILL.md</code>, visages et musiques en &lt;1 seconde.",
+        hr2Title: "Niveau 2 · Plugins Python Isolés", hr2Body: "Recharge dynamiquement <code>workspace/skills/*/plugin.py</code> avec isolation <code>try/except</code> — un bug ne plante jamais le robot.",
+        hr3Title: "Niveau 3 · Pilotes Système", hr3Body: "Seules les modifications ROS 2 ou <code>systemd</code> demandent un redémarrage de 3 secondes.",
+        s4Title: "🚀 4. Feuille de Route : Compagnon → Sim-to-Real",
+        p1Title: "Phase 1 · Boucle de Base", p1List: "<li>Corps MCP ROS 2 + cerveau Gemini/Ollama</li><li>Synchro au démarrage et à l'arrêt</li><li>Simulation Docker ARM64 &amp; installation hors ligne</li>",
+        p2Title: "Phase 2 · Famille & Hot-Reload", p2List: "<li>Reconnaissance faciale locale + ajout en direct</li><li>Musique + danse (<code>sing_and_dance</code>)</li><li>Accueil avec délai + arrêt d'urgence réflexe</li>",
+        p3Title: "Phase 3 · Entraînement GPU (Sim-to-Real)", p3List: "<li>Entraînement RL sur n'importe quel GPU (PC gamer, Linux GPU, Apple Silicon ou GPU cloud) avec URDF officiel</li><li>Export <code>.onnx</code> léger à 50 Hz sur Pi 5</li><li>Passage des animations fixes au mouvement naturel</li>",
+        s5Title: "5. Écosystème ouvert de plugins de compétences", s5Sub: "Trois niveaux de contribution rendent les nouvelles capacités accessibles.",
+        tier1Title: "SKILL.md sans code (10–16 ans)", tier1Body: "Rédigez un <code>SKILL.md</code> guidé sans programmer.",
+        tier2Title: "Python plugin.py", tier2Body: "Créez des outils comme un jeu GeoGuessr sur les indicatifs américains.",
+        tier3Title: "Packs de mouvements et de ressources (actions/)", tier3Body: "Partagez des chorégraphies réutilisables.",
+        s5Safety: "Chaque plugin déclare un manifeste <code>skill.json</code> ; <code>voice</code>, <code>motion</code>, <code>audio</code>, <code>memory</code> et <code>network</code> sont refusés par défaut. <code>SafetyGuard</code> reste la limite de sécurité.",
+        s5Lifecycle: "Cycle de vie : <strong>Installer → Valider → Préparer → Activer → puppy_reload → Supprimer</strong>.",
+        footer: "Guide d'Architecture OpenPawPi · 6 Langues · Hors-ligne"
+      }
+    };
+    let currentLang = "en", currentLayer = "l1";
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "en";
+      currentLang = lang;
+      localStorage.setItem("openpawpi_lang", lang);
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (t[k] !== undefined) el.textContent = t[k]; });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => { const k = el.getAttribute("data-i18n-html"); if (t[k] !== undefined) el.innerHTML = t[k]; });
+      document.getElementById("inspector").innerHTML = t[currentLayer];
+      document.getElementById("nav-home").href = "index.html?lang=" + lang;
+      document.getElementById("nav-kids").href = "kids_guide.html?lang=" + lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+    }
+    function inspect(id, el) {
+      currentLayer = id;
+      document.querySelectorAll('.layer').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('inspector').innerHTML = I18N[currentLang][id];
+    }
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    const saved = localStorage.getItem("openpawpi_lang");
+    const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+    setLang(urlLang || saved || (I18N[nav] ? nav : "en"));
+  </script>
+</body>
+</html>

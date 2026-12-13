@@ -1,0 +1,84 @@
+# 🐕 OpenPawPi
+
+[English](README.md) | **中文**
+
+**OpenPawPi（帕皮 / PawPi）** 是一个面向 **Hiwonder PuppyPi（树莓派 5 / ROS 2）** 的轻量级开源具身智能机器狗框架。
+
+它把零散的 ROS 2 单项脚本升级为一个**开机即活、事件驱动、支持热加载技能、云端 Gemini + 本地 Ollama 双大脑、且适合家长和孩子共同开发**的家庭陪伴与个人助理机器狗。
+
+## ✨ 核心架构与 v0.2.0 亮点
+
+- **感知与安全反射层（`vision/`、`audio/`、`autonomy/`）**：**OpenCV YuNet + SFace 128 维本地人脸识别**、`puppy_see` 实时摄像头多模态视觉、**24 维本地听声辨人（声纹识别）**、防跌落毫秒级急停（`SafetyGuard`）。
+- **统一大脑层（`brain/`、`skills_loader/`、`workspace/`）**：低延迟 **Gemini**（0.7s 语音转写 + 404 自动发现最新模型）+ 断网自动切换本地 **Ollama**；内置思考提示音、Edge 真人神经语音、3 层动作旁白清洗与映射（`emote_bridge`）、主人权限锁（`OwnerRBAC`）以及零重启热加载技能引擎。
+- **身体执行层（`mcp_server/`）**：标准 JSON-RPC 2.0 MCP Stdio 服务端（20+ 内置与插件工具），真机直连 PuppyPi ROS 2，电脑上用 `--backend mock --mic --tts --camera` 一键开启真眼/真耳/真嘴仿真。
+- **三仓开源生态**：
+  - `openpawpi`（公开核心仓，内置全美 346 区号猜谜 + 免费实时天气 2 个官方样板技能）
+  - [`openpawpi-skills`](https://github.com/kevin8864/openpawpi-skills)（公开社区技能索引仓 + 3 文件开发模板 + CI 自动校验）
+  - `openpawpi-memory`（家庭私有记忆仓，只同步数学特征向量，绝不上传原图和录音）
+
+完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 📖 6 国语言互动文档（在线 GitHub Pages）
+
+直接访问在线站点 **[https://kevin8864.github.io/openpawpi/](https://kevin8864.github.io/openpawpi/)**（支持 中 / En / 日 / Es / De / Fr 一键切换）：
+- **整体架构设计图解**：[`docs/architecture.html`](docs/architecture.html)
+- **少儿 VSCode + Python 互动手册**：[`docs/kids_guide.html`](docs/kids_guide.html)
+- **10–16 岁 AI 进阶开发指南**：[`docs/advanced_ai_guide.html`](docs/advanced_ai_guide.html)
+
+## 🚀 快速开始（Mac / Windows / VSCode，无需真机）
+
+```bash
+# 1. 运行全量 86 项单元测试（纯 Python 3.11+ 标准库，零外部依赖）
+python3 -m unittest discover -s tests -p "test_*.py" -v
+
+# 2. 全感官仿真模式（真摄像头 + 真麦克风 + 真人语音 + 模拟四条腿）
+export GEMINI_API_KEY="你的_GEMINI_API_KEY"
+python3 -m brain --backend mock --mic --tts --camera
+
+# 3. 离线模拟模式（连接本地 Ollama）
+OLLAMA_MODEL=qwen3.5:2b python3 -m brain --backend mock --offline --once "你好帕皮，挥挥手吧！"
+```
+
+## 🤖 部署到树莓派 5（PuppyPi）
+
+```bash
+PI_HOST=ubuntu@puppypi.local ./deploy/deploy_to_pi5.sh --with-wheels
+ssh ubuntu@puppypi.local "cd ~/openpawpi && ./deploy/install_pi5.sh --offline && python3 deploy/smoke_test_pi5.py --motion-check"
+```
+
+### 📶 开机自动连网（家里 WiFi 主力 + iPhone 热点外出演示备胎）
+
+WiFi 密码只保存在树莓派本地系统，**绝不提交到 Git**。通过 `nmcli` 配一次优先级即可实现「在家连家里、带去学校自动连手机热点」：
+
+```bash
+# 1. 家里 WiFi（高优先级 100，开机优先自动连）
+sudo nmcli device wifi connect "家里WiFi名称" password "家里WiFi密码"
+sudo nmcli connection modify "家里WiFi名称" connection.autoconnect yes connection.autoconnect-priority 100
+
+# 2. 手机热点备胎（优先级 50，外出演示自动切换）
+sudo nmcli device wifi connect "MyHotspot" password "热点密码"
+sudo nmcli connection modify "MyHotspot" connection.autoconnect yes connection.autoconnect-priority 50
+```
+
+> **树莓派 5 连接 iPhone 热点避坑 3 要点**：
+> 1. 打开 iPhone **设置 → 个人热点 → 最大兼容性**（强制 2.4GHz WPA2）。
+> 2. 热点名称改为**纯英文、无空格、无弯撇号**（避开默认 `XXX’s iPhone`，改如 `MyHotspot`）。
+> 3. 机器狗开机时，让 iPhone 停留在「个人热点」页面约 15 秒等待连上即可。
+> 4. 即使现场彻底断网，OpenPawPi 也会自动降级为本地 Ollama + 本地人脸库 + 本地技能插件正常运行。
+
+## 🔄 第一次部署 vs. 日常更新 & 如何新增小技能
+
+| 场景 | 执行方式 | 耗时 | 说明 |
+|---|---|---|---|
+| **第 1 次（刚拆箱部署）** | `PI_HOST=ubuntu@puppypi.local ./deploy/deploy_to_pi5.sh`（无网加 `--with-wheels`） | 约 1 分钟 | 首次同步代码、在树莓派原生创建 `.venv` 装齐依赖并配置 `systemd` 开机自启（真机不套 Docker，避免舵机/音频/ROS 2 穿透损耗）。 |
+| **以后每次（更新核心代码）** | `PI_HOST=ubuntu@puppypi.local ./deploy/deploy_to_pi5.sh` | 约 2 秒 | `rsync` 增量同步改动文件，**不会重装已有依赖**。 |
+| **新增/升级小技能（联网自动拉 GitHub）** | 在官方技能索引仓 [openpawpi-skills](https://github.com/kevin8864/openpawpi-skills) 浏览并安装：`python3 -m skills_loader install https://github.com/<user>/<skill-repo>`<br>或推送到你的私有记忆仓后，直接对机器狗说 **「重新加载技能」**（触发 `puppy_reload(pull_git=true)`） | 秒级 | **零重启热加载！** 机器狗自动从 GitHub `git pull` 拉取最新技能并立刻上线，无需重启。 |
+| **新增小技能（离线/学校展示现场）** | `python3 -m skills_loader install ./my-local-skill`，然后说 **「重新加载技能」**（`pull_git=false`） | 秒级 | 完全不需要外网，直接加载本地技能目录并热生效。 |
+| **电脑全感官仿真开发** | `python3 -m brain --backend mock --mic --tts --camera` | 秒级 | 在 Mac/Windows 上用**真摄像头 + 真麦克风 + 真人语音 + 模拟四条腿**完整调试，满意后再同步上狗。 |
+
+## 📄 开源与商业授权协议
+
+**采用双许可模式：AGPL-3.0 + 商业/教育机构授权**
+
+- **个人/爱好者使用**：遵循 [GNU AGPL-3.0](LICENSE)，完全免费。
+- **学校、教育培训机构及商业使用**：若用于机构教学、商业硬件打包或闭源衍生产品，需获取商业授权 — 详见 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)。
