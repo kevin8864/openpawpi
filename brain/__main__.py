@@ -306,6 +306,10 @@ def main():
                     print(f"[openpawpi] fallback to {res.provider} ({res.model}): {res.fallback_reason}", file=sys.stderr)
             except (EOFError, KeyboardInterrupt):
                 break
+            except Exception as exc:
+                print(f"⚠️ Temporary error (still running): {exc}", file=sys.stderr)
+                if args.tts:
+                    speak_local("汪，刚才网络卡了一下，再跟我说一遍吧！")
 
 
 if __name__ == "__main__":

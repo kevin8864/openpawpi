@@ -82,26 +82,34 @@ class HybridLLMRouter:
                 if tools: payload["tools"] = tools
                 return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", current_model)
             except urllib.error.HTTPError as exc:
-                should_discover = False
-                if exc.code == 404:
-                    with self._model_lock:
-                        if not self._discovered_model:
-                            self._discovered_model = True
-                            should_discover = True
-                if should_discover:
+                if exc.code in (429, 500, 502, 503, 504):
                     try:
-                        discovered = discover_latest_gemini_flash(self.gemini_key, timeout=min(self.timeout, 10.0))
-                        if discovered and discovered != current_model:
-                            with self._model_lock:
-                                self.gemini_model = discovered
-                            payload = {"model": discovered, "messages": messages}
-                            if tools: payload["tools"] = tools
-                            return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", discovered)
-                        reason = str(exc)
+                        import time as _time
+                        _time.sleep(0.6)
+                        return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", current_model)
                     except Exception as retry_exc:
                         reason = str(retry_exc)
                 else:
-                    reason = str(exc)
+                    should_discover = False
+                    if exc.code == 404:
+                        with self._model_lock:
+                            if not self._discovered_model:
+                                self._discovered_model = True
+                                should_discover = True
+                    if should_discover:
+                        try:
+                            discovered = discover_latest_gemini_flash(self.gemini_key, timeout=min(self.timeout, 10.0))
+                            if discovered and discovered != current_model:
+                                with self._model_lock:
+                                    self.gemini_model = discovered
+                                payload = {"model": discovered, "messages": messages}
+                                if tools: payload["tools"] = tools
+                                return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", discovered)
+                            reason = str(exc)
+                        except Exception as retry_exc:
+                            reason = str(retry_exc)
+                    else:
+                        reason = str(exc)
             except Exception as exc:
                 reason = str(exc)
         elif not self.gemini_key:
