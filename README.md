@@ -45,9 +45,28 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 export GEMINI_API_KEY="your-key"
 python3 -m brain --backend mock --mic --tts --camera
 
-# 3. Offline simulation via local Ollama
+# 3. Switch Cloud LLM Provider (Gemini / OpenAI / DeepSeek / Qwen / OpenRouter / Groq / Offline Ollama)
+export OPENPAWPI_LLM_PROVIDER=deepseek   # or: gemini | openai | qwen | openrouter | groq | ollama
+export DEEPSEEK_API_KEY="your-key"       # or: GEMINI_API_KEY | OPENAI_API_KEY | DASHSCOPE_API_KEY | OPENROUTER_API_KEY | GROQ_API_KEY
+python3 -m brain --backend mock --tts
+
+# 4. 100% Offline via local Ollama (zero API key, auto-prewarmed in RAM)
 OLLAMA_MODEL=qwen3.5:2b python3 -m brain --backend mock --offline --once "Hi PawPi, wave!"
 ```
+
+### 🌐 Supported Cloud & Local LLM Providers
+
+| `OPENPAWPI_LLM_PROVIDER` | Default Model | API Key Env Var | Direct Audio Input | Notes |
+|---|---|---|---|---|
+| `gemini` *(default)* | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` | ✅ Single-pass | Free tier, ultra-fast, auto-discovers latest Flash |
+| `openai` | `gpt-4o-mini` | `OPENAI_API_KEY` | — | Standard OpenAI endpoint |
+| `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` | — | Direct access in mainland China, low cost |
+| `qwen` | `qwen-turbo` | `DASHSCOPE_API_KEY` | — | Alibaba DashScope, direct access in China |
+| `openrouter` | `google/gemini-2.5-flash` | `OPENROUTER_API_KEY` | — | 100+ models via one key |
+| `groq` | `llama-3.3-70b-versatile` | `GROQ_API_KEY` | — | Ultra-low latency LPU inference |
+| `ollama` | `qwen3.5:2b` | *(none)* | — | 100% offline local fallback (auto-failover if cloud drops) |
+
+*(Any custom OpenAI-compatible endpoint also works via `OPENPAWPI_CLOUD_URL`, `OPENPAWPI_CLOUD_API_KEY`, and `OPENPAWPI_CLOUD_MODEL`.)*
 
 ## 🧒 Kids & Beginners Guide
 
@@ -63,18 +82,22 @@ PI_HOST=ubuntu@puppypi.local ./deploy/deploy_to_pi5.sh
 ssh ubuntu@puppypi.local "cd ~/openpawpi && ./deploy/install_pi5.sh && python3 deploy/smoke_test_pi5.py --motion-check"
 ```
 
-### 📶 WiFi Auto-Connect (Home LAN + iPhone Hotspot Backup for School Demos)
+### 📶 WiFi Auto-Connect (PuppyPi Home LAN + iPhone Hotspot Backup)
 
-Keep WiFi credentials **only on the Pi 5 OS** (never commit them to Git). Configure priority fallback once via `nmcli`:
+Keep WiFi credentials **only on the Pi 5 OS** (never commit them to Git):
+
+1. **Step 1 — First-Time Home WiFi (No CLI / No `sudo` needed!)**:
+   - Out of the box, PuppyPi boots in AP Hotspot mode (`HW-xxxxxx`, no internet).
+   - Open the official **WonderPi mobile app** → select PuppyPi → tap **`+`** → **LAN Mode** → enter your home WiFi password → connect once. PuppyPi remembers your home WiFi across reboots automatically (and resolves on Mac as `pi@raspberrypi.local`).
+2. **Step 2 — Optional Backup iPhone Hotspot (via `nmcli` on Pi 5)**:
+   - Once on home WiFi, you can add a secondary mobile hotspot profile *without* dropping your current SSH connection (`sudo` is required by Raspberry Pi OS NetworkManager):
 
 ```bash
-# 1. Home WiFi (highest priority — auto-connects at home)
-sudo nmcli device wifi connect "YOUR_HOME_WIFI" password "YOUR_HOME_PASSWORD"
-sudo nmcli connection modify "YOUR_HOME_WIFI" connection.autoconnect yes connection.autoconnect-priority 100
-
-# 2. Mobile Hotspot Backup (auto-connects at school/demos when away from home)
-sudo nmcli device wifi connect "MyHotspot" password "HOTSPOT_PASSWORD"
-sudo nmcli connection modify "MyHotspot" connection.autoconnect yes connection.autoconnect-priority 50
+# Raise home WiFi priority (10) and add backup iPhone hotspot (priority 5)
+sudo nmcli con modify "YOUR_HOME_WIFI" connection.autoconnect yes connection.autoconnect-priority 10
+sudo nmcli con add type wifi ifname wlan0 con-name "MyHotspot" ssid "MyHotspot" \
+  wifi-sec.key-mgmt wpa-psk wifi-sec.psk "HOTSPOT_PASSWORD" \
+  connection.autoconnect yes connection.autoconnect-priority 5
 ```
 
 > **iPhone Hotspot Tips for Raspberry Pi 5**:
@@ -89,7 +112,7 @@ sudo nmcli connection modify "MyHotspot" connection.autoconnect yes connection.a
 |---|---|---|---|
 | **Day 1 (First Unboxing)** | `PI_HOST=ubuntu@puppypi.local ./deploy/deploy_to_pi5.sh` (add `--with-wheels` for offline Pi) | ~1 min | Syncs code, creates `.venv`, installs dependencies, and sets up `systemd` auto-start natively on Pi 5 (no Docker overhead on hardware). |
 | **Day 2+ (Core Code Updates)** | `PI_HOST=ubuntu@puppypi.local ./deploy/deploy_to_pi5.sh` | ~2 sec | Incremental `rsync` copies only changed files — existing `.venv` dependencies are kept, no full reinstall. |
-| **Add / Update Skills (Online via GitHub)** | Browse [openpawpi-skills](https://github.com/kevin8864/openpawpi-skills) & install: `python3 -m skills_loader install https://github.com/<user>/<skill-repo>`<br>Or push to your private `openpawpi-memory` repo and say **"reload skills"** (`puppy_reload(pull_git=true)`) | Instant | Zero-restart hot-reload! Pulls latest skills from GitHub and registers new MCP tools live while the robot stays awake. |
+| **Add / Update Skills (Online via GitHub)** | Browse [openpawpi-skills](https://github.com/openpawpi/openpawpi-skills) & install: `python3 -m skills_loader install https://github.com/<user>/<skill-repo>`<br>Or push to your private `openpawpi-memory` repo and say **"reload skills"** (`puppy_reload(pull_git=true)`) | Instant | Zero-restart hot-reload! Pulls latest skills from GitHub and registers new MCP tools live while the robot stays awake. |
 | **Add Skills (Offline / School Demo)** | `python3 -m skills_loader install ./my-local-skill` then say **"reload skills"** (`puppy_reload(pull_git=false)`) | Instant | Works with zero internet; loads local skill folders directly without restarting. |
 | **Laptop Full-Sensory Simulator** | `python3 -m brain --backend mock --mic --tts --camera` | Instant | Real webcam + real microphone + neural voice + mocked 4 legs on macOS/Linux/Windows. |
 
