@@ -41,14 +41,71 @@ class RouterResponse:
     model: str = ""
     fallback_reason: Optional[str] = None
 
+CLOUD_PROVIDER_PRESETS: Dict[str, Dict[str, Any]] = {
+    "gemini": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-3.5-flash-lite",
+        "key_env": "GEMINI_API_KEY",
+        "model_env": "GEMINI_MODEL",
+        "url_env": "GEMINI_BASE_URL",
+        "direct_audio": True,
+    },
+    "openai": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "model": "gpt-4o-mini",
+        "key_env": "OPENAI_API_KEY",
+        "model_env": "OPENAI_MODEL",
+        "url_env": "OPENAI_BASE_URL",
+        "direct_audio": False,
+    },
+    "deepseek": {
+        "url": "https://api.deepseek.com/v1/chat/completions",
+        "model": "deepseek-chat",
+        "key_env": "DEEPSEEK_API_KEY",
+        "model_env": "DEEPSEEK_MODEL",
+        "url_env": "DEEPSEEK_BASE_URL",
+        "direct_audio": False,
+    },
+    "qwen": {
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "model": "qwen-turbo",
+        "key_env": "DASHSCOPE_API_KEY",
+        "model_env": "QWEN_MODEL",
+        "url_env": "QWEN_BASE_URL",
+        "direct_audio": False,
+    },
+    "openrouter": {
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "model": "google/gemini-2.5-flash",
+        "key_env": "OPENROUTER_API_KEY",
+        "model_env": "OPENROUTER_MODEL",
+        "url_env": "OPENROUTER_BASE_URL",
+        "direct_audio": False,
+    },
+    "groq": {
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "model": "llama-3.3-70b-versatile",
+        "key_env": "GROQ_API_KEY",
+        "model_env": "GROQ_MODEL",
+        "url_env": "GROQ_BASE_URL",
+        "direct_audio": False,
+    },
+}
+
+
 class HybridLLMRouter:
-    def __init__(self, *, timeout: float = 30, force_offline: bool = False):
-        self.timeout, self.force_offline = timeout, force_offline
-        self.gemini_key = os.getenv("GEMINI_API_KEY", "")
-        self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    def __init__(self, *, timeout: float = 30, force_offline: bool = False, provider: Optional[str] = None):
+        raw_provider = (provider or os.getenv("OPENPAWPI_LLM_PROVIDER", "gemini")).strip().lower()
+        self.cloud_provider = raw_provider
+        self.timeout = timeout
+        self.force_offline = force_offline or (raw_provider == "ollama")
+        preset = CLOUD_PROVIDER_PRESETS.get(raw_provider, CLOUD_PROVIDER_PRESETS["gemini"])
+        self.gemini_key = os.getenv("OPENPAWPI_CLOUD_API_KEY") or os.getenv(preset["key_env"], "")
+        self.gemini_model = os.getenv("OPENPAWPI_CLOUD_MODEL") or os.getenv(preset["model_env"], preset["model"])
+        self.gemini_url = os.getenv("OPENPAWPI_CLOUD_URL") or os.getenv(preset["url_env"], preset["url"])
+        self.supports_direct_audio = bool(preset.get("direct_audio", False))
         self._discovered_model = False
         self._model_lock = threading.Lock()
-        self.gemini_url = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
         self.ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat")
         self.ollama_model = os.getenv("OLLAMA_MODEL", "qwen3.5:2b")
 
@@ -80,18 +137,18 @@ class HybridLLMRouter:
             try:
                 payload = {"model": current_model, "messages": messages}
                 if tools: payload["tools"] = tools
-                return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", current_model)
+                return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), self.cloud_provider, current_model)
             except urllib.error.HTTPError as exc:
                 if exc.code in (429, 500, 502, 503, 504):
                     try:
                         import time as _time
                         _time.sleep(0.6)
-                        return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", current_model)
+                        return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), self.cloud_provider, current_model)
                     except Exception as retry_exc:
                         reason = str(retry_exc)
                 else:
                     should_discover = False
-                    if exc.code == 404:
+                    if exc.code == 404 and self.cloud_provider == "gemini":
                         with self._model_lock:
                             if not self._discovered_model:
                                 self._discovered_model = True
@@ -104,7 +161,7 @@ class HybridLLMRouter:
                                     self.gemini_model = discovered
                                 payload = {"model": discovered, "messages": messages}
                                 if tools: payload["tools"] = tools
-                                return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), "gemini", discovered)
+                                return self._parse(self._post(self.gemini_url, payload, {"Authorization": f"Bearer {self.gemini_key}"}), self.cloud_provider, discovered)
                             reason = str(exc)
                         except Exception as retry_exc:
                             reason = str(retry_exc)
