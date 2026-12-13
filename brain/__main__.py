@@ -30,13 +30,18 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
     cleaned = _clean_for_tts(text)
     if not cleaned:
         return True
-    edge_bin = shutil.which("edge-tts")
+    venv_edge = Path(sys.executable).resolve().parent / "edge-tts"
+    edge_cmd = (
+        [str(venv_edge)]
+        if venv_edge.is_file()
+        else ([shutil.which("edge-tts")] if shutil.which("edge-tts") else [sys.executable, "-m", "edge_tts"])
+    )
     player = (
         shutil.which("afplay")
         if platform_name == "darwin"
-        else (shutil.which("ffplay") or shutil.which("mpg123"))
+        else (shutil.which("ffplay") or shutil.which("mpg123") or shutil.which("paplay") or shutil.which("aplay"))
     )
-    if not edge_bin or not player:
+    if not player:
         return False
 
     is_zh = bool(re.search(r"[\u4e00-\u9fff]", cleaned))
@@ -46,16 +51,31 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
         else os.getenv("OPENPAWPI_TTS_VOICE_EN", DEFAULT_EDGE_VOICE_EN)
     )
     tmp_path = None
+    wav_path = None
     try:
         with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
             tmp_path = tf.name
         runner(
-            [edge_bin, "--voice", voice, "--text", cleaned, "--write-media", tmp_path],
+            [*edge_cmd, "--voice", voice, "--text", cleaned, "--write-media", tmp_path],
             check=True,
             timeout=15,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+        # On Linux/Pi 5, paplay/aplay via ffmpeg WAV respects PulseAudio @DEFAULT_SINK@ cleanly over headless SSH
+        ffmpeg_bin = shutil.which("ffmpeg")
+        paplay_bin = shutil.which("paplay")
+        if platform_name != "darwin" and ffmpeg_bin and paplay_bin:
+            wav_path = tmp_path + ".wav"
+            runner(
+                [ffmpeg_bin, "-y", "-i", tmp_path, "-ar", "48000", "-ac", "1", wav_path],
+                check=True,
+                timeout=15,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            runner([paplay_bin, wav_path], check=True, timeout=60)
+            return True
         play_cmd = [player, tmp_path]
         if Path(player).name == "ffplay":
             play_cmd = [player, "-nodisp", "-autoexit", "-loglevel", "quiet", tmp_path]
@@ -64,11 +84,12 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
     except (OSError, subprocess.SubprocessError):
         return False
     finally:
-        if tmp_path:
-            try:
-                Path(tmp_path).unlink(missing_ok=True)
-            except OSError:
-                pass
+        for p in (tmp_path, wav_path):
+            if p:
+                try:
+                    Path(p).unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 def speak_local(text: str, platform_name=None, runner=None, prefer_neural=None) -> bool:
