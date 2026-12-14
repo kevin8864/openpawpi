@@ -132,6 +132,39 @@
         </div>
       </div>
     </section>
+
+    <section class="showcase">
+      <div class="showcase-head">
+        <h2 id="t-breed-title"></h2>
+        <p id="t-breed-sub"></p>
+      </div>
+      <div class="evo-grid">
+        <div class="evo-card">
+          <img src="assets/breed_corgi.gif" alt="Corgi Trot RL Policy" loading="lazy" />
+          <div class="evo-body">
+            <div class="evo-title" id="t-b1-title"></div>
+            <ul class="evo-stats" id="t-b1-stats"></ul>
+            <span class="evo-badge">Apple M3 Pro · 80.1s · 74 KB JSON</span>
+          </div>
+        </div>
+        <div class="evo-card">
+          <img src="assets/breed_cat.gif" alt="Cat Prowl RL Policy" loading="lazy" />
+          <div class="evo-body">
+            <div class="evo-title" id="t-b2-title"></div>
+            <ul class="evo-stats" id="t-b2-stats"></ul>
+            <span class="evo-badge">Apple M3 Pro · 80.9s · 74 KB JSON</span>
+          </div>
+        </div>
+        <div class="evo-card">
+          <img src="assets/breed_husky.gif" alt="Husky Bound RL Policy" loading="lazy" />
+          <div class="evo-body">
+            <div class="evo-title" id="t-b3-title"></div>
+            <ul class="evo-stats" id="t-b3-stats"></ul>
+            <span class="evo-badge">Apple M3 Pro · 81.2s · 74 KB JSON</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
   <script>
     const I18N = {
@@ -153,7 +186,15 @@
         e2Title: "#3 抗猛推平衡 (rl_push_recovery)",
         e2Stats: "<li><strong>抗推生存：</strong>41/160 步掀翻 → <strong>160/160 步</strong>（4 次猛推全稳住）</li><li><strong>奖励得分：</strong>123.96 → <strong>501.72</strong>（+305%）</li><li><strong>练成耗时：</strong><strong>59.7 秒</strong>达峰值（开启零件随机化）</li>",
         e3Title: "#2 冲刺起跳 (rl_dash_jump)",
-        e3Stats: "<li><strong>四脚离地：</strong>0.14 cm → 最高 <strong>2.67 cm</strong>（安全限位下实测）</li><li><strong>综合得分：</strong>240.1 → <strong>278.8</strong>（冲刺 0.565 m，160/160 步）</li><li><strong>实测记录：</strong>6.1 分钟达最佳，完整 60 分钟 / 1,009 万步日志</li>"
+        e3Stats: "<li><strong>四脚离地：</strong>0.14 cm → 最高 <strong>2.67 cm</strong>（安全限位下实测）</li><li><strong>综合得分：</strong>240.1 → <strong>278.8</strong>（冲刺 0.565 m，160/160 步）</li><li><strong>实测记录：</strong>6.1 分钟达最佳，完整 60 分钟 / 1,009 万步日志</li>",
+        breedTitle: "🐾 Sim-to-Real 品种性格与步态插件包（语音一键变身）",
+        breedSub: "每个品种独立训练成 ~74 KB 轻量神经网络，喊一声「变身小柯基 / 猫咪 / 哈士奇」即可切换步态、身高与眼神",
+        b1Title: "🐕 短腿小柯基 (rl_corgi_trot)",
+        b1Stats: "<li><strong>风格奖励：</strong>低重心 0.105 m + 3.2 Hz 高频小碎步 + 可爱扭臀</li><li><strong>前进距离：</strong>0.002 m → <strong>0.540 m</strong>（160/160 步不倒）</li><li><strong>奖励得分：</strong>218.87 → <strong>259.35</strong>（80.1 秒练成）</li>",
+        b2Title: "🐈 优雅小猫咪 (rl_cat_prowl)",
+        b2Stats: "<li><strong>风格奖励：</strong>1.6 Hz 轻缓猫步 + 强抑制垂直颠簸与侧倾</li><li><strong>前进距离：</strong>0.004 m → <strong>0.159 m</strong>（160/160 步零摔倒）</li><li><strong>奖励得分：</strong>230.01 → <strong>237.10</strong>（80.9 秒练成）</li>",
+        b3Title: "🐺 活泼哈士奇 (rl_husky_bound)",
+        b3Stats: "<li><strong>风格奖励：</strong>2.6 Hz 高抬腿大跨步 + 满血冲刺速度奖励</li><li><strong>前进距离：</strong>0.000 m → <strong>1.486 m</strong>（160/160 步全稳）</li><li><strong>奖励得分：</strong>145.95 → <strong>270.98</strong>（81.2 秒练成）</li>"
       },
       en: {
         title: "🐕 OpenPawPi Documentation",
@@ -173,7 +214,15 @@
         e2Title: "#3 Push-Recovery (rl_push_recovery)",
         e2Stats: "<li><strong>Knockdown Survival:</strong> 41/160 → <strong>160/160 steps</strong> (4/4 shoves)</li><li><strong>Reward:</strong> 123.96 → <strong>501.72</strong> (+305%)</li><li><strong>Peak Time:</strong> <strong>59.7 s</strong> (170k steps, --randomize on)</li>",
         e3Title: "#2 Dash & Hop (rl_dash_jump)",
-        e3Stats: "<li><strong>4-Foot Air:</strong> 0.14 cm → up to <strong>2.67 cm</strong> (safe clamps)</li><li><strong>Reward:</strong> 240.1 → <strong>278.8</strong> (0.565 m sprint, 160/160)</li><li><strong>Benchmark:</strong> 6.1 min peak, full 60 min / 10.09M-step log</li>"
+        e3Stats: "<li><strong>4-Foot Air:</strong> 0.14 cm → up to <strong>2.67 cm</strong> (safe clamps)</li><li><strong>Reward:</strong> 240.1 → <strong>278.8</strong> (0.565 m sprint, 160/160)</li><li><strong>Benchmark:</strong> 6.1 min peak, full 60 min / 10.09M-step log</li>",
+        breedTitle: "🐾 Sim-to-Real Breed Gait & Personality Packs (Voice-Switchable)",
+        breedSub: "Each breed compiles into a 74 KB pure-JSON policy — switch stance, gait, and RGB eye mood by voice",
+        b1Title: "🐕 Short-Leg Corgi (rl_corgi_trot)",
+        b1Stats: "<li><strong>Style:</strong> Low 0.105 m stance + 3.2 Hz rapid trot + hip wiggle</li><li><strong>Distance:</strong> 0.002 m → <strong>0.540 m</strong> (160/160 steps)</li><li><strong>Reward:</strong> 218.87 → <strong>259.35</strong> (80.1 s training)</li>",
+        b2Title: "🐈 Stealthy Cat (rl_cat_prowl)",
+        b2Stats: "<li><strong>Style:</strong> 1.6 Hz feline glide + heavy vertical & roll damping</li><li><strong>Distance:</strong> 0.004 m → <strong>0.159 m</strong> (160/160 steps)</li><li><strong>Reward:</strong> 230.01 → <strong>237.10</strong> (80.9 s training)</li>",
+        b3Title: "🐺 Energetic Husky (rl_husky_bound)",
+        b3Stats: "<li><strong>Style:</strong> 2.6 Hz high-step lively stride + sprint velocity</li><li><strong>Distance:</strong> 0.000 m → <strong>1.486 m</strong> (160/160 steps)</li><li><strong>Reward:</strong> 145.95 → <strong>270.98</strong> (81.2 s training)</li>"
       },
       de: {
         title: "🐕 OpenPawPi Dokumentation",
@@ -193,7 +242,15 @@
         e2Title: "#3 Stoß-Balance (rl_push_recovery)",
         e2Stats: "<li><strong>Überleben:</strong> 41/160 → <strong>160/160 Schritte</strong> (4 Stöße)</li><li><strong>Belohnung:</strong> 123,96 → <strong>501,72</strong> (+305%)</li><li><strong>Bestwert:</strong> <strong>59,7 s</strong> (170k Schritte, --randomize)</li>",
         e3Title: "#2 Sprint & Sprung (rl_dash_jump)",
-        e3Stats: "<li><strong>Sprunghöhe:</strong> 0,14 cm → bis <strong>2,67 cm</strong> (4 Beine)</li><li><strong>Belohnung:</strong> 240,1 → <strong>278,8</strong> (0,565 m Sprint)</li><li><strong>Messung:</strong> 6,1 Min. Bestwert, 10,09 Mio. Schritte Log</li>"
+        e3Stats: "<li><strong>Sprunghöhe:</strong> 0,14 cm → bis <strong>2,67 cm</strong> (4 Beine)</li><li><strong>Belohnung:</strong> 240,1 → <strong>278,8</strong> (0,565 m Sprint)</li><li><strong>Messung:</strong> 6,1 Min. Bestwert, 10,09 Mio. Schritte Log</li>",
+        breedTitle: "🐾 Sim-to-Real Rassen-Gangart-Pakete (Sprachwechsel)",
+        breedSub: "Jede Rasse als 74-KB-JSON-Netzwerk — per Sprachbefehl zwischen Corgi, Katze & Husky wechseln",
+        b1Title: "🐕 Kurzbein-Corgi (rl_corgi_trot)",
+        b1Stats: "<li><strong>Stil:</strong> Tiefe 0,105 m Haltung + 3,2 Hz schneller Trab</li><li><strong>Distanz:</strong> 0,002 m → <strong>0,540 m</strong> (160/160 Schritte)</li><li><strong>Belohnung:</strong> 218,87 → <strong>259,35</strong> (80,1 s)</li>",
+        b2Title: "🐈 Elegante Katze (rl_cat_prowl)",
+        b2Stats: "<li><strong>Stil:</strong> 1,6 Hz sanfter Katzengang ohne Wackeln</li><li><strong>Distanz:</strong> 0,004 m → <strong>0,159 m</strong> (160/160 Schritte)</li><li><strong>Belohnung:</strong> 230,01 → <strong>237,10</strong> (80,9 s)</li>",
+        b3Title: "🐺 Lebhafter Husky (rl_husky_bound)",
+        b3Stats: "<li><strong>Stil:</strong> 2,6 Hz kraftvoller Schritt mit hohem Beinhub</li><li><strong>Distanz:</strong> 0,000 m → <strong>1,486 m</strong> (160/160 Schritte)</li><li><strong>Belohnung:</strong> 145,95 → <strong>270,98</strong> (81,2 s)</li>"
       },
       fr: {
         title: "🐕 Documentation OpenPawPi",
@@ -213,7 +270,15 @@
         e2Title: "#3 Anti-Chute (rl_push_recovery)",
         e2Stats: "<li><strong>Survie :</strong> 41/160 → <strong>160/160 pas</strong> (4 poussées)</li><li><strong>Score :</strong> 123,96 → <strong>501,72</strong> (+305%)</li><li><strong>Pic :</strong> <strong>59,7 s</strong> (170k pas, --randomize)</li>",
         e3Title: "#2 Sprint & Saut (rl_dash_jump)",
-        e3Stats: "<li><strong>4 pattes en l'air :</strong> 0,14 cm → <strong>2,67 cm</strong></li><li><strong>Score :</strong> 240,1 → <strong>278,8</strong> (sprint 0,565 m)</li><li><strong>Journal :</strong> pic à 6,1 min, 10,09 M pas complets</li>"
+        e3Stats: "<li><strong>4 pattes en l'air :</strong> 0,14 cm → <strong>2,67 cm</strong></li><li><strong>Score :</strong> 240,1 → <strong>278,8</strong> (sprint 0,565 m)</li><li><strong>Journal :</strong> pic à 6,1 min, 10,09 M pas complets</li>",
+        breedTitle: "🐾 Packs de Races Sim-to-Real (Changement Vocal)",
+        breedSub: "Chaque style exporté en JSON 74 Ko — passez de Corgi à Chat ou Husky à la voix",
+        b1Title: "🐕 Petit Corgi (rl_corgi_trot)",
+        b1Stats: "<li><strong>Style :</strong> Posture basse 0,105 m + trot vif 3,2 Hz</li><li><strong>Distance :</strong> 0,002 m → <strong>0,540 m</strong> (160/160 pas)</li><li><strong>Score :</strong> 218,87 → <strong>259,35</strong> (80,1 s)</li>",
+        b2Title: "🐈 Chat Furtif (rl_cat_prowl)",
+        b2Stats: "<li><strong>Style :</strong> Démarche féline 1,6 Hz ultra-stable</li><li><strong>Distance :</strong> 0,004 m → <strong>0,159 m</strong> (160/160 pas)</li><li><strong>Score :</strong> 230,01 → <strong>237,10</strong> (80,9 s)</li>",
+        b3Title: "🐺 Husky Dynamique (rl_husky_bound)",
+        b3Stats: "<li><strong>Style :</strong> Foulée énergique 2,6 Hz et vitesse élevée</li><li><strong>Distance :</strong> 0,000 m → <strong>1,486 m</strong> (160/160 pas)</li><li><strong>Score :</strong> 145,95 → <strong>270,98</strong> (81,2 s)</li>"
       },
       ja: {
         title: "🐕 OpenPawPi ドキュメント",
@@ -233,7 +298,15 @@
         e2Title: "#3 耐衝撃バランス (rl_push_recovery)",
         e2Stats: "<li><strong>耐衝撃：</strong>41/160 転倒 → <strong>160/160 歩</strong>（4回すべて耐える）</li><li><strong>報酬スコア：</strong>123.96 → <strong>501.72</strong>（+305%）</li><li><strong>ピーク時間：</strong><strong>59.7 秒</strong>（17万歩・ランダム化ON）</li>",
         e3Title: "#2 ダッシュ＆ホップ (rl_dash_jump)",
-        e3Stats: "<li><strong>4脚同時離地：</strong>0.14 cm → 最大 <strong>2.67 cm</strong></li><li><strong>報酬スコア：</strong>240.1 → <strong>278.8</strong>（0.565 m 疾走）</li><li><strong>実測ログ：</strong>6.1分でベスト、60分 / 1,009万歩を記録</li>"
+        e3Stats: "<li><strong>4脚同時離地：</strong>0.14 cm → 最大 <strong>2.67 cm</strong></li><li><strong>報酬スコア：</strong>240.1 → <strong>278.8</strong>（0.565 m 疾走）</li><li><strong>実測ログ：</strong>6.1分でベスト、60分 / 1,009万歩を記録</li>",
+        breedTitle: "🐾 Sim-to-Real 犬種・歩容パック（音声で変身）",
+        breedSub: "74 KB の軽量 JSON ポリシーを音声で切替 — コーギー・猫・ハスキーの歩き方を再現",
+        b1Title: "🐕 短足コーギー (rl_corgi_trot)",
+        b1Stats: "<li><strong>スタイル：</strong>低重心 0.105 m + 3.2 Hz 小刻みトロット</li><li><strong>前進距離：</strong>0.002 m → <strong>0.540 m</strong>（160/160 歩）</li><li><strong>報酬スコア：</strong>218.87 → <strong>259.35</strong>（80.1 秒）</li>",
+        b2Title: "🐈 優雅な猫歩き (rl_cat_prowl)",
+        b2Stats: "<li><strong>スタイル：</strong>1.6 Hz 低振動グライド歩行</li><li><strong>前進距離：</strong>0.004 m → <strong>0.159 m</strong>（160/160 歩）</li><li><strong>報酬スコア：</strong>230.01 → <strong>237.10</strong>（80.9 秒）</li>",
+        b3Title: "🐺 元気なハスキー (rl_husky_bound)",
+        b3Stats: "<li><strong>スタイル：</strong>2.6 Hz 高脚リフト＆高速ストライド</li><li><strong>前進距離：</strong>0.000 m → <strong>1.486 m</strong>（160/160 歩）</li><li><strong>報酬スコア：</strong>145.95 → <strong>270.98</strong>（81.2 秒）</li>"
       },
       es: {
         title: "🐕 Documentación de OpenPawPi",
@@ -253,7 +326,15 @@
         e2Title: "#3 Equilibrio Anti-Empujón (rl_push_recovery)",
         e2Stats: "<li><strong>Supervivencia:</strong> 41/160 → <strong>160/160 pasos</strong> (4 empujones)</li><li><strong>Recompensa:</strong> 123.96 → <strong>501.72</strong> (+305%)</li><li><strong>Pico:</strong> <strong>59.7 s</strong> (170k pasos, --randomize)</li>",
         e3Title: "#2 Sprint y Salto (rl_dash_jump)",
-        e3Stats: "<li><strong>4 patas en aire:</strong> 0.14 cm → hasta <strong>2.67 cm</strong></li><li><strong>Recompensa:</strong> 240.1 → <strong>278.8</strong> (sprint 0.565 m)</li><li><strong>Registro:</strong> pico en 6.1 min, log completo de 10.09M pasos</li>"
+        e3Stats: "<li><strong>4 patas en aire:</strong> 0.14 cm → hasta <strong>2.67 cm</strong></li><li><strong>Recompensa:</strong> 240.1 → <strong>278.8</strong> (sprint 0.565 m)</li><li><strong>Registro:</strong> pico en 6.1 min, log completo de 10.09M pasos</li>",
+        breedTitle: "🐾 Packs de Razas Sim-to-Real (Cambio por Voz)",
+        breedSub: "Políticas JSON de 74 KB para cambiar por voz entre Corgi, Gato y Husky",
+        b1Title: "🐕 Corgi Patas Cortas (rl_corgi_trot)",
+        b1Stats: "<li><strong>Estilo:</strong> Postura baja 0.105 m + trote rápido 3.2 Hz</li><li><strong>Distancia:</strong> 0.002 m → <strong>0.540 m</strong> (160/160 pasos)</li><li><strong>Recompensa:</strong> 218.87 → <strong>259.35</strong> (80.1 s)</li>",
+        b2Title: "🐈 Gato Sigiloso (rl_cat_prowl)",
+        b2Stats: "<li><strong>Estilo:</strong> Paso felino 1.6 Hz ultra-estable sin rebote</li><li><strong>Distancia:</strong> 0.004 m → <strong>0.159 m</strong> (160/160 pasos)</li><li><strong>Recompensa:</strong> 230.01 → <strong>237.10</strong> (80.9 s)</li>",
+        b3Title: "🐺 Husky Enérgico (rl_husky_bound)",
+        b3Stats: "<li><strong>Estilo:</strong> Zancada alta 2.6 Hz y gran velocidad</li><li><strong>Distancia:</strong> 0.000 m → <strong>1.486 m</strong> (160/160 pasos)</li><li><strong>Recompensa:</strong> 145.95 → <strong>270.98</strong> (81.2 s)</li>"
       }
     };
     function setLang(lang) {
@@ -278,6 +359,14 @@
       document.getElementById("t-e2-stats").innerHTML = t.e2Stats;
       document.getElementById("t-e3-title").textContent = t.e3Title;
       document.getElementById("t-e3-stats").innerHTML = t.e3Stats;
+      document.getElementById("t-breed-title").textContent = t.breedTitle;
+      document.getElementById("t-breed-sub").textContent = t.breedSub;
+      document.getElementById("t-b1-title").textContent = t.b1Title;
+      document.getElementById("t-b1-stats").innerHTML = t.b1Stats;
+      document.getElementById("t-b2-title").textContent = t.b2Title;
+      document.getElementById("t-b2-stats").innerHTML = t.b2Stats;
+      document.getElementById("t-b3-title").textContent = t.b3Title;
+      document.getElementById("t-b3-stats").innerHTML = t.b3Stats;
       document.getElementById("link-arch").href = "architecture.html?lang=" + lang;
       document.getElementById("link-kids").href = "kids_guide.html?lang=" + lang;
       document.getElementById("link-adv").href = "advanced_ai_guide.html?lang=" + lang;
