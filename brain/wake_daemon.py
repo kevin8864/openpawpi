@@ -73,9 +73,9 @@ def _pcm_rms(chunk: bytes) -> float:
 
 def record_vad_utterance(
     sample_rate: int = 16000,
-    energy_threshold: float = 280.0,
-    silence_seconds: float = 1.0,
-    max_seconds: float = 12.0,
+    energy_threshold: float = 115.0,
+    silence_seconds: float = 0.9,
+    max_seconds: float = 10.0,
     wait_timeout: float = 30.0,
 ) -> bytes:
     """Hands-free VAD recorder with 0.4s pre-roll buffer so first syllable is never clipped."""
@@ -125,7 +125,7 @@ def main():
     parser.add_argument("--tts", action="store_true", default=True)
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--active-timeout", type=float, default=30.0)
-    parser.add_argument("--vad-threshold", type=float, default=280.0)
+    parser.add_argument("--vad-threshold", type=float, default=115.0)
     args = parser.parse_args()
 
     workspace = Path(__file__).resolve().parents[1] / "workspace"
