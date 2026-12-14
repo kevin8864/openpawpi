@@ -1,0 +1,162 @@
+"""Zero-dependency rosbridge WebSocket backend for real Hiwonder PuppyPi (host -> Docker ROS :9090)."""
+from __future__ import annotations
+
+import base64
+import json
+import math
+import os
+import socket
+import struct
+import threading
+import time
+from typing import Any, Callable, Dict, Optional
+
+from .base import RobotBackend
+
+
+class RosbridgeRobotBackend(RobotBackend):
+    """Controls real PuppyPi over rosbridge WebSocket (127.0.0.1:9090) without requiring host rclpy."""
+
+    ACTIONS = {
+        "stand", "sit", "lie_down", "shake_hands", "shake_hand",
+        "bow", "nod", "wave", "boxing", "push-up01", "moonwalk",
+        "kick_ball_left", "kick_ball_right",
+    }
+    EMOTIONS = {
+        "happy": "wave", "curious": "nod", "excited": "boxing",
+        "calm": "sit", "sleepy": "lie_down", "greeting": "bow", "neutral": "stand",
+    }
+    DIRECTIONS = {"forward", "back", "turn_left", "turn_right", "stop"}
+
+    def __init__(
+        self,
+        host: Optional[str] = None,
+        port: Optional[int] = None,
+        sleep_fn: Callable[[float], None] = time.sleep,
+    ):
+        self.host = host or os.getenv("OPENPAWPI_ROSBRIDGE_HOST", "127.0.0.1")
+        self.port = int(port or os.getenv("OPENPAWPI_ROSBRIDGE_PORT", "9090"))
+        self.sleep_fn = sleep_fn
+        self._lock = threading.Lock()
+        self._sock: Optional[socket.socket] = None
+        self._advertised: set[str] = set()
+        self._last_action: Optional[str] = None
+        self._posture = "stand"
+        # Verify rosbridge is reachable immediately so create_backend('auto') only picks it on real Pi 5
+        if not self._connect_locked():
+            raise ConnectionError(f"rosbridge not reachable at {self.host}:{self.port}")
+
+    def _connect_locked(self) -> bool:
+        if self._sock is not None:
+            return True
+        try:
+            s = socket.create_connection((self.host, self.port), timeout=0.6)
+            key = base64.b64encode(os.urandom(16)).decode("ascii")
+            req = (
+                f"GET / HTTP/1.1\r\n"
+                f"Host: {self.host}:{self.port}\r\n"
+                f"Upgrade: websocket\r\n"
+                f"Connection: Upgrade\r\n"
+                f"Sec-WebSocket-Key: {key}\r\n"
+                f"Sec-WebSocket-Version: 13\r\n\r\n"
+            )
+            s.sendall(req.encode("ascii"))
+            resp = s.recv(1024)
+            if b"101" not in resp:
+                s.close()
+                return False
+            self._sock = s
+            self._advertised.clear()
+            return True
+        except OSError:
+            self._sock = None
+            return False
+
+    def _send_json(self, payload: Dict[str, Any]) -> bool:
+        with self._lock:
+            if not self._connect_locked() or self._sock is None:
+                return False
+            try:
+                data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                mask = os.urandom(4)
+                header = bytearray([0x81])
+                n = len(data)
+                if n < 126:
+                    header.append(0x80 | n)
+                elif n < 65536:
+                    header.append(0x80 | 126)
+                    header.extend(struct.pack("!H", n))
+                else:
+                    header.append(0x80 | 127)
+                    header.extend(struct.pack("!Q", n))
+                header.extend(mask)
+                masked = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+                self._sock.sendall(bytes(header) + masked)
+                return True
+            except OSError:
+                try:
+                    self._sock.close()
+                except OSError:
+                    pass
+                self._sock = None
+                self._advertised.clear()
+                return False
+
+    def _publish(self, topic: str, msg_type: str, msg: Dict[str, Any]) -> bool:
+        if topic not in self._advertised:
+            if self._send_json({"op": "advertise", "topic": topic, "type": msg_type}):
+                self._advertised.add(topic)
+        return self._send_json({"op": "publish", "topic": topic, "msg": msg})
+
+    def _call_service(self, service: str, args: Dict[str, Any]) -> bool:
+        return self._send_json({"op": "call_service", "service": service, "args": args})
+
+    def run_action(self, action_name: str, wait: bool = True) -> Dict[str, Any]:
+        if action_name not in self.ACTIONS:
+            raise ValueError(f"Unsupported action: {action_name}")
+        d6ac = f"{action_name}.d6ac"
+        if action_name == "stand":
+            self._call_service("/puppy_control/go_home", {})
+        ok = self._call_service("/puppy_control/runActionGroup", {"name": d6ac, "wait": bool(wait)})
+        self._last_action = action_name
+        if action_name in ("stand", "sit", "lie_down"):
+            self._posture = action_name
+        return {"success": ok, "backend": "rosbridge", "action": action_name, "d6ac": d6ac, "wait": wait}
+
+    def move(self, direction: str, duration: float = 1.5, speed: float = 6.0) -> Dict[str, Any]:
+        if direction not in self.DIRECTIONS:
+            raise ValueError(f"Invalid direction: {direction}")
+        spd = max(2.0, min(10.0, float(speed)))
+        x = spd if direction == "forward" else (-spd if direction == "back" else 0.0)
+        yaw = math.radians(30) if direction == "turn_left" else (math.radians(-30) if direction == "turn_right" else 0.0)
+        ok = self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": round(x, 2), "y": 0.0, "yaw_rate": round(yaw, 3)})
+        if direction != "stop" and duration > 0:
+            self.sleep_fn(min(5.0, float(duration)))
+            self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
+        return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": duration, "speed": spd}
+
+    def set_pose(self, roll: float = 0.0, pitch: float = 0.0, yaw: float = 0.0, height: float = -10.0, x_shift: float = 0.0, run_time: int = 500) -> Dict[str, Any]:
+        msg = {
+            "roll": float(roll), "pitch": float(pitch), "yaw": float(yaw),
+            "height": float(height), "x_shift": float(x_shift), "run_time": int(run_time),
+        }
+        ok = self._publish("/puppy_control/pose", "puppy_control/Pose", msg)
+        return {"success": ok, "backend": "rosbridge", "pose": msg}
+
+    def go_home(self) -> Dict[str, Any]:
+        ok = self._call_service("/puppy_control/go_home", {})
+        self._posture = "stand"
+        return {"success": ok, "backend": "rosbridge"}
+
+    def speak(self, text: str, emotion: str = "neutral") -> Dict[str, Any]:
+        if emotion not in self.EMOTIONS:
+            raise ValueError(f"Invalid emotion: {emotion}")
+        return {"success": True, "backend": "rosbridge", "text": text, "emotion": emotion}
+
+    def express_emotion(self, emotion: str) -> Dict[str, Any]:
+        if emotion not in self.EMOTIONS:
+            raise ValueError(f"Invalid emotion: {emotion}")
+        return self.run_action(self.EMOTIONS[emotion]) | {"emotion": emotion}
+
+    def get_status(self) -> Dict[str, Any]:
+        return {"backend": "rosbridge", "host": self.host, "port": self.port, "posture": self._posture, "last_action": self._last_action}
