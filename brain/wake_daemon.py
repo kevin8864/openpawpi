@@ -13,12 +13,14 @@ from pathlib import Path
 from typing import Iterable, List, Optional
 
 from .__main__ import play_thinking_chime, speak_local
+from .dog_sounds import play_dog_sfx
 from .fast_path import match_fast_action
 from .local_stt import transcribe_wav_local
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
 from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
 from autonomy.fall_guard import IMUFallGuard
+from autonomy.life_engine import LifeEngine
 from autonomy.notifier import BatteryAlertMonitor, send_webhook_notification
 
 DEFAULT_WAKE_WORDS = (
@@ -188,15 +190,25 @@ def main():
 
         threading.Thread(target=_battery_poll_loop, daemon=True).start()
 
+        # Start 3-State Lifelikeness Engine (Sleepy belly-nap + RGB eyes + ultrasonic petting)
+        life = LifeEngine(
+            pose_fn=lambda **kw: mcp.call("puppy_set_pose", kw),
+            sfx_fn=(lambda name: play_dog_sfx(name)) if args.tts else None,
+            nap_timeout_s=max(35.0, args.active_timeout + 5.0),
+        )
+        life.start()
+
         # Start IMU Fall Protection Guard on Linux/Pi 5 (stops servos & calls for help if tipped > 50 deg)
         if sys.platform.startswith("linux"):
             def _on_fall(tilt_deg: float):
                 print(f"[openpawpi-mode-b] FALL DETECTED (tilt={tilt_deg:.1f} deg) -> servos stopped!", flush=True)
+                life.set_eyes("alert_red")
                 send_webhook_notification(f"⚠️ 帕皮摔倒了（机身倾斜 {tilt_deg:.0f}°），已自动停止舵机保护，快扶我起来吧！")
                 if args.tts:
                     speak_local("汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
             def _on_recover():
                 print("[openpawpi-mode-b] RECOVERED upright!", flush=True)
+                life.set_eyes("happy_green")
                 if args.tts:
                     speak_local("谢谢扶我起来，我又满血复活啦！")
             IMUFallGuard(on_fall=_on_fall, on_recover=_on_recover).start()
@@ -208,8 +220,9 @@ def main():
                 )
                 if not wav:
                     if active:
-                        print("[openpawpi-mode-b] 30s silence -> returning to standby", flush=True)
+                        print("[openpawpi-mode-b] 30s silence -> returning to sleepy standby", flush=True)
                         active = False
+                        life.enter_sleepy(play_yawn=True)
                     continue
 
                 wake_words = load_wake_words(workspace)
@@ -221,6 +234,7 @@ def main():
                     if not matches_wake_word(transcript, wake_words):
                         continue
                     active = True
+                    life.notify_interaction("wake")
                     play_thinking_chime()
                     print(f"[openpawpi-mode-b] WAKE ({transcript!r})!", flush=True)
                     _check_and_announce_battery(mcp)
@@ -246,8 +260,10 @@ def main():
                         print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)
                         if matches_sleep_word(transcript):
                             active = False
+                            life.enter_sleepy(play_yawn=True)
                             speak_local("好的，我先趴着休息啦，有事随时叫我！")
                             continue
+                        life.notify_interaction("thinking")
                         fast = match_fast_action(transcript)
                         if fast is not None:
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
