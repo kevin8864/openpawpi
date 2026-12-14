@@ -19,9 +19,9 @@ from .voice_bridge import MCPStdioClient, VoiceBridge
 from autonomy.notifier import BatteryAlertMonitor
 
 DEFAULT_WAKE_WORDS = (
-    "帕皮", "爬皮", "怕皮", "哈皮", "巴皮",
-    "pawpi", "pawpy", "papi", "pappy", "puppy", "poppy",
-    "hey pawpi", "hey puppy", "hi puppy",
+    "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮",
+    "pawpi", "pawpy", "papi", "pappy", "puppy", "poppy", "happy", "habi", "papa", "папа",
+    "hey pawpi", "hey puppy", "hi puppy", "hey happy",
 )
 SLEEP_WORDS = ("去睡觉", "休眠", "闭嘴", "安静", "退下", "go to sleep", "sleep mode", "standby")
 
