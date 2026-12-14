@@ -78,10 +78,11 @@ def record_vad_utterance(
     sample_rate: int = 16000,
     energy_threshold: float = 115.0,
     silence_seconds: float = 0.65,
+    short_silence_seconds: float = 0.35,
     max_seconds: float = 10.0,
     wait_timeout: float = 30.0,
 ) -> bytes:
-    """Hands-free VAD recorder with 0.4s pre-roll buffer so first syllable is never clipped."""
+    """Hands-free VAD with 0.4s pre-roll + dynamic fast-cut (0.35s for short commands, 0.65s for long queries)."""
     from collections import deque
     import sounddevice
 
@@ -113,7 +114,9 @@ def record_vad_utterance(
                 chunks.append(raw)
                 if rms >= energy_threshold * 0.7:
                     last_voice_at = now
-                if (now - last_voice_at >= silence_seconds) or (now - started_at >= max_seconds):
+                speech_dur = now - started_at
+                eff_silence = short_silence_seconds if speech_dur < 1.8 else silence_seconds
+                if (now - last_voice_at >= eff_silence) or (speech_dur >= max_seconds):
                     break
 
     pcm = b"".join(chunks)
@@ -225,9 +228,9 @@ def main():
                     fast = match_fast_action(transcript)
                     if fast is not None:
                         print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
-                        mcp.call(fast.tool, fast.arguments)
                         if args.tts:
-                            speak_local(fast.reply)
+                            threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
+                        mcp.call(fast.tool, fast.arguments)
                         continue
                     if len(transcript.strip()) <= 10:
                         speak_local("汪！我在呢，请说！")
@@ -248,9 +251,9 @@ def main():
                         fast = match_fast_action(transcript)
                         if fast is not None:
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
-                            mcp.call(fast.tool, fast.arguments)
                             if args.tts:
-                                speak_local(fast.reply)
+                                threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
+                            mcp.call(fast.tool, fast.arguments)
                             continue
                     if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False) and not transcript:
                         user_payload = build_direct_audio_content(wav, speaker_prefix)
