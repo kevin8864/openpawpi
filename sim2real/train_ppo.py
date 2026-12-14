@@ -196,8 +196,20 @@ def train_stable_trot(
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
-    skill_id = {"dash_jump": "rl_dash_jump", "push_recovery": "rl_push_recovery"}.get(task, "rl_stable_trot")
-    action_scale = 0.70 if task == "dash_jump" else (0.50 if task == "push_recovery" else 0.45)
+    skill_id = {
+        "dash_jump": "rl_dash_jump",
+        "push_recovery": "rl_push_recovery",
+        "corgi_trot": "rl_corgi_trot",
+        "cat_prowl": "rl_cat_prowl",
+        "husky_bound": "rl_husky_bound",
+    }.get(task, "rl_stable_trot")
+    action_scale = {
+        "dash_jump": 0.70,
+        "husky_bound": 0.56,
+        "push_recovery": 0.50,
+        "corgi_trot": 0.42,
+        "cat_prowl": 0.36,
+    }.get(task, 0.45)
     meta = {"skill_id": skill_id, "task": task, "action_scale": action_scale}
 
     device = torch.device("cpu")
@@ -386,7 +398,7 @@ def train_stable_trot(
 
 def main():
     parser = argparse.ArgumentParser(description="Train OpenPawPi 8-DOF Motion Policy Packs")
-    parser.add_argument("--task", choices=["trot", "dash_jump", "push_recovery"], default="trot", help="Motion task to train")
+    parser.add_argument("--task", choices=["trot", "dash_jump", "push_recovery", "corgi_trot", "cat_prowl", "husky_bound"], default="trot", help="Motion task to train")
     parser.add_argument("--steps", type=int, default=40_000, help="Total PPO environment timesteps")
     parser.add_argument("--out", default=None, help="Output directory")
     parser.add_argument("--seed", type=int, default=42)
@@ -398,7 +410,13 @@ def main():
     parser.add_argument("--target-dist-m", type=float, default=0.0, help="Early-stop once forward distance >= N meters")
     parser.add_argument("--target-reward", type=float, default=0.0, help="Early-stop once eval reward >= target")
     args = parser.parse_args()
-    default_id = {"dash_jump": "rl_dash_jump", "push_recovery": "rl_push_recovery"}.get(args.task, "rl_stable_trot")
+    default_id = {
+        "dash_jump": "rl_dash_jump",
+        "push_recovery": "rl_push_recovery",
+        "corgi_trot": "rl_corgi_trot",
+        "cat_prowl": "rl_cat_prowl",
+        "husky_bound": "rl_husky_bound",
+    }.get(args.task, "rl_stable_trot")
     out_dir = args.out or f"sim2real/outputs/{default_id}"
     train_stable_trot(
         total_steps=args.steps,

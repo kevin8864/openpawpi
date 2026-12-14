@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "breed_packs",
+  "name": "Sim-to-Real Breed Personality & Gait Packs",
+  "version": "1.0.0",
+  "description": "Switch PuppyPi by voice between Corgi, Cat, Husky, and default PawPi locomotion & personality packs.",
+  "author": "OpenPawPi Community",
+  "permissions": ["voice", "motion"],
+  "tags": ["sim2real", "rl", "personality", "gait"],
+  "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
+  "min_openpawpi_version": "0.2.0"
+}

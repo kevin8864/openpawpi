@@ -29,7 +29,7 @@ class PuppyPiTrotEnv(gym.Env):
         weak_leg: Optional[str] = None,
     ):
         super().__init__()
-        if task not in ("trot", "dash_jump", "push_recovery"):
+        if task not in ("trot", "dash_jump", "push_recovery", "corgi_trot", "cat_prowl", "husky_bound"):
             raise ValueError(f"Unsupported task: {task}")
         if weak_leg is not None and weak_leg not in ("lf", "rf", "lb", "rb"):
             raise ValueError(f"Unsupported weak_leg: {weak_leg}")
@@ -42,7 +42,13 @@ class PuppyPiTrotEnv(gym.Env):
         self.max_steps = max_steps
         self.frame_skip = frame_skip  # 10 * 0.004s = 0.04s -> 25 Hz control
         self.nominal = np.asarray(DEFAULT_STANDING_JOINTS, dtype=np.float32)
-        self.action_scale = 0.70 if task == "dash_jump" else (0.50 if task == "push_recovery" else 0.45)
+        self.action_scale = {
+            "dash_jump": 0.70,
+            "husky_bound": 0.56,
+            "push_recovery": 0.50,
+            "corgi_trot": 0.42,
+            "cat_prowl": 0.36,
+        }.get(task, 0.45)
         self._renderer = None
         self._step_count = 0
         self._last_action = np.zeros(8, dtype=np.float32)
@@ -67,7 +73,12 @@ class PuppyPiTrotEnv(gym.Env):
         qpos = self.data.qpos[7:15] - self.nominal
         qvel = self.data.qvel[6:14] * 0.1
         roll, pitch = self._quat_to_roll_pitch()
-        freq = 0.8 if self.task == "dash_jump" else 2.2
+        freq = {
+            "dash_jump": 0.8,
+            "corgi_trot": 3.2,
+            "cat_prowl": 1.6,
+            "husky_bound": 2.6,
+        }.get(self.task, 2.2)
         phase = 2.0 * math.pi * (self._step_count * 0.04) * freq
         return np.concatenate([qpos, qvel, [roll, pitch, math.sin(phase), math.cos(phase)]]).astype(np.float32)
 
@@ -169,6 +180,50 @@ class PuppyPiTrotEnv(gym.Env):
                 - 0.008 * energy_pen
             )
             fallen = height < 0.045 or abs(roll) > 1.05 or abs(pitch) > 1.15
+        elif self.task == "corgi_trot":
+            # Low short-leg stance (height ~0.105m) + rapid cute trot + subtle playful hip wiggle
+            low_stance = math.exp(-90.0 * ((height - 0.105) ** 2))
+            wiggle = math.exp(-80.0 * ((abs(roll) - 0.07) ** 2))
+            reward = (
+                3.0 * fwd_vel
+                + 0.75 * low_stance
+                + 0.35 * wiggle
+                + 0.45 * math.exp(-4.0 * (pitch * pitch))
+                - 0.25 * y_drift
+                - 0.04 * smooth_pen
+                - 0.015 * energy_pen
+            )
+            fallen = height < 0.055 or abs(roll) > 0.75 or abs(pitch) > 0.75
+        elif self.task == "cat_prowl":
+            # Ultra-steady feline glide: heavily penalize vertical bounce & roll/pitch shake
+            z_vel = float(self.data.qvel[2])
+            glide_level = math.exp(-12.0 * (roll * roll + pitch * pitch))
+            height_ok = math.exp(-60.0 * ((height - 0.122) ** 2))
+            reward = (
+                2.6 * fwd_vel
+                + 0.90 * glide_level
+                + 0.55 * height_ok
+                - 0.65 * (z_vel * z_vel)
+                - 0.30 * y_drift
+                - 0.08 * smooth_pen
+                - 0.02 * energy_pen
+            )
+            fallen = height < 0.065 or abs(roll) > 0.65 or abs(pitch) > 0.65
+        elif self.task == "husky_bound":
+            # Energetic high-step lively stride with strong forward speed & foot lift
+            foot_heights = [float(self.data.geom_xpos[gid][2]) for gid in self._foot_ids]
+            max_lift = max(0.0, max(foot_heights) - 0.012)
+            height_ok = math.exp(-35.0 * ((height - 0.132) ** 2))
+            reward = (
+                3.6 * fwd_vel
+                + 6.5 * min(0.045, max_lift)
+                + 0.50 * upright
+                + 0.40 * height_ok
+                - 0.20 * y_drift
+                - 0.03 * smooth_pen
+                - 0.012 * energy_pen
+            )
+            fallen = height < 0.060 or abs(roll) > 0.85 or abs(pitch) > 0.85
         else:
             height_bonus = math.exp(-40.0 * ((height - 0.125) ** 2))
             reward = (
