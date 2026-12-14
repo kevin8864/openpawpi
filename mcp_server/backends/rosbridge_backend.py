@@ -127,9 +127,12 @@ class RosbridgeRobotBackend(RobotBackend):
             self._posture = action_name
         return {"success": ok, "backend": "rosbridge", "action": action_name, "d6ac": d6ac, "wait": wait}
 
-    def move(self, direction: str, duration: float = 1.2, speed: float = 4.0) -> Dict[str, Any]:
+    def move(self, direction: str, duration: float = 1.5, speed: float = 5.0) -> Dict[str, Any]:
         if direction not in self.DIRECTIONS:
             raise ValueError(f"Invalid direction: {direction}")
+        # Ensure official Hiwonder balanced Stand pose + 3-leg-grounded static crawl gait
+        self._publish("/puppy_control/pose", "puppy_control/Pose", {"stance_x": 0.0, "stance_y": 0.0, "x_shift": -0.5, "height": -10.0, "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "run_time": 400})
+        self._publish("/puppy_control/gait", "puppy_control/Gait", {"overlap_time": 0.4, "swing_time": 0.3, "clearance_time": 0.26, "z_clearance": 3.0})
         spd = max(2.0, min(6.0, float(speed)))
         x = spd if direction == "forward" else (-spd if direction == "back" else 0.0)
         yaw = math.radians(18) if direction == "turn_left" else (math.radians(-18) if direction == "turn_right" else 0.0)
