@@ -18,7 +18,11 @@ from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
 from autonomy.notifier import BatteryAlertMonitor
 
-DEFAULT_WAKE_WORDS = ("帕皮", "pawpi", "puppy", "poppy", "hey pawpi", "hey puppy")
+DEFAULT_WAKE_WORDS = (
+    "帕皮", "爬皮", "怕皮", "哈皮", "巴皮",
+    "pawpi", "pawpy", "papi", "pappy", "puppy", "poppy",
+    "hey pawpi", "hey puppy", "hi puppy",
+)
 SLEEP_WORDS = ("去睡觉", "休眠", "闭嘴", "安静", "退下", "go to sleep", "sleep mode", "standby")
 
 
@@ -69,16 +73,18 @@ def _pcm_rms(chunk: bytes) -> float:
 
 def record_vad_utterance(
     sample_rate: int = 16000,
-    energy_threshold: float = 650.0,
-    silence_seconds: float = 1.2,
+    energy_threshold: float = 280.0,
+    silence_seconds: float = 1.0,
     max_seconds: float = 12.0,
     wait_timeout: float = 30.0,
 ) -> bytes:
-    """Hands-free VAD recorder: waits silently at <3% CPU until speech starts, stops after silence."""
+    """Hands-free VAD recorder with 0.4s pre-roll buffer so first syllable is never clipped."""
+    from collections import deque
     import sounddevice
 
     block_ms = 100
     block_frames = int(sample_rate * block_ms / 1000)
+    pre_roll: deque[bytes] = deque(maxlen=4)  # 400ms pre-roll
     chunks: List[bytes] = []
     speaking = False
     started_at = 0.0
@@ -92,11 +98,12 @@ def record_vad_utterance(
             now = time.monotonic()
             rms = _pcm_rms(raw)
             if not speaking:
+                pre_roll.append(raw)
                 if rms >= energy_threshold:
                     speaking = True
                     started_at = now
                     last_voice_at = now
-                    chunks.append(raw)
+                    chunks.extend(pre_roll)
                 elif now - wait_start >= wait_timeout:
                     return b""
             else:
@@ -118,7 +125,7 @@ def main():
     parser.add_argument("--tts", action="store_true", default=True)
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--active-timeout", type=float, default=30.0)
-    parser.add_argument("--vad-threshold", type=float, default=650.0)
+    parser.add_argument("--vad-threshold", type=float, default=280.0)
     args = parser.parse_args()
 
     workspace = Path(__file__).resolve().parents[1] / "workspace"
