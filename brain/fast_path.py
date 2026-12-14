@@ -1,0 +1,113 @@
+"""<1ms Local Fast-Path Intent Router for high-frequency PuppyPi physical actions (bypasses LLM latency)."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Dict, Optional, Tuple
+
+
+@dataclass(frozen=True)
+class FastAction:
+    tool: str
+    arguments: Dict[str, Any]
+    reply: str
+
+
+# Ordered rules: specific multi-word phrases first, short commands next.
+_RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
+    # Stop / E-Stop (highest priority)
+    (
+        ("停下", "停止", "别动", "站住", "stop", "freeze", "halt"),
+        FastAction("puppy_move", {"direction": "stop", "duration": 0.0}, "已停住！"),
+    ),
+    # Core postures
+    (
+        ("站起来", "起立", "站好", "stand up", "stand"),
+        FastAction("puppy_run_action", {"action_name": "stand", "wait": True}, "站好啦！"),
+    ),
+    (
+        ("坐下", "坐好", "sit down", "sit"),
+        FastAction("puppy_run_action", {"action_name": "sit", "wait": True}, "好嘞，坐下啦！"),
+    ),
+    (
+        ("趴下", "卧倒", "躺下", "lie down", "lay down"),
+        FastAction("puppy_run_action", {"action_name": "lie_down", "wait": True}, "趴好啦！"),
+    ),
+    # Movement
+    (
+        ("往前走", "向前走", "前进", "走两步", "过来", "walk forward", "move forward", "go forward"),
+        FastAction("puppy_move", {"direction": "forward", "duration": 1.4, "speed": 5.0}, "来啦，往前走！"),
+    ),
+    (
+        ("往后退", "向后退", "后退", "退后", "walk back", "move back", "go back", "backward"),
+        FastAction("puppy_move", {"direction": "back", "duration": 1.2, "speed": 4.5}, "倒车请注意！"),
+    ),
+    (
+        ("左转", "向左转", "往左转", "turn left"),
+        FastAction("puppy_move", {"direction": "turn_left", "duration": 1.2, "speed": 4.5}, "左转！"),
+    ),
+    (
+        ("右转", "向右转", "往右转", "turn right"),
+        FastAction("puppy_move", {"direction": "turn_right", "duration": 1.2, "speed": 4.5}, "右转！"),
+    ),
+    # Fun tricks
+    (
+        ("挥挥手", "挥手", "打个招呼", "打招呼", "wave"),
+        FastAction("puppy_run_action", {"action_name": "wave", "wait": True}, "哈喽，挥挥手！"),
+    ),
+    (
+        ("握手", "shake hand", "shake hands"),
+        FastAction("puppy_run_action", {"action_name": "shake_hands", "wait": True}, "握手好朋友！"),
+    ),
+    (
+        ("鞠躬", "敬礼", "bow"),
+        FastAction("puppy_run_action", {"action_name": "bow", "wait": True}, "汪，鞠个躬！"),
+    ),
+    (
+        ("点点头", "点头", "nod"),
+        FastAction("puppy_run_action", {"action_name": "nod", "wait": True}, "收到！"),
+    ),
+    # Volume shortcuts
+    (
+        ("大声点", "声音大一点", "调大音量", "louder", "volume up"),
+        FastAction("puppy_set_volume", {"delta": 15}, "声音调大啦！"),
+    ),
+    (
+        ("小声点", "声音小一点", "调小音量", "quieter", "volume down"),
+        FastAction("puppy_set_volume", {"delta": -15}, "声音调小啦！"),
+    ),
+    # AR Arena shortcuts
+    (
+        ("退出游戏", "关闭游戏", "结束对战", "stop arena", "stop game"),
+        FastAction("puppy_stop_arena", {}, "AR 对战已关闭！"),
+    ),
+    (
+        ("开始对战", "玩恐龙游戏", "开启ar对战", "开始ar对战", "start arena", "start battle"),
+        FastAction("puppy_start_arena", {"public_tunnel": False}, "AR 恐龙对战已启动！"),
+    ),
+)
+
+_WAKE_PREFIX_RE = re.compile(
+    r"^(?:hey\s+|hi\s+)?(?:帕皮|爬皮|怕皮|哈皮|巴皮|帕比|哈比|派皮|pawpi|pawpy|papi|pappy|puppy|poppy|happy|habi|papa)[,，。!\s!]*",
+    re.IGNORECASE,
+)
+
+
+def match_fast_action(transcript: str) -> Optional[FastAction]:
+    """Match short, unambiguous physical commands in <1ms so we skip LLM round-trip latency."""
+    raw = (transcript or "").strip()
+    if not raw or len(raw) > 28:
+        # Long conversational sentences should go to the full LLM
+        return None
+    cleaned = _WAKE_PREFIX_RE.sub("", raw).strip().strip(".,!?。！？，、 ")
+    if not cleaned:
+        return None
+    # Skip questions (let the LLM answer questions like "你会坐下吗？")
+    if any(q in cleaned for q in ("吗", "为什么", "怎么", "?", "？", "what", "why", "how", "can you")):
+        return None
+    low = cleaned.lower()
+    for triggers, action in _RULES:
+        for trig in triggers:
+            if low == trig or (len(trig) >= 2 and trig in low and len(low) <= len(trig) + 6):
+                return action
+    return None

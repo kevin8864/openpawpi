@@ -13,6 +13,23 @@ class Server:
     from skills_loader import SkillPluginManager; plugin_manager=SkillPluginManager(root / 'workspace'); plugin_manager.reload()
    except ImportError: pass
   self.plugin_manager=plugin_manager
+ def _capture_face_lookup(self, fn):
+  is_real = self.backend.__class__.__name__ != 'MockRobotBackend'
+  if is_real and hasattr(self.backend, 'set_pose'):
+   try:
+    import time as _t
+    self.backend.set_pose(pitch=0.35, height=-10.0, x_shift=-0.5, run_time=350)
+    _t.sleep(0.45)
+   except Exception:
+    pass
+  try:
+   return fn(self.camera.capture_frame())
+  finally:
+   if is_real and hasattr(self.backend, 'set_pose'):
+    try:
+     self.backend.set_pose(pitch=0.0, height=-10.0, x_shift=-0.5, run_time=350)
+    except Exception:
+     pass
  def _call(self,n,a):
   core={'puppy_run_action':'run_action','puppy_move':'move','puppy_set_pose':'set_pose','puppy_go_home':'go_home','puppy_speak':'speak','puppy_express_emotion':'express_emotion','puppy_get_status':'get_status'}
   if n in core:return getattr(self.backend,core[n])(**a)
@@ -22,8 +39,12 @@ class Server:
   if n=='puppy_get_identity': return self.owner_rbac.get_identity()
   if n=='puppy_set_name': return self.owner_rbac.set_name(a['new_name'], a['requester'])
   if n=='puppy_check_permission': return self.owner_rbac.check_permission(a['requester'], a['permission'])
-  if n=='puppy_recognize_person': return self.face_registry.recognize(a.get('sample_text','').encode() if 'sample_text' in a else self.camera.capture_frame())
-  if n=='puppy_enroll_face': return self.face_registry.enroll(a['name'],a.get('sample_text','').encode() if 'sample_text' in a else self.camera.capture_frame(),a.get('role','guest'),a.get('notes',''))
+  if n=='puppy_recognize_person':
+   if 'sample_text' in a: return self.face_registry.recognize(a['sample_text'].encode())
+   return self._capture_face_lookup(lambda frame: self.face_registry.recognize(frame))
+  if n=='puppy_enroll_face':
+   if 'sample_text' in a: return self.face_registry.enroll(a['name'],a['sample_text'].encode(),a.get('role','guest'),a.get('notes',''))
+   return self._capture_face_lookup(lambda frame: self.face_registry.enroll(a['name'],frame,a.get('role','guest'),a.get('notes','')))
   if n=='puppy_list_people':return {'people':self.face_registry.list_people()}
   if n=='puppy_enroll_voice': return self.voice_registry.enroll(a['name'], base64.b64decode(a['wav_base64']), role=a.get('role','guest'), preferred_language=a.get('preferred_language',''), notes=a.get('notes',''))
   if n=='puppy_recognize_voice': return self.voice_registry.recognize(base64.b64decode(a['wav_base64']))

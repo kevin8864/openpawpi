@@ -144,14 +144,21 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
 
 
 def speak_local(text: str, platform_name=None, runner=None, prefer_neural=None) -> bool:
-    """Print text and speak via neural edge-tts (primary) with macOS say fallback."""
+    """Print text and speak via 0ms WAV cache -> offline Piper ONNX -> edge-tts -> macOS say."""
     print(text)
     platform_name = platform_name or platform.system().lower()
     use_neural = (runner is None) if prefer_neural is None else bool(prefer_neural)
     runner = runner or subprocess.run
 
-    if use_neural and _speak_edge_tts(text, platform_name, runner):
-        return True
+    if use_neural:
+        try:
+            from .fast_tts import speak_fast_local
+            if speak_fast_local(text, platform_name, runner=runner):
+                return True
+        except Exception:
+            pass
+        if _speak_edge_tts(text, platform_name, runner):
+            return True
 
     if platform_name != "darwin" or not shutil.which("say"):
         return False

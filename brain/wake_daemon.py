@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Iterable, List, Optional
 
 from .__main__ import play_thinking_chime, speak_local
+from .fast_path import match_fast_action
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
 from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
@@ -210,7 +211,14 @@ def main():
                     play_thinking_chime()
                     print(f"[openpawpi-mode-b] WAKE ({transcript!r})!", flush=True)
                     _check_and_announce_battery(mcp)
-                    # If user only said wake word, greet and wait for command; else answer immediately
+                    # If user only said wake word, greet and wait for command; else try <50ms Fast-Path first!
+                    fast = match_fast_action(transcript)
+                    if fast is not None:
+                        print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
+                        mcp.call(fast.tool, fast.arguments)
+                        if args.tts:
+                            speak_local(fast.reply)
+                        continue
                     if len(transcript.strip()) <= 10:
                         speak_local("汪！我在呢，请说！")
                         continue
@@ -220,15 +228,23 @@ def main():
                     speaker_prefix = ""
                     if match.get("recognized"):
                         speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
-                    if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False):
-                        user_payload = build_direct_audio_content(wav, speaker_prefix)
-                    else:
-                        transcript, _ = transcribe_wav_gemini(wav, router.gemini_key) if router.gemini_key else ("", "")
-                        if not transcript:
-                            continue
+                    transcript, _ = transcribe_wav_gemini(wav, router.gemini_key) if router.gemini_key else ("", "")
+                    if transcript:
                         if matches_sleep_word(transcript):
                             active = False
                             speak_local("好的，我先趴着休息啦，有事随时叫我！")
+                            continue
+                        fast = match_fast_action(transcript)
+                        if fast is not None:
+                            print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
+                            mcp.call(fast.tool, fast.arguments)
+                            if args.tts:
+                                speak_local(fast.reply)
+                            continue
+                    if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False) and not transcript:
+                        user_payload = build_direct_audio_content(wav, speaker_prefix)
+                    else:
+                        if not transcript:
                             continue
                         user_payload = f"{speaker_prefix}{transcript}"
 
