@@ -114,24 +114,28 @@ class RosbridgeRobotBackend(RobotBackend):
     def run_action(self, action_name: str, wait: bool = True) -> Dict[str, Any]:
         if action_name not in self.ACTIONS:
             raise ValueError(f"Unsupported action: {action_name}")
-        d6ac = f"{action_name}.d6ac"
         if action_name == "stand":
-            self._call_service("/puppy_control/go_home", {})
+            # Only call go_home once — do NOT double-fire stand.d6ac simultaneously
+            ok = self._call_service("/puppy_control/go_home", {})
+            self._last_action = "stand"
+            self._posture = "stand"
+            return {"success": ok, "backend": "rosbridge", "action": "stand"}
+        d6ac = f"{action_name}.d6ac"
         ok = self._call_service("/puppy_control/runActionGroup", {"name": d6ac, "wait": bool(wait)})
         self._last_action = action_name
-        if action_name in ("stand", "sit", "lie_down"):
+        if action_name in ("sit", "lie_down"):
             self._posture = action_name
         return {"success": ok, "backend": "rosbridge", "action": action_name, "d6ac": d6ac, "wait": wait}
 
-    def move(self, direction: str, duration: float = 1.5, speed: float = 6.0) -> Dict[str, Any]:
+    def move(self, direction: str, duration: float = 1.2, speed: float = 4.0) -> Dict[str, Any]:
         if direction not in self.DIRECTIONS:
             raise ValueError(f"Invalid direction: {direction}")
-        spd = max(2.0, min(10.0, float(speed)))
+        spd = max(2.0, min(6.0, float(speed)))
         x = spd if direction == "forward" else (-spd if direction == "back" else 0.0)
-        yaw = math.radians(30) if direction == "turn_left" else (math.radians(-30) if direction == "turn_right" else 0.0)
+        yaw = math.radians(18) if direction == "turn_left" else (math.radians(-18) if direction == "turn_right" else 0.0)
         ok = self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": round(x, 2), "y": 0.0, "yaw_rate": round(yaw, 3)})
         if direction != "stop" and duration > 0:
-            self.sleep_fn(min(5.0, float(duration)))
+            self.sleep_fn(min(3.5, float(duration)))
             self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
         return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": duration, "speed": spd}
 
