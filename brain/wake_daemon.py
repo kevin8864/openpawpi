@@ -16,7 +16,8 @@ from .__main__ import play_thinking_chime, speak_local
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
 from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
-from autonomy.notifier import BatteryAlertMonitor
+from autonomy.fall_guard import IMUFallGuard
+from autonomy.notifier import BatteryAlertMonitor, send_webhook_notification
 
 DEFAULT_WAKE_WORDS = (
     "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮",
@@ -170,6 +171,19 @@ def main():
                 _check_and_announce_battery(mcp)
 
         threading.Thread(target=_battery_poll_loop, daemon=True).start()
+
+        # Start IMU Fall Protection Guard on Linux/Pi 5 (stops servos & calls for help if tipped > 50 deg)
+        if sys.platform.startswith("linux"):
+            def _on_fall(tilt_deg: float):
+                print(f"[openpawpi-mode-b] FALL DETECTED (tilt={tilt_deg:.1f} deg) -> servos stopped!", flush=True)
+                send_webhook_notification(f"⚠️ 帕皮摔倒了（机身倾斜 {tilt_deg:.0f}°），已自动停止舵机保护，快扶我起来吧！")
+                if args.tts:
+                    speak_local("汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
+            def _on_recover():
+                print("[openpawpi-mode-b] RECOVERED upright!", flush=True)
+                if args.tts:
+                    speak_local("谢谢扶我起来，我又满血复活啦！")
+            IMUFallGuard(on_fall=_on_fall, on_recover=_on_recover).start()
         while True:
             try:
                 wav = record_vad_utterance(
