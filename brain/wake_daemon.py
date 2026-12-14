@@ -14,6 +14,7 @@ from typing import Iterable, List, Optional
 
 from .__main__ import play_thinking_chime, speak_local
 from .fast_path import match_fast_action
+from .local_stt import transcribe_wav_local
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
 from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
@@ -76,7 +77,7 @@ def _pcm_rms(chunk: bytes) -> float:
 def record_vad_utterance(
     sample_rate: int = 16000,
     energy_threshold: float = 115.0,
-    silence_seconds: float = 0.9,
+    silence_seconds: float = 0.65,
     max_seconds: float = 10.0,
     wait_timeout: float = 30.0,
 ) -> bytes:
@@ -119,6 +120,17 @@ def record_vad_utterance(
     if len(pcm) < int(sample_rate * 2 * 0.25):
         return b""
     return encode_wav_bytes(pcm, sample_rate)
+
+
+def _transcribe_best(wav: bytes, router: HybridLLMRouter) -> tuple[str, str]:
+    """Prefer offline Sherpa-ONNX SenseVoice-Small (~150ms, zero network), fallback to Gemini STT."""
+    local_txt, local_ms = transcribe_wav_local(wav)
+    if local_txt:
+        return local_txt, f"local:{local_ms}ms"
+    if router.gemini_key and not router.force_offline:
+        txt, _ = transcribe_wav_gemini(wav, router.gemini_key)
+        return txt, "gemini"
+    return "", "none"
 
 
 def main():
@@ -199,12 +211,10 @@ def main():
 
                 wake_words = load_wake_words(workspace)
                 if not active:
-                    # Standby: check wake word cheaply before waking
-                    if not router.gemini_key:
-                        continue
-                    transcript, _ = transcribe_wav_gemini(wav, router.gemini_key)
+                    # Standby: prefer ~150ms offline Sherpa-ONNX STT (works 100% offline!), fallback to Gemini
+                    transcript, stt_src = _transcribe_best(wav, router)
                     if transcript:
-                        print(f"[openpawpi-mode-b] standby heard: {transcript!r}", flush=True)
+                        print(f"[openpawpi-mode-b] standby heard ({stt_src}): {transcript!r}", flush=True)
                     if not matches_wake_word(transcript, wake_words):
                         continue
                     active = True
@@ -228,8 +238,9 @@ def main():
                     speaker_prefix = ""
                     if match.get("recognized"):
                         speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
-                    transcript, _ = transcribe_wav_gemini(wav, router.gemini_key) if router.gemini_key else ("", "")
+                    transcript, stt_src = _transcribe_best(wav, router)
                     if transcript:
+                        print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)
                         if matches_sleep_word(transcript):
                             active = False
                             speak_local("好的，我先趴着休息啦，有事随时叫我！")
