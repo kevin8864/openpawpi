@@ -148,13 +148,14 @@ const ttsToggle = document.getElementById('ttsToggle');
 const langToggle = document.getElementById('langToggle');
 const quickBar = document.getElementById('quickBar');
 let lang = localStorage.getItem('openpawpi_chat_lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
-let speakAloud = false;
+let speakAloud = true;
 const T = () => I18N[lang] || I18N.en;
 
 function applyLang() {
   const t = T();
   langToggle.textContent = t.langBtn;
   ttsToggle.textContent = speakAloud ? t.ttsOn : t.ttsOff;
+  ttsToggle.classList.toggle('on', speakAloud);
   ttsToggle.title = t.ttsTitle;
   inp.placeholder = t.placeholder;
   sendBtn.textContent = t.send;
