@@ -224,18 +224,31 @@ async function sendText(text) {
   sendBtn.disabled = true;
   const thinking = addMsg('bot', T().thinking);
   try {
-    const r = await fetch('/api/chat', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({text: msg, speak: speakAloud})
-    });
-    const d = await r.json();
+    let d = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text: msg, speak: speakAloud})
+        });
+        const raw = await r.text();
+        d = JSON.parse(raw);
+        break;
+      } catch (err) {
+        if (attempt === 0) {
+          await new Promise(res => setTimeout(res, 1800));
+          continue;
+        }
+        throw err;
+      }
+    }
     thinking.remove();
     const sub = d.ok ? `${d.fast_path ? T().fastTag : T().brainTag} · ${d.latency_ms}ms` : T().errTag;
     addMsg('bot', d.reply || d.error || T().noReply, sub);
     refreshStatus(false);
   } catch (e) {
-    thinking.textContent = T().reqFail + e;
+    thinking.textContent = lang === 'en' ? 'Connection hiccup — please tap again!' : '网络波动了一下，再点一次就好！';
   } finally {
     sendBtn.disabled = false;
   }
