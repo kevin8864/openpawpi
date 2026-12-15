@@ -171,12 +171,12 @@ class LifeEngine:
             self.eyes.blink(count=2, color_pattern="blink_cyan")
             if was_sleepy:
                 self._safe_sfx("bark_happy")
-                # Gently look up toward owner without sudden jerking
-                self._safe_pose(roll=0.0, pitch=0.22, yaw=0.0, height=-9.5, x_shift=-0.5, run_time=500)
+                # Gently look UP toward owner (negative pitch = nose up on PuppyPi!)
+                self._safe_pose(roll=0.0, pitch=-0.22, yaw=0.0, height=-9.5, x_shift=-0.5, run_time=500)
         elif kind == "pet":
             self.eyes.set_pattern("happy_green")
             self._safe_sfx("purr_happy")
-            self._safe_pose(roll=0.0, pitch=0.18, yaw=0.0, height=-9.0, x_shift=-0.3, run_time=350)
+            self._safe_pose(roll=0.0, pitch=-0.18, yaw=0.0, height=-9.0, x_shift=-0.3, run_time=350)
         elif kind == "thinking":
             self.eyes.set_pattern("thinking_amber")
 
@@ -236,18 +236,18 @@ class LifeEngine:
             self.eyes.blink(count=1)
             return "blink"
 
-        # Subtle biological micro-motion (visibly lifelike, servo-safe!)
+        # Subtle biological micro-motion (visibly lifelike, servo-safe; negative pitch = nose up!)
         if st == "ALERT" and (t - self._last_micro_move >= 5.0):
             self._last_micro_move = t
             tilt = random.choice((-0.14, 0.14, 0.0))
-            pitch = random.choice((0.12, 0.22, 0.06))
+            pitch = random.choice((-0.12, -0.22, -0.06))
             self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.6, x_shift=-0.5, run_time=450)
             return "curious_tilt"
 
         if st == "SLEEPY" and (t - self._last_micro_move >= 18.0):
             self._last_micro_move = t
             # Visible drowsy head glance while resting belly on floor
-            self._safe_pose(roll=random.choice((-0.10, 0.10)), pitch=0.14, yaw=0.0, height=-5.8, x_shift=1.5, run_time=500)
+            self._safe_pose(roll=random.choice((-0.10, 0.10)), pitch=-0.14, yaw=0.0, height=-5.8, x_shift=1.5, run_time=500)
             return "drowsy_glance"
 
         return None

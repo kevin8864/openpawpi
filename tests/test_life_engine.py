@@ -27,7 +27,7 @@ class TestLifeEngine(unittest.TestCase):
         life.notify_interaction("wake")
         self.assertEqual(life.state, "ALERT")
         self.assertIn("bark_happy", sounds)
-        self.assertTrue(any(p.get("pitch", 0) > 0.1 for p in poses))
+        self.assertTrue(any(p.get("pitch", 0) < -0.1 for p in poses))
 
         # After 35s idle -> auto naps back to belly-resting SLEEPY
         ev = life.tick(now=life._last_interaction + 35.0)

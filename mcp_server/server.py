@@ -18,7 +18,7 @@ class Server:
   if is_real and hasattr(self.backend, 'set_pose'):
    try:
     import time as _t
-    self.backend.set_pose(pitch=0.35, height=-10.0, x_shift=-0.5, run_time=350)
+    self.backend.set_pose(pitch=-0.30, height=-10.0, x_shift=-0.5, run_time=350)
     _t.sleep(0.45)
    except Exception:
     pass
