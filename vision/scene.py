@@ -20,7 +20,6 @@ def describe_frame_gemini(frame_bytes: bytes, question: str = "", api_key: str =
             ],
             "generationConfig": {
                 "maxOutputTokens": 80,
-                "thinkingConfig": {"thinkingBudget": 0},
             },
         }
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key})
