@@ -111,21 +111,36 @@ class RosbridgeRobotBackend(RobotBackend):
     def _call_service(self, service: str, args: Dict[str, Any]) -> bool:
         return self._send_json({"op": "call_service", "service": service, "args": args})
 
+    # Approximate duration (s) of Hiwonder .d6ac animations so wait=True keeps LifeEngine/voice from interrupting mid-action
+    ACTION_DURATIONS = {
+        "sit": 1.2, "lie_down": 1.2, "nod": 1.6, "bow": 2.2,
+        "shake_hands": 2.8, "wave": 2.6, "boxing": 3.2,
+        "push-up01": 3.5, "moonwalk": 3.5, "kick_ball_left": 2.2, "kick_ball_right": 2.2,
+    }
+
     def run_action(self, action_name: str, wait: bool = True) -> Dict[str, Any]:
         if action_name not in self.ACTIONS:
             raise ValueError(f"Unsupported action: {action_name}")
         if action_name == "stand":
             # Only call go_home once — do NOT double-fire stand.d6ac simultaneously
             ok = self._call_service("/puppy_control/go_home", {})
+            self.sleep_fn(0.55)
             self._last_action = "stand"
             self._posture = "stand"
             return {"success": ok, "backend": "rosbridge", "action": "stand"}
-        d6ac = f"{action_name}.d6ac"
+        norm_name = "shake_hands" if action_name == "shake_hand" else action_name
+        # Settle cleanly into level factory Stand before any standing .d6ac animation (prevents snapping from tilted/sleepy pose!)
+        if norm_name not in ("sit", "lie_down"):
+            self._call_service("/puppy_control/go_home", {})
+            self.sleep_fn(0.55)
+        d6ac = f"{norm_name}.d6ac"
         ok = self._call_service("/puppy_control/runActionGroup", {"name": d6ac, "wait": bool(wait)})
-        self._last_action = action_name
-        if action_name in ("sit", "lie_down"):
-            self._posture = action_name
-        return {"success": ok, "backend": "rosbridge", "action": action_name, "d6ac": d6ac, "wait": wait}
+        if wait:
+            self.sleep_fn(self.ACTION_DURATIONS.get(norm_name, 2.2))
+        self._last_action = norm_name
+        if norm_name in ("sit", "lie_down"):
+            self._posture = norm_name
+        return {"success": ok, "backend": "rosbridge", "action": norm_name, "d6ac": d6ac, "wait": wait}
 
     def move(self, direction: str, duration: float = 1.5, speed: float = 6.0) -> Dict[str, Any]:
         if direction not in self.DIRECTIONS:

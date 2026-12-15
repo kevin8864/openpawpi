@@ -182,12 +182,12 @@ class LifeEngine:
             self.eyes.blink(count=2, color_pattern="blink_cyan")
             if was_sleepy:
                 self._safe_sfx("bark_happy")
-                # Gently look UP toward owner (Hiwonder puppy.py: LookDown is negative, positive pitch = nose UP!)
-                self._safe_pose(roll=0.0, pitch=0.26, yaw=0.0, height=-9.5, x_shift=-0.5, run_time=500)
+                # Gently look UP toward owner (moderate +0.16 rad so center of gravity stays rock-solid!)
+                self._safe_pose(roll=0.0, pitch=0.16, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=500)
         elif kind == "pet":
             self.eyes.set_pattern("happy_green")
             self._safe_sfx("purr_happy")
-            self._safe_pose(roll=0.0, pitch=0.22, yaw=0.0, height=-9.0, x_shift=-0.3, run_time=350)
+            self._safe_pose(roll=0.0, pitch=0.15, yaw=0.0, height=-9.5, x_shift=-0.4, run_time=350)
         elif kind == "thinking":
             self.eyes.set_pattern("thinking_amber")
         elif kind == "ready":
@@ -254,12 +254,12 @@ class LifeEngine:
             self.eyes.blink(count=1)
             return "blink"
 
-        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; positive pitch = nose UP!)
+        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; gentle CG-safe angles!)
         if st == "ALERT" and (t - self._last_micro_move >= 12.0):
             self._last_micro_move = t
-            tilt = random.choice((-0.14, 0.14, 0.0))
-            pitch = random.choice((0.14, 0.24, 0.08))
-            self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.6, x_shift=-0.5, run_time=450)
+            tilt = random.choice((-0.08, 0.08, 0.0))
+            pitch = random.choice((0.10, 0.16, 0.06))
+            self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=450)
             return "curious_tilt"
 
         if st == "SLEEPY" and (t - self._last_micro_move >= 18.0):
