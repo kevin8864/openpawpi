@@ -153,14 +153,23 @@ def speak_local(text: str, platform_name=None, runner=None, prefer_neural=None) 
         runner = runner or subprocess.run
 
         if use_neural:
+            # 1. Instant 0ms local WAV cache (pre-warmed with the exact same unified neural voice!)
             try:
-                from .fast_tts import speak_fast_local
-                if speak_fast_local(text, platform_name, runner=runner):
+                from .fast_tts import speak_cached_wav, speak_fast_local
+                if speak_cached_wav(text, platform_name, runner=runner):
+                    return True
+            except Exception:
+                speak_fast_local = None  # type: ignore
+            # 2. Online natural streaming Edge-TTS (unified voice + fluent mixed ZH/EN like "James")
+            if os.getenv("OPENPAWPI_TTS_OFFLINE_FIRST", "0") != "1":
+                if _speak_edge_tts(text, platform_name, runner):
+                    return True
+            # 3. Offline fallback: local Piper ONNX (~150ms, works with zero internet)
+            try:
+                if speak_fast_local and speak_fast_local(text, platform_name, runner=runner):
                     return True
             except Exception:
                 pass
-            if _speak_edge_tts(text, platform_name, runner):
-                return True
 
         if platform_name != "darwin" or not shutil.which("say"):
             return False
