@@ -15,7 +15,7 @@ WorkingDirectory=${APP_DIR}
 Environment="OPENPAWPI_AUTO_SHUTDOWN=1"
 Environment="XDG_RUNTIME_DIR=/run/user/1000"
 Environment="PYTHONPATH=${APP_DIR}"
-ExecStart=/bin/bash -lc 'for i in {1..45}; do nc -z 127.0.0.1 9090 2>/dev/null && break; sleep 1; done; source ${APP_DIR}/workspace/.config_gemini_key.sh 2>/dev/null || true; exec ${APP_DIR}/.venv/bin/python3 -m brain.wake_daemon --tts'
+ExecStart=/bin/bash -lc '${APP_DIR}/.venv/bin/python3 -c "import socket,time; [time.sleep(1) for _ in range(45) if (lambda: (socket.create_connection((\"127.0.0.1\",9090),0.3).close(), True)[1] if True else False)() is False]" 2>/dev/null || true; source ${APP_DIR}/workspace/.config_gemini_key.sh 2>/dev/null || true; exec ${APP_DIR}/.venv/bin/python3 -m brain.wake_daemon --tts'
 Restart=always
 RestartSec=3
 
