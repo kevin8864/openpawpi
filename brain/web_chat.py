@@ -378,7 +378,8 @@ def create_web_chat_server(
                     if matches_sleep_word(text):
                         if life:
                             life.enter_sleepy(play_yawn=want_speak)
-                        reply = "好的，我先趴着休息啦，有事随时发消息叫我！"
+                        en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
+                        reply = "Okay, taking a quick nap! Message me anytime!" if en_mode else "好的，我先趴着休息啦，有事随时发消息叫我！"
                         if want_speak and speaker:
                             speaker(reply)
                         self._send_json(200, {"ok": True, "reply": reply, "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)})
@@ -402,7 +403,9 @@ def create_web_chat_server(
                     bridge.speaker = (lambda m: (captured.append(m), speaker(m) if (want_speak and speaker) else None))
                     try:
                         tools = mcp.tools() if mcp is not None else None
-                        res = bridge.run_turn(text, tools=tools)
+                        en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
+                        turn_text = f"[Reply strictly in 1 short cheerful English sentence] {text}" if en_mode else text
+                        res = bridge.run_turn(turn_text, tools=tools)
                         reply = (captured[-1] if captured else (getattr(res, "content", "") or "")).strip() or "收到！"
                     finally:
                         bridge.speaker = orig_speaker
