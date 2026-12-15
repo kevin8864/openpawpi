@@ -24,7 +24,7 @@ from autonomy.life_engine import LifeEngine
 from autonomy.notifier import BatteryAlertMonitor, send_webhook_notification
 
 DEFAULT_WAKE_WORDS = (
-    "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮",
+    "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮", "芭比", "巴比", "阿皮", "趴皮", "拍皮", "小狗",
     "pawpi", "pawpy", "papi", "pappy", "puppy", "poppy", "happy", "habi", "papa", "папа",
     "hey pawpi", "hey puppy", "hi puppy", "hey happy",
 )

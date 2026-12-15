@@ -88,7 +88,7 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
 )
 
 _WAKE_PREFIX_RE = re.compile(
-    r"^(?:hey\s+|hi\s+)?(?:帕皮|爬皮|怕皮|哈皮|巴皮|帕比|哈比|派皮|pawpi|pawpy|papi|pappy|puppy|poppy|happy|habi|papa)[,，。!\s!]*",
+    r"^(?:hey\s+|hi\s+)?(?:帕皮|爬皮|怕皮|哈皮|巴皮|帕比|哈比|派皮|芭比|巴比|阿皮|趴皮|拍皮|小狗|pawpi|pawpy|papi|pappy|puppy|poppy|happy|habi|papa)[,，。!\s!]*",
     re.IGNORECASE,
 )
 
