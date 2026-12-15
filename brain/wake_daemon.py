@@ -222,17 +222,19 @@ def main():
 
         # Start IMU Fall Protection Guard on Linux/Pi 5 (stops servos & calls for help if tipped > 50 deg)
         if sys.platform.startswith("linux"):
+            def _is_en_mode() -> bool:
+                return os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
             def _on_fall(tilt_deg: float):
                 print(f"[openpawpi-mode-b] FALL DETECTED (tilt={tilt_deg:.1f} deg) -> servos stopped!", flush=True)
                 life.set_eyes("alert_red")
                 send_webhook_notification(f"⚠️ 帕皮摔倒了（机身倾斜 {tilt_deg:.0f}°），已自动停止舵机保护，快扶我起来吧！")
                 if args.tts:
-                    speak_local("汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
+                    speak_local("Woof! I tipped over! Servos stopped, please pick me up!" if _is_en_mode() else "汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
             def _on_recover():
                 print("[openpawpi-mode-b] RECOVERED upright!", flush=True)
                 life.set_eyes("happy_green")
                 if args.tts:
-                    speak_local("谢谢扶我起来，我又满血复活啦！")
+                    speak_local("Thank you! I'm back on my paws!" if _is_en_mode() else "谢谢扶我起来，我又满血复活啦！")
             IMUFallGuard(on_fall=_on_fall, on_recover=_on_recover).start()
         while True:
             try:
@@ -272,8 +274,11 @@ def main():
                         finally:
                             life.set_busy(False)
                         continue
-                    if len(transcript.strip()) <= 10:
-                        speak_local("汪！我在呢，请说！")
+                    if len(transcript.strip()) <= 14:
+                        spoke_zh = bool(re.search(r"[\u4e00-\u9fff]", transcript))
+                        en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                        greet = "汪！我在呢，请说！" if (spoke_zh and not en_default) else ("Woof! I'm here, what's up?" if (not spoke_zh or en_default) else "汪！我在呢，请说！")
+                        speak_local(greet)
                         continue
                     user_payload = transcript
                 else:
