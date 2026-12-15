@@ -325,7 +325,14 @@ def main():
                             life.set_busy(True)
                             try:
                                 if fast.tool == "puppy_recognize_person":
-                                    res = mcp.call(fast.tool, fast.arguments)
+                                    raw_res = mcp.call(fast.tool, fast.arguments)
+                                    res = raw_res
+                                    if isinstance(raw_res, dict) and isinstance(raw_res.get("content"), list) and raw_res["content"]:
+                                        txt = raw_res["content"][0].get("text", "") if isinstance(raw_res["content"][0], dict) else ""
+                                        try:
+                                            res = json.loads(txt)
+                                        except Exception:
+                                            pass
                                     en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
                                     if isinstance(res, dict) and res.get("matched") and res.get("name"):
                                         name = res["name"]
@@ -333,6 +340,21 @@ def main():
                                         reply = f"Woof! You are {name}! Good to see you!" if en_default else f"汪！你是{name}呀，好开心见到你！"
                                     else:
                                         reply = "Hmm, lean a little closer so I can see your face!" if en_default else "嗯，再靠近一点让我看清你的脸吧！"
+                                    print(reply, flush=True)
+                                    if args.tts:
+                                        speak_local(reply)
+                                elif fast.tool == "puppy_see":
+                                    raw_res = mcp.call(fast.tool, fast.arguments)
+                                    res = raw_res
+                                    if isinstance(raw_res, dict) and isinstance(raw_res.get("content"), list) and raw_res["content"]:
+                                        txt = raw_res["content"][0].get("text", "") if isinstance(raw_res["content"][0], dict) else ""
+                                        try:
+                                            res = json.loads(txt)
+                                        except Exception:
+                                            pass
+                                    en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                    desc = str(res.get("description") or res.get("error") or "").strip() if isinstance(res, dict) else str(res or "").strip()
+                                    reply = desc or ("I'm looking around!" if en_default else "我正在四处张望呢！")
                                     print(reply, flush=True)
                                     if args.tts:
                                         speak_local(reply)

@@ -274,6 +274,18 @@ setInterval(() => refreshStatus(false), 15000);
 """
 
 
+def _unwrap_mcp_result(res: Any) -> Any:
+    """Unwrap standard MCP {'content': [{'type': 'text', 'text': '<json>'}]} envelope into a Python dict."""
+    if isinstance(res, dict) and isinstance(res.get("content"), list) and res["content"]:
+        first = res["content"][0]
+        if isinstance(first, dict) and isinstance(first.get("text"), str):
+            try:
+                return json.loads(first["text"])
+            except Exception:
+                return first["text"]
+    return res
+
+
 def create_web_chat_server(
     host: str = "0.0.0.0",
     port: int = 8090,
@@ -408,7 +420,7 @@ def create_web_chat_server(
                     # 1. Try <1ms Fast-Path first
                     fast = match_fast_action(text)
                     if fast is not None and mcp is not None:
-                        res = mcp.call(fast.tool, fast.arguments)
+                        res = _unwrap_mcp_result(mcp.call(fast.tool, fast.arguments))
                         img_url = ""
                         if fast.tool == "puppy_recognize_person":
                             en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
