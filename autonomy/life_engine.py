@@ -7,15 +7,15 @@ import time
 from typing import Callable, Optional, Tuple
 
 
-# Semantic eye color presets: soft eye-friendly brightness (~25% of max LED power so it never glares indoors)
+# Semantic eye color presets: ultra-soft ~15% indoor brightness
 EYE_COLORS = {
-    "breathe_blue": (4, 26, 62),
-    "blink_cyan": (0, 58, 68),
-    "thinking_amber": (64, 42, 4),
-    "happy_green": (10, 58, 28),
-    "curious_yellow": (64, 54, 6),
-    "combat_red": (68, 10, 14),
-    "alert_red": (72, 6, 6),
+    "breathe_blue": (2, 16, 38),
+    "blink_cyan": (0, 35, 40),
+    "thinking_amber": (38, 25, 2),
+    "happy_green": (6, 35, 16),
+    "curious_yellow": (38, 32, 4),
+    "combat_red": (40, 6, 8),
+    "alert_red": (42, 4, 4),
     "off": (0, 0, 0),
 }
 
