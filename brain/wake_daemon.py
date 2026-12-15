@@ -28,7 +28,11 @@ DEFAULT_WAKE_WORDS = (
     "pawpi", "pawpy", "papi", "pappy", "puppy", "poppy", "happy", "habi", "papa", "папа",
     "hey pawpi", "hey puppy", "hi puppy", "hey happy",
 )
-SLEEP_WORDS = ("去睡觉", "休眠", "闭嘴", "安静", "退下", "go to sleep", "sleep mode", "standby")
+SLEEP_WORDS = (
+    "休息", "睡觉", "去睡觉", "休眠", "闭嘴", "安静", "退下", "晚安", "拜拜", "再见",
+    "go to sleep", "sleep mode", "standby", "rest", "good night", "bye",
+)
+ECHO_NOISE_WORDS = {"yeah", "what", "oh", "uh", "hmm", "um", "ok", "嗯", "哦", "啊", "喂", "呃"}
 
 
 def load_wake_words(workspace: Path) -> List[str]:
@@ -257,7 +261,7 @@ def main():
                         speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
                     transcript, stt_src = _transcribe_best(wav, router)
                     clean_t = (transcript or "").strip(".,!?。！？，、 \t")
-                    if len(clean_t) < 2:
+                    if len(clean_t) < 2 or clean_t.lower() in ECHO_NOISE_WORDS:
                         continue
                     if transcript:
                         print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)

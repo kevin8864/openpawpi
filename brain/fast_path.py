@@ -78,7 +78,7 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
     ),
     # Breed personality & gait switches (<50ms instant switch!)
     (
-        ("短腿柯基", "小柯基", "柯基", "科基", "corgi"),
+        ("短腿柯基", "短腿客机", "小柯基", "柯基", "科基", "客机", "可鸡", "corgi"),
         FastAction("puppy_set_breed", {"breed": "corgi"}, "汪！变身短腿小柯基啦！"),
     ),
     (
