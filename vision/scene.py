@@ -1,6 +1,6 @@
 import base64, json, urllib.error, urllib.request
 
-def describe_frame_gemini(frame_bytes: bytes, question: str = "", api_key: str = "", model: str = "gemini-3.5-flash-lite", timeout: float = 20.0) -> dict:
+def describe_frame_gemini(frame_bytes: bytes, question: str = "", api_key: str = "", model: str = "gemini-2.5-flash-lite", timeout: float = 12.0) -> dict:
     if frame_bytes.startswith(b"OPENPAWPI_MOCK_FRAME_"):
         return {"ok": True, "mode": "mock", "description": "Mock camera frame active (start with --camera to use a real webcam)."}
     if not api_key:
@@ -17,7 +17,11 @@ def describe_frame_gemini(frame_bytes: bytes, question: str = "", api_key: str =
                         {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(frame_bytes).decode()}},
                     ]
                 }
-            ]
+            ],
+            "generationConfig": {
+                "maxOutputTokens": 80,
+                "thinkingConfig": {"thinkingBudget": 0},
+            },
         }
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": api_key})
         with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as response:
