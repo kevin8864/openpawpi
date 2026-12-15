@@ -144,36 +144,38 @@ def _speak_edge_tts(text: str, platform_name: str, runner) -> bool:
 
 
 def speak_local(text: str, platform_name=None, runner=None, prefer_neural=None) -> bool:
-    """Print text and speak via 0ms WAV cache -> offline Piper ONNX -> edge-tts -> macOS say."""
-    print(text)
-    platform_name = platform_name or platform.system().lower()
-    use_neural = (runner is None) if prefer_neural is None else bool(prefer_neural)
-    runner = runner or subprocess.run
+    """Print text and speak via 0ms WAV cache -> offline Piper ONNX -> edge-tts -> macOS say (single-voice serialized)."""
+    from .fast_tts import AUDIO_PLAY_LOCK
+    with AUDIO_PLAY_LOCK:
+        print(text)
+        platform_name = platform_name or platform.system().lower()
+        use_neural = (runner is None) if prefer_neural is None else bool(prefer_neural)
+        runner = runner or subprocess.run
 
-    if use_neural:
-        try:
-            from .fast_tts import speak_fast_local
-            if speak_fast_local(text, platform_name, runner=runner):
+        if use_neural:
+            try:
+                from .fast_tts import speak_fast_local
+                if speak_fast_local(text, platform_name, runner=runner):
+                    return True
+            except Exception:
+                pass
+            if _speak_edge_tts(text, platform_name, runner):
                 return True
-        except Exception:
-            pass
-        if _speak_edge_tts(text, platform_name, runner):
-            return True
 
-    if platform_name != "darwin" or not shutil.which("say"):
-        return False
-    args = ["say"]
-    if re.search(r"[\u4e00-\u9fff]", text):
+        if platform_name != "darwin" or not shutil.which("say"):
+            return False
+        args = ["say"]
+        if re.search(r"[\u4e00-\u9fff]", text):
+            try:
+                runner(["say", "-v", "Tingting", text], check=True)
+                return True
+            except (OSError, subprocess.SubprocessError):
+                args = ["say", text]
         try:
-            runner(["say", "-v", "Tingting", text], check=True)
+            runner(args + ([text] if args == ["say"] else []), check=True)
             return True
         except (OSError, subprocess.SubprocessError):
-            args = ["say", text]
-    try:
-        runner(args + ([text] if args == ["say"] else []), check=True)
-        return True
-    except (OSError, subprocess.SubprocessError):
-        return False
+            return False
 
 
 def _ensure_chime_wav() -> Path:

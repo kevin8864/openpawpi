@@ -6,8 +6,12 @@ import os
 import re
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 from typing import Iterable, Optional
+
+# Global reentrant speaker lock so main voice, FallGuard, BatteryAlert, and SFX never talk over each other!
+AUDIO_PLAY_LOCK = threading.RLock()
 
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[1] / "workspace" / "audio" / "tts_cache"
 DEFAULT_PIPER_DIR = Path(__file__).resolve().parents[1] / "workspace" / "models" / "piper"

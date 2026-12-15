@@ -63,8 +63,9 @@ def ensure_dog_sfx(sfx_dir: Optional[Path] = None) -> dict[str, Path]:
 
 
 def play_dog_sfx(name: str, sfx_dir: Optional[Path] = None, platform_name: Optional[str] = None, runner=subprocess.run) -> bool:
-    """Play a pre-generated cyber-puppy sound effect in 0ms."""
+    """Play a pre-generated cyber-puppy sound effect in 0ms (skips cleanly if dog is already speaking)."""
     import platform as _plat
+    from .fast_tts import AUDIO_PLAY_LOCK
     paths = ensure_dog_sfx(sfx_dir)
     wav = paths.get(name)
     if not wav or not wav.is_file():
@@ -77,11 +78,15 @@ def play_dog_sfx(name: str, sfx_dir: Optional[Path] = None, platform_name: Optio
     )
     if not player:
         return False
-    cmd = [player, str(wav)]
-    if Path(player).name == "ffplay":
-        cmd = [player, "-nodisp", "-autoexit", "-loglevel", "quiet", str(wav)]
+    if not AUDIO_PLAY_LOCK.acquire(blocking=False):
+        return False
     try:
+        cmd = [player, str(wav)]
+        if Path(player).name == "ffplay":
+            cmd = [player, "-nodisp", "-autoexit", "-loglevel", "quiet", str(wav)]
         runner(cmd, check=True, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return True
     except (OSError, subprocess.SubprocessError):
         return False
+    finally:
+        AUDIO_PLAY_LOCK.release()
