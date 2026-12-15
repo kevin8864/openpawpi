@@ -389,10 +389,21 @@ def create_web_chat_server(
                     # 1. Try <1ms Fast-Path first
                     fast = match_fast_action(text)
                     if fast is not None and mcp is not None:
-                        mcp.call(fast.tool, fast.arguments)
-                        if want_speak and speaker:
-                            speaker(fast.reply)
-                        self._send_json(200, {"ok": True, "reply": fast.reply, "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)})
+                        res = mcp.call(fast.tool, fast.arguments)
+                        if fast.tool == "puppy_recognize_person":
+                            en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
+                            if isinstance(res, dict) and res.get("matched") and res.get("name"):
+                                name = res["name"]
+                                if life:
+                                    life.set_eyes("happy_green")
+                                reply = f"Woof! You are {name}! Good to see you!" if en_mode else f"汪！你是{name}呀，好开心见到你！"
+                            else:
+                                reply = "Hmm, lean a little closer so I can see your face!" if en_mode else "嗯，再靠近一点让我看清你的脸吧！"
+                        else:
+                            reply = fast.reply
+                        if want_speak and speaker and reply:
+                            speaker(reply)
+                        self._send_json(200, {"ok": True, "reply": reply, "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)})
                         return
 
                     # 2. Full LLM + MCP tools turn via shared VoiceBridge (respecting silent/speak toggle)
