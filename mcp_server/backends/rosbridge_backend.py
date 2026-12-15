@@ -114,8 +114,12 @@ class RosbridgeRobotBackend(RobotBackend):
     # Approximate duration (s) of Hiwonder .d6ac animations so wait=True keeps LifeEngine/voice from interrupting mid-action
     ACTION_DURATIONS = {
         "sit": 1.2, "lie_down": 1.2, "nod": 1.6, "bow": 2.2,
-        "shake_hands": 2.8, "wave": 2.6, "boxing": 3.2,
+        "shake_hands": 3.0, "wave": 2.6, "boxing": 3.2,
         "push-up01": 3.5, "moonwalk": 3.5, "kick_ball_left": 2.2, "kick_ball_right": 2.2,
+    }
+    # Custom tip-proof .d6ac overrides (e.g. seated-first shake_hands_safe.d6ac for speaker/sonar top-load)
+    D6AC_OVERRIDES = {
+        "shake_hands": "shake_hands_safe.d6ac",
     }
 
     def run_action(self, action_name: str, wait: bool = True) -> Dict[str, Any]:
@@ -133,7 +137,7 @@ class RosbridgeRobotBackend(RobotBackend):
         if norm_name not in ("sit", "lie_down"):
             self._call_service("/puppy_control/go_home", {})
             self.sleep_fn(0.55)
-        d6ac = f"{norm_name}.d6ac"
+        d6ac = self.D6AC_OVERRIDES.get(norm_name, f"{norm_name}.d6ac")
         ok = self._call_service("/puppy_control/runActionGroup", {"name": d6ac, "wait": bool(wait)})
         if wait:
             self.sleep_fn(self.ACTION_DURATIONS.get(norm_name, 2.2))
