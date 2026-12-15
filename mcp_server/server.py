@@ -41,7 +41,8 @@ class Server:
   if n=='puppy_check_permission': return self.owner_rbac.check_permission(a['requester'], a['permission'])
   if n=='puppy_recognize_person':
    if 'sample_text' in a: return self.face_registry.recognize(a['sample_text'].encode())
-   return self._capture_face_lookup(lambda frame: self.face_registry.recognize(frame))
+   try: return self._capture_face_lookup(lambda frame: self.face_registry.recognize(frame))
+   except ValueError as e: return {'matched': False, 'name': None, 'role': None, 'confidence': 0.0, 'reason': str(e), 'hint': 'Please bring your face closer and lower in front of the camera.'}
   if n=='puppy_enroll_face':
    if 'sample_text' in a: return self.face_registry.enroll(a['name'],a['sample_text'].encode(),a.get('role','guest'),a.get('notes',''))
    return self._capture_face_lookup(lambda frame: self.face_registry.enroll(a['name'],frame,a.get('role','guest'),a.get('notes','')))
