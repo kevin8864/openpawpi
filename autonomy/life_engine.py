@@ -186,22 +186,22 @@ class LifeEngine:
         if kind == "wake":
             self.eyes.blink(count=2, color_pattern="blink_cyan")
             self._safe_sfx("bark_happy")
-            # Pop up & look UP cheerfully toward owner with a lively little nod
-            self._safe_pose(roll=0.0, pitch=0.22, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=380)
+            # Pop up & look UP cheerfully toward owner with CG-balanced x_shift=+1.0 (counters top speaker/sonar!)
+            self._safe_pose(roll=0.0, pitch=0.18, yaw=0.0, height=-9.8, x_shift=1.0, run_time=380)
             if was_sleepy:
                 def _wake_settle():
                     time.sleep(0.42)
-                    self._safe_pose(roll=0.0, pitch=0.14, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=280)
+                    self._safe_pose(roll=0.0, pitch=0.12, yaw=0.0, height=-9.8, x_shift=1.0, run_time=280)
                 threading.Thread(target=_wake_settle, daemon=True).start()
         elif kind == "pet":
             self.eyes.set_pattern("happy_green")
             self._safe_sfx("purr_happy")
             def _pet_wiggle():
-                self._safe_pose(roll=0.12, pitch=0.22, yaw=0.0, height=-9.6, x_shift=-0.4, run_time=240)
-                time.sleep(0.28)
-                self._safe_pose(roll=-0.12, pitch=0.16, yaw=0.0, height=-9.6, x_shift=-0.4, run_time=240)
-                time.sleep(0.28)
-                self._safe_pose(roll=0.0, pitch=0.18, yaw=0.0, height=-9.6, x_shift=-0.4, run_time=240)
+                self._safe_pose(roll=0.10, pitch=0.18, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
+                time.sleep(0.30)
+                self._safe_pose(roll=-0.10, pitch=0.14, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
+                time.sleep(0.30)
+                self._safe_pose(roll=0.0, pitch=0.15, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
             threading.Thread(target=_pet_wiggle, daemon=True).start()
             if self.speak_fn:
                 en_mode = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
@@ -295,12 +295,12 @@ class LifeEngine:
             self.eyes.blink(count=1)
             return "blink"
 
-        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; gentle CG-safe angles!)
+        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; CG-balanced x_shift=+1.0!)
         if st == "ALERT" and (t - self._last_micro_move >= 12.0):
             self._last_micro_move = t
-            tilt = random.choice((-0.08, 0.08, 0.0))
-            pitch = random.choice((0.10, 0.16, 0.06))
-            self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=450)
+            tilt = random.choice((-0.07, 0.07, 0.0))
+            pitch = random.choice((0.08, 0.14, 0.05))
+            self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.8, x_shift=1.0, run_time=450)
             return "curious_tilt"
 
         if st == "SLEEPY" and (t - self._last_micro_move >= 18.0):
