@@ -15,6 +15,10 @@ AUDIO_PLAY_LOCK = threading.RLock()
 
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[1] / "workspace" / "audio" / "tts_cache"
 DEFAULT_PIPER_DIR = Path(__file__).resolve().parents[1] / "workspace" / "models" / "piper"
+DEFAULT_KOKORO_DIR = Path(__file__).resolve().parents[1] / "workspace" / "models" / "kokoro-int8-multi-lang-v1_1"
+
+_KOKORO_TTS = None
+_KOKORO_LOCK = threading.Lock()
 
 PREWARM_PHRASES = (
     "汪！我在呢，请说！",
@@ -132,6 +136,83 @@ def synthesize_piper_wav(
         return False
 
 
+def _get_kokoro_tts(kokoro_dir: Optional[Path] = None):
+    """Lazily load sherpa-onnx Kokoro v1.1-zh INT8 bilingual TTS (103 voices, natural mixed ZH+EN)."""
+    global _KOKORO_TTS
+    if _KOKORO_TTS is not None:
+        return _KOKORO_TTS
+    kdir = Path(os.getenv("OPENPAWPI_KOKORO_DIR") or (kokoro_dir or DEFAULT_KOKORO_DIR))
+    model = kdir / "model.int8.onnx"
+    voices = kdir / "voices.bin"
+    tokens = kdir / "tokens.txt"
+    data_dir = kdir / "espeak-ng-data"
+    if not (model.is_file() and voices.is_file() and tokens.is_file()):
+        return None
+    with _KOKORO_LOCK:
+        if _KOKORO_TTS is not None:
+            return _KOKORO_TTS
+        try:
+            import sherpa_onnx  # type: ignore
+            lexicons = ",".join(
+                str(p) for p in (kdir / "lexicon-us-en.txt", kdir / "lexicon-zh.txt") if p.is_file()
+            )
+            fsts = ",".join(
+                str(p) for p in (kdir / "date-zh.fst", kdir / "number-zh.fst", kdir / "phone-zh.fst") if p.is_file()
+            )
+            cfg = sherpa_onnx.OfflineTtsConfig(
+                model=sherpa_onnx.OfflineTtsModelConfig(
+                    kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
+                        model=str(model),
+                        voices=str(voices),
+                        tokens=str(tokens),
+                        data_dir=str(data_dir) if data_dir.is_dir() else "",
+                        lexicon=lexicons,
+                    ),
+                    num_threads=int(os.getenv("OPENPAWPI_TTS_THREADS", "4")),
+                    provider="cpu",
+                ),
+                rule_fsts=fsts,
+                max_num_sentences=2,
+            )
+            _KOKORO_TTS = sherpa_onnx.OfflineTts(cfg)
+            return _KOKORO_TTS
+        except Exception:
+            return None
+
+
+def synthesize_kokoro_wav(
+    text: str,
+    out_wav: Path,
+    kokoro_dir: Optional[Path] = None,
+    sid: Optional[int] = None,
+    speed: float = 1.05,
+) -> bool:
+    """Synthesize natural bilingual ZH+EN WAV locally using sherpa-onnx Kokoro v1.1-zh INT8."""
+    cleaned = _clean_text(text)
+    if not cleaned:
+        return False
+    tts = _get_kokoro_tts(kokoro_dir=kokoro_dir)
+    if tts is None:
+        return False
+    try:
+        import struct
+        import wave
+        speaker_id = int(os.getenv("OPENPAWPI_KOKORO_SID", "50")) if sid is None else int(sid)
+        audio = tts.generate(cleaned, sid=speaker_id, speed=float(speed))
+        if not getattr(audio, "samples", None):
+            return False
+        out_wav.parent.mkdir(parents=True, exist_ok=True)
+        pcm = [max(-32767, min(32767, int(s * 32767.0))) for s in audio.samples]
+        with wave.open(str(out_wav), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(int(audio.sample_rate))
+            wf.writeframes(struct.pack(f"<{len(pcm)}h", *pcm))
+        return out_wav.is_file() and out_wav.stat().st_size > 1000
+    except Exception:
+        return False
+
+
 def speak_fast_local(
     text: str,
     platform_name: str,
@@ -139,16 +220,25 @@ def speak_fast_local(
     piper_dir: Optional[Path] = None,
     runner=subprocess.run,
 ) -> bool:
-    """Try 0ms cached WAV first, then offline Piper ONNX (~150ms) and auto-cache short phrases."""
+    """Try 0ms cached WAV -> offline Kokoro v1.1-zh INT8 (natural ZH+EN) -> offline Piper ONNX."""
     cleaned = _clean_text(text)
     if not cleaned:
         return True
     # 1. Instant 0ms local WAV cache hit
     if speak_cached_wav(cleaned, platform_name, cache_dir=cache_dir, runner=runner):
         return True
-    # 2. Local offline Piper ONNX synthesis (~150ms)
+    # 2. Natural offline bilingual Kokoro v1.1-zh INT8 (via sherpa-onnx, if installed)
     wav = cache_key_path(cleaned, cache_dir)
     should_keep = len(cleaned) <= 32
+    if synthesize_kokoro_wav(cleaned, wav):
+        ok = play_wav_file(wav, platform_name, runner=runner)
+        if not should_keep:
+            try:
+                wav.unlink(missing_ok=True)
+            except OSError:
+                pass
+        return ok
+    # 3. Legacy fallback: local offline Piper ONNX (~150ms)
     if synthesize_piper_wav(cleaned, wav, piper_dir=piper_dir, runner=runner):
         ok = play_wav_file(wav, platform_name, runner=runner)
         if not should_keep:
