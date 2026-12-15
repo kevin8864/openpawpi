@@ -56,6 +56,32 @@ Want an easy-to-remember custom domain that **ONLY your own Tailscale devices ca
 
 ---
 
+## 4. Multi-Wi-Fi Auto-Failover on PuppyPi (Home + Hotspot + AP Fallback)
+
+Hiwonder's factory `wifi.service` (`/home/pi/hiwonder-toolbox/wifi.py`) only reads a single SSID from `/etc/wifi/wifi_conf.py` on boot and forces AP mode if it is not found — overriding Linux's built-in multi-network switching.
+
+To make your robot automatically connect to **Home Wi-Fi at home**, **Phone Hotspot when traveling**, and **AP fallback only if neither exists**:
+
+```bash
+# 1. Disable single-SSID factory override (reversible anytime with `enable`)
+sudo systemctl disable --now wifi.service
+
+# 2. Add Home Wi-Fi (priority 20) & Phone Hotspot (priority 15) to NetworkManager
+sudo nmcli connection add type wifi ifname wlan0 con-name "YourHomeWiFi" \
+  ssid "YourHomeWiFi" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "YOUR_HOME_PASSWORD" \
+  connection.autoconnect yes connection.autoconnect-priority 20
+
+sudo nmcli connection add type wifi ifname wlan0 con-name "YourPhoneHotspot" \
+  ssid "YourPhoneHotspot" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "YOUR_HOTSPOT_PASSWORD" \
+  connection.autoconnect yes connection.autoconnect-priority 15
+
+# 3. Keep built-in HW-XXXXXXXX hotspot as lowest-priority emergency fallback (priority 1)
+sudo nmcli connection modify "HW-XXXXXXXX" connection.autoconnect yes connection.autoconnect-priority 1
+```
+*(iPhone tip: enable **Settings → Personal Hotspot → Maximize Compatibility** for reliable 2.4GHz discovery on Raspberry Pi.)*
+
+---
+
 # 🌐 远程访问指南：手机网页聊天、Tailscale 与私有自定义域名
 
 无需公网 IP、无需端口转发、零额外 Token，让你在**全球任何地方**都能用手机发文字遥控 OpenPawPi 机器狗、实时拍客厅照片、查电量。
@@ -68,3 +94,6 @@ Want an easy-to-remember custom domain that **ONLY your own Tailscale devices ca
    - 在 Cloudflare DNS 添加一条 **DNS Only（灰云）** 的 `A` 记录：`dog` → 树莓派的 Tailscale IP（`100.x.x.x`）。
    - 该网段在公网不可路由，**只有登录了你个人 Tailscale 的设备才能访问，外人完全连不上**。
    - 若遇到手机热点/酒店 DNS 拦截，在 Tailscale 后台 `DNS → Global nameservers` 添加 `1.1.1.1` 并开启 `Override DNS servers` 即可秒通（MagicDNS 依然正常可用）。
+4. **PuppyPi 多 Wi-Fi 自动切换（家里 Wi-Fi + 手机热点 + 应急 AP 三级容灾）**：
+   - 幻尔原厂 `wifi.service` 每次开机只读 1 个 SSID，建议先执行 `sudo systemctl disable --now wifi.service` 交还给系统 `NetworkManager`；
+   - 按上方英文命令将 **家里 Wi-Fi（优先级 20）**、**手机热点（优先级 15）**、**自带 `HW-XXXXXXXX` 热点（优先级 1 保底防失联）** 写入 `nmcli`，以后回家和出门住酒店开机全自动无缝连网，再也不用改任何配置文件（iPhone 热点记得开「最大兼容性」）。
