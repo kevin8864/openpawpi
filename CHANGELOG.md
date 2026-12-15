@@ -20,12 +20,12 @@ First full-sensory, plugin-ecosystem release ready for both Raspberry Pi 5 (Hiwo
 - **Universal Owner RBAC (`brain/owner_rbac.py`)**:
   - Multi-owner permission model (`rename`, `edit_personality`, `manage_skills`, `enroll_family`, `manage_owners`) with exclusive rename lock (`puppy_set_name`, `puppy_get_identity`, `puppy_check_permission`).
 - **Three-Repo Open Skill Ecosystem**:
-  - Launched official community skills registry [`kevin8864/openpawpi-skills`](https://github.com/kevin8864/openpawpi-skills) with 3-file starter template and CI validator.
+  - Launched official community skills registry [`openpawpi/openpawpi-skills`](https://github.com/openpawpi/openpawpi-skills) with 3-file starter template and CI validator.
   - Official Template Skill #1 (`geoguessr_area_code`): upgraded to **all 346 active US area codes** across 50 states + DC with `easy`/`medium`/`hard`/`all` tiers.
   - Official Template Skill #2 (`weather_lookup`): free live global weather & daily forecast via Open-Meteo (zero API key).
   - Live per-turn MCP tool refresh for true zero-restart skill hot-reload (`puppy_reload`).
 - **Multilingual Docs & GitHub Pages**:
-  - 100% 6-language (`zh`, `en`, `ja`, `es`, `de`, `fr`) interactive web docs (`index.html`, `architecture.html`, `kids_guide.html`, `advanced_ai_guide.html`) live at `https://kevin8864.github.io/openpawpi/`.
+  - 100% 6-language (`zh`, `en`, `ja`, `es`, `de`, `fr`) interactive web docs (`index.html`, `architecture.html`, `kids_guide.html`, `advanced_ai_guide.html`) live at `https://openpawpi.com/`.
   - Pi 5 WiFi + iPhone hotspot failover guide and Day 1 vs. Day 2+ deployment docs.
 
 ### Verification

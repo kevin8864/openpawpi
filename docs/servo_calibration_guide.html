@@ -67,7 +67,7 @@
 <body>
 <div class="wrap">
   <h1>🐕 PuppyPi 舵机“挪 1 格齿 + 微调偏差”动画图解</h1>
-  <p class="sub">专治你的 <b>ID:2 (+100)</b>、<b>ID:5 (-100)</b>、<b>ID:6 (+100)</b> 偏差顶死导致握手摔倒的问题</p>
+  <p class="sub">解决 PuppyPi 任意舵机（如 <b>ID:1–ID:8</b>）偏差顶死 <b>±100</b> 导致站立/握手易摔的通用校准图解</p>
 
   <div class="card">
     <div class="tabs" id="tabs">
@@ -86,7 +86,7 @@
 
         <!-- Servo Body -->
         <rect x="155" y="65" width="110" height="75" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
-        <text x="210" y="88" text-anchor="middle" fill="#94a3b8" font-size="11">舵机本体 (ID:2 / 5 / 6)</text>
+        <text x="210" y="88" text-anchor="middle" fill="#94a3b8" font-size="11">舵机本体 (ID:1–8)</text>
 
         <!-- Spline Gear (25-tooth metallic shaft) -->
         <g id="splineShaft" transform="translate(210, 125)">
@@ -127,11 +127,11 @@
   </div>
 
   <div class="card">
-    <h2 style="font-size:16px; margin-bottom:10px; color:#38bdf8;">✅ 你这套机器狗的实操速查表（5 分钟搞定）</h2>
+    <h2 style="font-size:16px; margin-bottom:10px; color:#38bdf8;">✅ PuppyPi 8 舵机实操速查表（5 分钟搞定）</h2>
     <ul class="checklist">
       <li>1️⃣ <strong>架空机器狗</strong>：把肚子垫在一个小盒子/书本上，让 4 条腿完全悬空离地。</li>
-      <li>2️⃣ <strong>先把偏差归 0</strong>：在上位机/APP 把 <code>ID:2</code>、<code>ID:5</code>、<code>ID:6</code> 的偏差滑块拉回 <code>0</code>，点击复位到 <code>1500</code>。</li>
-      <li>3️⃣ <strong>关电源再拧螺丝</strong>：拧松这 3 个舵机圆心小螺丝，把腿（舵盘）拔下来（不挡螺丝刀）。</li>
+      <li>2️⃣ <strong>先把偏差归 0</strong>：在上位机/APP 把偏差顶到 ±100 的舵机滑块拉回 <code>0</code>，点击复位到 <code>1500</code>。</li>
+      <li>3️⃣ <strong>关电源再拧螺丝</strong>：拧松对应舵机圆心小螺丝，把腿（舵盘）拔下来（不挡螺丝刀）。</li>
       <li>4️⃣ <strong>开机锁死 1500 → 挪 1 格齿插回</strong>：重新开机让空轴转到精确中位，把腿尽量对齐绿色垂直/水平线直接套回花键齿，拧紧螺丝。</li>
       <li>5️⃣ <strong>最后微调 &amp; 保存</strong>：现在只需把滑块在 <code>-30 ~ +30</code> 之间轻轻微调到完全笔直，点<strong>保存偏差</strong>即可！</li>
     </ul>

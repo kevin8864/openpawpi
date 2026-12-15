@@ -11,14 +11,14 @@ class VisionFacesTest(unittest.TestCase):
     def test_enroll_recognize_persist_remove(self):
         with tempfile.TemporaryDirectory() as d:
             r = FaceRegistry(Path(d), threshold=.9)
-            r.enroll("James", [1, 0], "Dad")
+            r.enroll("Alex", [1, 0], "Dad")
             r.enroll("Nina", [0, 1], "Mom")
-            r.enroll("Andy", [1, 1], "Kid")
-            self.assertEqual(r.recognize([0.99, .01])["name"], "James")
+            r.enroll("Leo", [1, 1], "Kid")
+            self.assertEqual(r.recognize([0.99, .01])["name"], "Alex")
             self.assertFalse(r.recognize([-1, 0])["matched"])
             self.assertEqual(FaceRegistry(Path(d), threshold=.9).recognize([0, 1])["name"], "Nina")
             with self.assertRaises(ValueError): r.enroll("../bad", [1, 0])
-            self.assertTrue(r.remove_person("Andy")); self.assertFalse(r.remove_person("Andy"))
+            self.assertTrue(r.remove_person("Leo")); self.assertFalse(r.remove_person("Leo"))
 
     def test_mock_camera(self):
         c = CameraCapture(mode="mock")
@@ -28,7 +28,7 @@ class VisionFacesTest(unittest.TestCase):
     def test_unicode_reserved_and_invalid_embeddings(self):
         with tempfile.TemporaryDirectory() as d:
             r = FaceRegistry(d)
-            for name in ("王爷爷", "朱奶奶", "牛爷爷", "陈奶奶"):
+            for name in ("张爷爷", "李奶奶", "赵爷爷", "林奶奶"):
                 r.enroll(name, [1, 0])
             for name in ("CON", "prn", "AUX", "NUL", "COM1", "LPT9"):
                 with self.assertRaises(ValueError): r.enroll(name, [1, 0])

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "official_registry": "https://github.com/kevin8864/openpawpi-skills",
-  "registry_raw_url": "https://raw.githubusercontent.com/kevin8864/openpawpi-skills/main/registry.json",
+  "official_registry": "https://github.com/openpawpi/openpawpi-skills",
+  "registry_raw_url": "https://raw.githubusercontent.com/openpawpi/openpawpi-skills/main/registry.json",
   "skills": [
     {"id": "geoguessr_area_code", "name": "GeoGuessr US Area Code Challenge", "version": "1.1.0", "official": true, "featured": true, "path": "workspace/skills/geoguessr_area_code"},
     {"id": "weather_lookup", "name": "Live Weather Assistant", "version": "1.0.0", "official": true, "featured": true, "path": "workspace/skills/weather_lookup"}

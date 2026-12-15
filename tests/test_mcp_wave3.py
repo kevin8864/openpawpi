@@ -29,10 +29,10 @@ class Wave3Tests(unittest.TestCase):
   expected={'puppy_run_action','puppy_move','puppy_set_pose','puppy_go_home','puppy_speak','puppy_express_emotion','puppy_get_status','puppy_recognize_person','puppy_enroll_face','puppy_list_people','puppy_list_songs','puppy_play_song','puppy_stop_song','puppy_sing_and_dance','puppy_reload','plugin_echo'}
   self.assertTrue(expected <= names)
  def test_faces(self):
-  call(self.s,'puppy_enroll_face',{'name':'王爷爷','sample_text':'grandpa','role':'family'})
-  call(self.s,'puppy_enroll_face',{'name':'Andy','sample_text':'andy'})
+  call(self.s,'puppy_enroll_face',{'name':'张爷爷','sample_text':'grandpa','role':'family'})
+  call(self.s,'puppy_enroll_face',{'name':'Leo','sample_text':'leo'})
   self.assertTrue(call(self.s,'puppy_recognize_person',{'sample_text':'grandpa'})['matched'])
-  self.assertEqual({p['name'] for p in call(self.s,'puppy_list_people')['people']},{'王爷爷','Andy'})
+  self.assertEqual({p['name'] for p in call(self.s,'puppy_list_people')['people']},{'张爷爷','Leo'})
  def test_audio(self):
   self.assertEqual(call(self.s,'puppy_list_songs')['songs'],['hello.wav'])
   self.assertEqual(call(self.s,'puppy_play_song',{'song_name':'hello.wav'})['current_song'],'hello.wav')

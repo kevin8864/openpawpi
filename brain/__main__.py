@@ -160,7 +160,7 @@ def speak_local(text: str, platform_name=None, runner=None, prefer_neural=None) 
                     return True
             except Exception:
                 speak_fast_local = None  # type: ignore
-            # 2. Online natural streaming Edge-TTS (unified voice + fluent mixed ZH/EN like "James")
+            # 2. Online natural streaming Edge-TTS (unified voice + fluent mixed ZH/EN like "Alex")
             if os.getenv("OPENPAWPI_TTS_OFFLINE_FIRST", "0") != "1":
                 if _speak_edge_tts(text, platform_name, runner):
                     return True

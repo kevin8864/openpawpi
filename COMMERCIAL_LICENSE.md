@@ -40,7 +40,7 @@ The **OpenPawPi** name, logos, and branding are the property of the OpenPawPi pr
 
 ## 5. How to Request a Commercial or Institutional License
 
-To inquire about school/institution seat pricing, hardware OEM bundling, or commercial licensing, please open a licensing inquiry via GitHub (`https://github.com/kevin8864/openpawpi`) or contact the repository owner directly.
+To inquire about school/institution seat pricing, hardware OEM bundling, or commercial licensing, please open a licensing inquiry via GitHub (`https://github.com/openpawpi/openpawpi`) or visit `https://openpawpi.com`.
 
 ---
 
@@ -60,4 +60,4 @@ To inquire about school/institution seat pricing, hardware OEM bundling, or comm
 - 随商业机器狗硬件或套件预装、打包销售；
 - 基于 OpenPawPi 开发闭源商业产品、云服务或移动端应用；
 
-请通过 GitHub 仓库（`https://github.com/kevin8864/openpawpi`）联系项目版权人获取正式的**教育机构/商业授权**。
+请通过 GitHub 仓库（`https://github.com/openpawpi/openpawpi`）或官网（`https://openpawpi.com`）联系项目版权人获取正式的**教育机构/商业授权**。
