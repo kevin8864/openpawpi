@@ -42,12 +42,13 @@ CHAT_HTML = """<!DOCTYPE html>
   }
   .pill.on { background: rgba(56,189,248,0.2); border-color: var(--accent); color: var(--accent); }
   .quick {
-    display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; background: #0e1529;
-    border-bottom: 1px solid var(--border); -webkit-overflow-scrolling: touch;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 10px;
+    background: #0e1529; border-bottom: 1px solid var(--border);
   }
   .quick button {
-    flex: 0 0 auto; background: #192442; color: #dbe7ff; border: 1px solid #2a3b68;
-    border-radius: 999px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+    background: #192442; color: #dbe7ff; border: 1px solid #2a3b68;
+    border-radius: 10px; padding: 7px 4px; font-size: 11px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
   }
   .quick button:active { transform: scale(0.96); background: #24355f; }
   main { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
