@@ -142,10 +142,12 @@ class RosbridgeRobotBackend(RobotBackend):
             self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
         return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": duration, "speed": spd}
 
-    def set_pose(self, roll: float = 0.0, pitch: float = 0.0, yaw: float = 0.0, height: float = -10.0, x_shift: float = 0.0, run_time: int = 500) -> Dict[str, Any]:
+    def set_pose(self, roll: float = 0.0, pitch: float = 0.0, yaw: float = 0.0, height: float = -10.0, x_shift: float = -0.5, run_time: int = 500, stance_x: float = 0.0, stance_y: float = 0.0) -> Dict[str, Any]:
         msg = {
             "roll": float(roll), "pitch": float(pitch), "yaw": float(yaw),
-            "height": float(height), "x_shift": float(x_shift), "run_time": int(run_time),
+            "height": float(height), "x_shift": float(x_shift),
+            "stance_x": float(stance_x), "stance_y": float(stance_y),
+            "run_time": int(run_time),
         }
         ok = self._publish("/puppy_control/pose", "puppy_control/Pose", msg)
         return {"success": ok, "backend": "rosbridge", "pose": msg}
