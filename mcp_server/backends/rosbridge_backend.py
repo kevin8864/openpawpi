@@ -127,20 +127,30 @@ class RosbridgeRobotBackend(RobotBackend):
             self._posture = action_name
         return {"success": ok, "backend": "rosbridge", "action": action_name, "d6ac": d6ac, "wait": wait}
 
-    def move(self, direction: str, duration: float = 1.5, speed: float = 5.0) -> Dict[str, Any]:
+    def move(self, direction: str, duration: float = 1.5, speed: float = 6.0) -> Dict[str, Any]:
         if direction not in self.DIRECTIONS:
             raise ValueError(f"Invalid direction: {direction}")
-        # Ensure official Hiwonder balanced Stand pose + 3-leg-grounded static crawl gait
-        self._publish("/puppy_control/pose", "puppy_control/Pose", {"stance_x": 0.0, "stance_y": 0.0, "x_shift": -0.5, "height": -10.0, "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "run_time": 400})
-        self._publish("/puppy_control/gait", "puppy_control/Gait", {"overlap_time": 0.4, "swing_time": 0.3, "clearance_time": 0.26, "z_clearance": 3.0})
-        spd = max(2.0, min(6.0, float(speed)))
+        topic = "/puppy_control/velocity/autogait"
+        if direction == "stop":
+            ok = self._publish(topic, "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
+            return {"success": ok, "backend": "rosbridge", "direction": "stop", "duration": 0.0, "speed": 0.0}
+        # 1. Always settle into balanced factory Stand pose BEFORE lifting any leg (prevents mid-standup flips!)
+        self._publish("/puppy_control/pose", "puppy_control/Pose", {"stance_x": 0.0, "stance_y": 0.0, "x_shift": -0.5, "height": -10.0, "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "run_time": 450})
+        self.sleep_fn(0.5)
+        self._posture = "stand"
+        # 2. Use Hiwonder's factory /puppy_control/velocity/autogait (<=10 cm/s -> auto 3-leg static crawl + CG shift!)
+        spd = max(3.0, min(8.0, float(speed)))
         x = spd if direction == "forward" else (-spd if direction == "back" else 0.0)
         yaw = math.radians(18) if direction == "turn_left" else (math.radians(-18) if direction == "turn_right" else 0.0)
-        ok = self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": round(x, 2), "y": 0.0, "yaw_rate": round(yaw, 3)})
-        if direction != "stop" and duration > 0:
-            self.sleep_fn(min(3.5, float(duration)))
-            self._publish("/puppy_control/velocity", "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
-        return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": duration, "speed": spd}
+        dur = max(0.3, min(3.5, float(duration)))
+        # Soft ramp-up (50% -> 100%) to avoid sudden servo jerk on start
+        ramp_t = min(0.35, dur * 0.3)
+        ok = self._publish(topic, "puppy_control/Velocity", {"x": round(x * 0.5, 2), "y": 0.0, "yaw_rate": round(yaw * 0.5, 3)})
+        self.sleep_fn(ramp_t)
+        ok = self._publish(topic, "puppy_control/Velocity", {"x": round(x, 2), "y": 0.0, "yaw_rate": round(yaw, 3)}) and ok
+        self.sleep_fn(max(0.1, dur - ramp_t))
+        self._publish(topic, "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
+        return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": dur, "speed": spd, "topic": topic}
 
     def set_pose(self, roll: float = 0.0, pitch: float = 0.0, yaw: float = 0.0, height: float = -10.0, x_shift: float = -0.5, run_time: int = 500, stance_x: float = 0.0, stance_y: float = 0.0) -> Dict[str, Any]:
         msg = {
