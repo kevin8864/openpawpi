@@ -249,13 +249,13 @@ class LifeEngine:
             self._safe_pose(roll=0.0, pitch=0.14, yaw=0.0, height=-8.5, x_shift=0.8, run_time=260)
             return "startled"
 
-        # 2. Gentle hand hovering at 10..24 cm for 0.4s: affectionate petting response!
-        if 10.0 <= dist_cm <= 24.0:
+        # 2. Gentle hand intentionally hovering close at 10..15.5 cm for 0.6s: affectionate petting response!
+        if 10.0 <= dist_cm <= 15.5:
             if self._stuck_zone == "pet":
                 return None
             if self._pet_hold_since is None:
                 self._pet_hold_since = t
-            elif (t - self._pet_hold_since) >= 0.4:
+            elif (t - self._pet_hold_since) >= 0.6:
                 self._pet_hold_since = None
                 self._stuck_zone = "pet"
                 self._last_reflex_at = t
