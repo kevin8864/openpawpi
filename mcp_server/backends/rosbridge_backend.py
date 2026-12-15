@@ -152,19 +152,26 @@ class RosbridgeRobotBackend(RobotBackend):
             self._posture = "stand"
         return {"success": ok, "backend": "rosbridge", "action": norm_name, "d6ac": d6ac, "wait": wait}
 
-    def move(self, direction: str, duration: float = 1.5, speed: float = 13.0) -> Dict[str, Any]:
+    def move(self, direction: str, duration: float = 1.5, speed: float = 12.0) -> Dict[str, Any]:
         if direction not in self.DIRECTIONS:
             raise ValueError(f"Invalid direction: {direction}")
-        topic = "/puppy_control/velocity/autogait"
+        topic = "/puppy_control/velocity"
         if direction == "stop":
             ok = self._publish(topic, "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
             return {"success": ok, "backend": "rosbridge", "direction": "stop", "duration": 0.0, "speed": 0.0}
-        # 1. Always call factory go_home (resets Stand + servo_run_time=0) BEFORE lifting any leg!
+        # 1. Reset Stand + shift CG back (x_shift=+1.2 counters front speaker/sonar weight) + compact z_clearance=3.0!
         self._call_service("/puppy_control/go_home", {})
         self.sleep_fn(0.55)
+        self._publish("/puppy_control/pose", "puppy_control/Pose", {
+            "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "height": -10.0,
+            "x_shift": 1.2, "stance_x": 0.0, "stance_y": 0.0, "run_time": 350,
+        })
+        self._publish("/puppy_control/gait", "puppy_control/Gait", {
+            "overlap_time": 0.15, "swing_time": 0.18, "clearance_time": 0.0, "z_clearance": 3.0,
+        })
+        self.sleep_fn(0.4)
         self._posture = "stand"
-        # 2. Match Hiwonder factory joystick (VelocityX=15 -> 10 < x <= 15 -> clearance_time=0 diagonal Trot!).
-        #    Slow x<=10 uses single-leg crawl (clearance_time>0.25s) which pitches forward with top speaker/sonar weight.
+        # 2. Diagonal Trot (11-15 cm/s, clearance_time=0) -> steady balanced forward/back/turn!
         spd = max(11.0, min(15.0, float(speed)))
         x = spd if direction == "forward" else (-spd if direction == "back" else 0.0)
         yaw = math.radians(18) if direction == "turn_left" else (math.radians(-18) if direction == "turn_right" else 0.0)
