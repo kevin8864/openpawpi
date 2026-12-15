@@ -235,7 +235,7 @@ def main():
                 life.set_eyes("alert_red")
                 send_webhook_notification(f"⚠️ 帕皮摔倒了（机身倾斜 {tilt_deg:.0f}°），已自动停止舵机保护，快扶我起来吧！")
                 if args.tts:
-                    speak_local("Woof! I tipped over! Servos stopped, please pick me up!" if _is_en_mode() else "汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
+                    speak_local("Oops! I fell! Please help me up!" if _is_en_mode() else "汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
             def _on_recover():
                 print("[openpawpi-mode-b] RECOVERED upright!", flush=True)
                 life.set_eyes("happy_green")
