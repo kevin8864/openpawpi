@@ -121,7 +121,18 @@ class LifeEngine:
         self._last_micro_move = time.monotonic()
         self._pet_hold_since: Optional[float] = None
         self._last_reflex_at = -1e9
+        self._busy = False
         self._running = False
+
+    def set_busy(self, busy: bool) -> None:
+        """Pause background poses & ultrasonic reflexes while actively executing a command, vision, or game turn."""
+        now = time.monotonic()
+        with self._lock:
+            self._busy = bool(busy)
+            self._last_interaction = now
+            if not busy:
+                # Delay next background micro-motion after an explicit command finishes
+                self._last_micro_move = now
 
     def start(self) -> None:
         if self._running:
@@ -179,6 +190,8 @@ class LifeEngine:
             self._safe_pose(roll=0.0, pitch=-0.18, yaw=0.0, height=-9.0, x_shift=-0.3, run_time=350)
         elif kind == "thinking":
             self.eyes.set_pattern("thinking_amber")
+        elif kind == "ready":
+            self.eyes.set_pattern("blink_cyan")
 
     def process_ultrasonic_distance(self, dist_cm: Optional[float], now: Optional[float] = None) -> Optional[str]:
         """Pure-logic ultrasonic petting & startle reflex handler (testable without hardware)."""
@@ -217,6 +230,11 @@ class LifeEngine:
         with self._lock:
             st = self.state
             idle_for = t - self._last_interaction
+            busy = self._busy
+
+        # Do NOT compete with active voice turns, face capture, motion commands, or games!
+        if busy:
+            return None
 
         # Check ultrasonic sensor for hand-wave / petting interaction
         dist = self.eyes.get_distance_cm()
@@ -236,8 +254,8 @@ class LifeEngine:
             self.eyes.blink(count=1)
             return "blink"
 
-        # Subtle biological micro-motion (visibly lifelike, servo-safe; negative pitch = nose up!)
-        if st == "ALERT" and (t - self._last_micro_move >= 5.0):
+        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; negative pitch = nose up!)
+        if st == "ALERT" and (t - self._last_micro_move >= 12.0):
             self._last_micro_move = t
             tilt = random.choice((-0.14, 0.14, 0.0))
             pitch = random.choice((-0.12, -0.22, -0.06))

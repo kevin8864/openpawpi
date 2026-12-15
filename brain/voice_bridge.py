@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+import threading
 from .nanobot_config import load_persona
 from .router import HybridLLMRouter
 from .emote_bridge import parse_emotes_and_clean
@@ -14,18 +15,22 @@ class MCPStdioClient:
         args = [command, "-m", "mcp_server", "--backend", backend]
         if camera: args += ["--camera", camera]
         self.process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        self._lock = threading.Lock()
         self.request_id = 0
         self._request("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "openpawpi", "version": "1.0"}})
         self._notify("notifications/initialized", {})
     def _request(self, method, params):
-        self.request_id += 1
-        self.process.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.request_id, "method": method, "params": params}) + "\n"); self.process.stdin.flush()
-        response = json.loads(self.process.stdout.readline())
-        if response.get("id") != self.request_id: raise RuntimeError("MCP JSON-RPC response id mismatch")
-        if "error" in response: raise RuntimeError(f"MCP error: {response['error']}")
-        return response
+        with self._lock:
+            self.request_id += 1
+            req_id = self.request_id
+            self.process.stdin.write(json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params}) + "\n"); self.process.stdin.flush()
+            response = json.loads(self.process.stdout.readline())
+            if response.get("id") != req_id: raise RuntimeError("MCP JSON-RPC response id mismatch")
+            if "error" in response: raise RuntimeError(f"MCP error: {response['error']}")
+            return response
     def _notify(self, method, params):
-        self.process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": method, "params": params}) + "\n"); self.process.stdin.flush()
+        with self._lock:
+            self.process.stdin.write(json.dumps({"jsonrpc": "2.0", "method": method, "params": params}) + "\n"); self.process.stdin.flush()
     def tools(self):
         result = self._request("tools/list", {}).get("result", {}).get("tools", [])
         return [{"type": "function", "function": {"name": x["name"], "description": x.get("description", ""), "parameters": x.get("inputSchema", {"type": "object", "properties": {}})}} for x in result]

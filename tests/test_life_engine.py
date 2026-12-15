@@ -56,6 +56,23 @@ class TestLifeEngine(unittest.TestCase):
         self.assertEqual(eyes.current_pattern, "happy_green")
         self.assertIn("purr_happy", sounds)
 
+    def test_busy_pauses_background_motion_and_reflexes(self):
+        poses = []
+        eyes = RGBEyesController(enable_hw=False)
+        life = LifeEngine(pose_fn=lambda **kw: poses.append(kw), eyes=eyes, nap_timeout_s=30.0)
+        life.notify_interaction("wake")
+        poses.clear()
+        life.set_busy(True)
+        # Even after 40s, busy prevents auto-nap or background micro-motion from colliding with active tasks
+        self.assertIsNone(life.tick(now=life._last_interaction + 40.0))
+        self.assertEqual(poses, [])
+        life.set_busy(False)
+        # After clearing busy and waiting 15s idle, blink + curious tilt resume cleanly
+        t_resume = life._last_micro_move + 15.0
+        self.assertEqual(life.tick(now=t_resume), "blink")
+        self.assertEqual(life.tick(now=t_resume + 0.5), "curious_tilt")
+        self.assertEqual(len(poses), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

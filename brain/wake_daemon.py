@@ -246,9 +246,13 @@ def main():
                     fast = match_fast_action(transcript)
                     if fast is not None:
                         print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
-                        if args.tts:
-                            threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
-                        mcp.call(fast.tool, fast.arguments)
+                        life.set_busy(True)
+                        try:
+                            if args.tts:
+                                threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
+                            mcp.call(fast.tool, fast.arguments)
+                        finally:
+                            life.set_busy(False)
                         continue
                     if len(transcript.strip()) <= 10:
                         speak_local("汪！我在呢，请说！")
@@ -274,9 +278,14 @@ def main():
                         fast = match_fast_action(transcript)
                         if fast is not None:
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
-                            if args.tts:
-                                speak_local(fast.reply)
-                            mcp.call(fast.tool, fast.arguments)
+                            life.set_busy(True)
+                            try:
+                                if args.tts:
+                                    speak_local(fast.reply)
+                                mcp.call(fast.tool, fast.arguments)
+                            finally:
+                                life.set_busy(False)
+                                life.notify_interaction("ready")
                             continue
                     if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False) and not transcript:
                         user_payload = build_direct_audio_content(wav, speaker_prefix)
@@ -286,8 +295,14 @@ def main():
                         user_payload = f"{speaker_prefix}{transcript}"
 
                 play_thinking_chime()
-                tools = mcp.tools()
-                bridge.run_turn(user_payload, tools=tools)
+                life.set_busy(True)
+                try:
+                    tools = mcp.tools()
+                    bridge.run_turn(user_payload, tools=tools)
+                finally:
+                    life.set_busy(False)
+                    if active:
+                        life.notify_interaction("ready")
             except (EOFError, KeyboardInterrupt):
                 break
             except Exception as exc:
