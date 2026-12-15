@@ -421,7 +421,10 @@ def create_web_chat_server(
                                 reply = "Hmm, lean a little closer so I can see your face!" if en_mode else "嗯，再靠近一点让我看清你的脸吧！"
                         elif fast.tool == "puppy_see":
                             en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
-                            desc = (res.get("description") if isinstance(res, dict) else str(res or "")).strip()
+                            if isinstance(res, dict):
+                                desc = str(res.get("description") or res.get("error") or "").strip()
+                            else:
+                                desc = str(res or "").strip()
                             reply = desc or ("I'm looking around!" if en_mode else "我正在四处张望呢！")
                             img_url = f"/api/snapshot?t={int(time.time() * 1000)}"
                         else:
