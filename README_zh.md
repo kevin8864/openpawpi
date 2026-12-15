@@ -6,18 +6,31 @@
 
 [English](README.md) | **中文**
 
-**OpenPawPi（帕皮 / PawPi）** 是一个面向 **Hiwonder PuppyPi（树莓派 5 / ROS 2）** 的轻量级开源具身智能机器狗框架。
+**OpenPawPi（帕皮 / PawPi）** 是一个面向 **$500 级桌面机器人** 的开源**端侧优先（Edge-First）具身智能操作系统**——首发深度实测 **Hiwonder PuppyPi（树莓派 5）**，并通过极薄的硬件适配层解耦，未来可平滑扩展到 **OpenDuck** 等任意树莓派桌面陪伴机器人。
 
-它把零散的 ROS 2 单项脚本升级为一个**开机即活、事件驱动、支持热加载技能、云端 Gemini + 本地 Ollama 双大脑、且适合家长和孩子共同开发**的家庭陪伴与个人助理机器狗。
+它把零散的 ROS 单项脚本升级为一个**开机即活、具备生物生命感、近乎 0 API 消耗、隐私本地化、且适合家长和孩子共同开发**的家庭具身 AI 伙伴。
 
-## ✨ 核心架构与 v0.2.0 亮点
+## ⚡ 端侧优先混合架构（极低 API 消耗，家用近乎 0 成本）
 
-- **感知与安全反射层（`vision/`、`audio/`、`autonomy/`）**：**OpenCV YuNet + SFace 128 维本地人脸识别**、`puppy_see` 实时摄像头多模态视觉、**24 维本地听声辨人（声纹识别）**、防跌落毫秒级急停（`SafetyGuard`）。
-- **统一大脑层（`brain/`、`skills_loader/`、`workspace/`）**：低延迟 **Gemini**（0.7s 语音转写 + 404 自动发现最新模型）+ 断网自动切换本地 **Ollama**；内置思考提示音、Edge 真人神经语音、3 层动作旁白清洗与映射（`emote_bridge`）、主人权限锁（`OwnerRBAC`）以及零重启热加载技能引擎。
-- **身体执行层（`mcp_server/`）**：标准 JSON-RPC 2.0 MCP Stdio 服务端（20+ 内置与插件工具），真机直连 PuppyPi ROS 2，电脑上用 `--backend mock --mic --tts --camera` 一键开启真眼/真耳/真嘴仿真。
+市面上许多纯云端 AI 机器人全天候把音视频推上云端，动辄每月消耗 $50~$100 Token 费且延迟高。**OpenPawPi 将 90%+ 高频交互全部压在树莓派 5 本地跑**：
+
+| 能力模块 | 运行位置 | 延迟 / 费用 |
+|---|---|---|
+| **中英离线语音识别**（`sherpa-onnx` SenseVoice INT8） | 🟢 **100% 树莓派本地** | ~100–400ms · **0 元** |
+| **高频动作指令**（站/坐/走/转/握手/休息） | 🟢 **100% 本地极速路由** | `<1ms` · **0 元** |
+| **三态生命感引擎**（打盹省电/清醒张望/超声波摸头 + IMU 防摔） | 🟢 **100% 树莓派本地** | 实时 · **0 元** |
+| **人脸记忆 + 声纹辨人 + AR 玩具识别** | 🟢 **100% 树莓派本地** | 本地 ONNX/OpenCV · **0 元** |
+| **0ms 常用语缓存 + 离线 Kokoro v1.1-zh 双语语音** | 🟢 **100% 树莓派本地** | 0ms / 本地 · **0 元** |
+| **手机极简文字聊天页（`:8090`）** | 🟢 **100% 本地 / Tailscale** | 0 额外 Token · **0 元** |
+| **自由闲聊 & 复杂看图问答（`puppy_see`）** | ☁️ **按需调用云端大模型**（Gemini Flash / DeepSeek / Qwen 等）→ **断网无缝切本地 Ollama** | 免费层基本 0 元 |
+
+## ✨ 核心架构与亮点
+
+- **通用大脑层（85% 硬件无关，`brain/`、`autonomy/`、`vision/`、`audio/`）**：离线 0.5s 语音、人脸/声纹家庭记忆、三态生命感引擎、全局防撞锁与单声道语音队列、手机 PWA 文字遥控页、热加载技能插件——**换 OpenDuck 等新机身可直接复用**。
+- **薄硬件适配层（15% 机身专属，`mcp_server/backends/`）**：标准 JSON-RPC 2.0 MCP Stdio（20+ 工具），真机对齐幻尔原厂 `/puppy_control/velocity/autogait` 与姿态安全包络，电脑上 `--backend mock` 零硬件即可全感官开发。
 - **三仓开源生态**：
-  - `openpawpi`（公开核心仓，内置全美 346 区号猜谜 + 免费实时天气 2 个官方样板技能）
-  - [`openpawpi-skills`](https://github.com/openpawpi/openpawpi-skills)（社区技能与 Sim-to-Real RL 动作策略索引仓 + 3 文件开发模板 + CI 自动校验）
+  - `openpawpi`（核心 OS 仓，110 项单元测试 + 6 国语言互动文档 + 官方案例技能）
+  - [`openpawpi-skills`](https://github.com/openpawpi/openpawpi-skills)（社区技能与 Sim-to-Real RL 步态包注册中心 + 3 文件模板 + CI 自动校验）
   - `openpawpi-memory`（家庭私有记忆仓，只同步数学特征向量，绝不上传原图和录音）
 
 完整更新日志见 [CHANGELOG.md](CHANGELOG.md)。
@@ -32,7 +45,7 @@
 ## 🚀 快速开始（Mac / Windows / VSCode，无需真机）
 
 ```bash
-# 1. 运行全量 86 项单元测试（纯 Python 3.11+ 标准库，零外部依赖）
+# 1. 运行全量 110 项单元测试（纯 Python 3.11+ 标准库，零外部依赖）
 python3 -m unittest discover -s tests -p "test_*.py" -v
 
 # 2. 全感官仿真模式（真摄像头 + 真麦克风 + 真人语音 + 模拟四条腿）

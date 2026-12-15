@@ -6,34 +6,49 @@
 
 **English** | [中文](README_zh.md)
 
-**OpenPawPi (PawPi / 帕皮)** is a lightweight, open-source embodied AI robot dog framework built for **Hiwonder PuppyPi (Raspberry Pi 5 / ROS 2)**.
+**OpenPawPi (PawPi / 帕皮)** is an open-source, **edge-first Embodied AI OS** for **$500 desktop robots** — battle-tested on **Hiwonder PuppyPi (Raspberry Pi 5)** and cleanly separated via a thin Hardware Adapter layer so the same brain can power **OpenDuck** and other Raspberry Pi 5 companion robots.
 
-It turns standalone ROS 2 robot demos into an always-on, event-driven, personality-rich home companion and future personal assistant — designed so **parents and kids can build together**.
+It turns standalone ROS demos into an always-on, biologically lifelike, privacy-first home companion with **near-$0 monthly API cost** — designed so **parents and kids can build together**.
+
+## ⚡ Edge-First Hybrid Architecture (Near-$0 API Cost)
+
+Unlike cloud-only AI robots that burn $50–$100/month streaming audio/video to cloud APIs, **90%+ of OpenPawPi runs 100% locally on Raspberry Pi 5**:
+
+| Capability | Where It Runs | Latency / Cost |
+|---|---|---|
+| **Offline Bilingual STT** (`sherpa-onnx` SenseVoice INT8) | 🟢 **100% Local on Pi 5** | ~100–400ms · **$0** |
+| **Instant Action Commands** (stand, sit, walk, wave, sleep) | 🟢 **100% Local Fast-Path** | `<1ms` · **$0** |
+| **Lifelikeness Engine** (3-state nap/alert/pet + RGB eyes + IMU fall guard) | 🟢 **100% Local on Pi 5** | Real-time · **$0** |
+| **Face ID + Voiceprint Memory + AR Object Detection** | 🟢 **100% Local on Pi 5** | Local ONNX/OpenCV · **$0** |
+| **0ms Cached Phrases + Offline Kokoro v1.1-zh Bilingual TTS** | 🟢 **100% Local on Pi 5** | 0ms / local · **$0** |
+| **Mobile PWA Web Chat (`:8090`)** | 🟢 **100% Local / Tailscale** | Zero extra tokens · **$0** |
+| **Open-Ended Chat & Scene Q&A (`puppy_see`)** | ☁️ **On-Demand Cloud LLM** (Gemini Flash / OpenAI / DeepSeek / Qwen) → **Offline Ollama fallback** | Free tier / ~$0/mo |
 
 ## ✨ Architecture
 
 ```text
-[Mic (Voiceprint ID + 0.7s STT) · Camera (YuNet+SFace + puppy_see) · SafetyGuard]
+[Mic (Offline SenseVoice INT8 + Voiceprint) · Camera (YuNet+SFace) · I2C RGB Sonar · IMU FallGuard]
                                       │
                                       ▼
 ┌──────────────────────────────────────────────────────────┐
-│  Brain: brain/ + skills_loader/ + workspace/             │
-│  • Primary: Gemini (auto-discovery on 404, multimodal)   │
-│  • Fallback: Local Ollama (offline-ready)                │
-│  • Emote-to-Action Bridge + Owner RBAC + Thinking Chime  │
-│  • Zero-Restart Hot-Reload Skills (GeoGuessr 346 + Weather)
+│  Universal Brain (85% Hardware-Agnostic): brain/ + autonomy/
+│  • <1ms Local Fast-Path + 3-State Lifelikeness Engine    │
+│  • On-Demand Cloud LLM (Gemini/OpenAI/DeepSeek) + Ollama │
+│  • Unified Voice (0ms Cache + Edge-TTS + Kokoro Offline) │
+│  • Mobile PWA Web Chat (:8090) + Hot-Reload Skills       │
 └───────────────────────────┬──────────────────────────────┘
                             │ Standard MCP (JSON-RPC 2.0 Stdio · 20+ Tools)
                             ▼
 ┌──────────────────────────────────────────────────────────┐
-│  Body: mcp_server/ + audio/                              │
-│  • Laptop Mode: --backend mock --mic --tts --camera      │
-│  • Pi5 Mode: Real PuppyPi ROS 2 (/puppy_control/*)       │
+│  Thin Robot Hardware Adapter (15% Body-Specific):        │
+│  • Laptop Sim: --backend mock --mic --tts --camera       │
+│  • PuppyPi Pi 5: rosbridge (/puppy_control/velocity/autogait)
+│  • Future Desktop Bots: OpenDuck / custom Pi 5 adapters  │
 └──────────────────────────────────────────────────────────┘
 ```
 
 ### Three-Repo Open Ecosystem
-- **`openpawpi`** (this repo): Core framework, ROS 2 MCP server, vision/voiceprint/RBAC engines, 97+ unit tests, 6-language [interactive docs](https://openpawpi.github.io/openpawpi/), and built-in skills (`geoguessr_area_code`, `weather_lookup`, `volume_control`, `arena_launcher`).
+- **`openpawpi`** (this repo): Core Embodied AI OS, MCP server, Lifelikeness Engine, vision/voiceprint/RBAC, Mobile Web Chat, **110 unit tests**, 6-language [interactive docs](https://openpawpi.github.io/openpawpi/), and built-in skills.
 - **[`openpawpi-skills`](https://github.com/openpawpi/openpawpi-skills)**: Official community skills & Sim-to-Real RL motion policy registry (`registry.json`), 3-file plugin starter template, and automated CI PR validator.
 - **`openpawpi-memory`** (Private) + optional LAN `rsync`: Stores family profiles, `owners.json` permissions, and mathematical face/voiceprint embeddings only (zero raw photos or audio uploaded).
 
@@ -42,7 +57,7 @@ See [CHANGELOG.md](CHANGELOG.md) for full `v0.2.0` release highlights.
 ## 🚀 Quick Start (Mac / Windows / VSCode — No Robot Required)
 
 ```bash
-# 1. Run full unit test suite (86 tests, zero external deps required)
+# 1. Run full unit test suite (110 tests, zero external deps required)
 python3 -m unittest discover -s tests -p "test_*.py" -v
 
 # 2. Full-sensory simulator (real webcam + mic + neural voice + mocked 4 legs)
