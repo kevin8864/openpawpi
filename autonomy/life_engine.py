@@ -168,8 +168,8 @@ class LifeEngine:
         if play_yawn:
             self._safe_sfx("yawn_sleepy")
         self.eyes.set_pattern("breathe_blue")
-        # Belly-resting low stance (minimal servo torque & heat)
-        self._safe_pose(roll=0.0, pitch=0.0, yaw=0.0, height=-5.5, x_shift=1.5, run_time=600)
+        # Official Hiwonder LieDown belly-resting stance (height=-5.0, x_shift=2.0 -> minimal servo torque & heat)
+        self._safe_pose(roll=0.0, pitch=0.0, yaw=0.0, height=-5.0, x_shift=2.0, run_time=600)
 
     def notify_interaction(self, kind: str = "wake") -> None:
         """Transition into ALERT or PLAYFUL when spoken to or petted."""

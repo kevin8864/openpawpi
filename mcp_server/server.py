@@ -18,8 +18,8 @@ class Server:
   if is_real and hasattr(self.backend, 'set_pose'):
    try:
     import time as _t
-    # Hiwonder puppy.py: LookDown is negative pitch, positive pitch (+0.42 rad ≈ +24 deg) tilts nose UP!
-    self.backend.set_pose(pitch=0.42, height=-9.5, x_shift=-0.5, run_time=400)
+    # Hiwonder puppy.py: positive pitch tilts nose UP; +0.36 rad (~20.6 deg) stays inside 23 deg safe limit!
+    self.backend.set_pose(pitch=0.36, height=-9.5, x_shift=-0.2, run_time=500)
     _t.sleep(0.55)
    except Exception:
     pass

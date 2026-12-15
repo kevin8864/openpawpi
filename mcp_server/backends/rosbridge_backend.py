@@ -137,9 +137,15 @@ class RosbridgeRobotBackend(RobotBackend):
         ok = self._call_service("/puppy_control/runActionGroup", {"name": d6ac, "wait": bool(wait)})
         if wait:
             self.sleep_fn(self.ACTION_DURATIONS.get(norm_name, 2.2))
+            if norm_name not in ("sit", "lie_down"):
+                # Return cleanly to balanced factory Stand + reset servo_run_time=0
+                self._call_service("/puppy_control/go_home", {})
+                self.sleep_fn(0.4)
         self._last_action = norm_name
         if norm_name in ("sit", "lie_down"):
             self._posture = norm_name
+        else:
+            self._posture = "stand"
         return {"success": ok, "backend": "rosbridge", "action": norm_name, "d6ac": d6ac, "wait": wait}
 
     def move(self, direction: str, duration: float = 1.5, speed: float = 6.0) -> Dict[str, Any]:
@@ -149,9 +155,9 @@ class RosbridgeRobotBackend(RobotBackend):
         if direction == "stop":
             ok = self._publish(topic, "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
             return {"success": ok, "backend": "rosbridge", "direction": "stop", "duration": 0.0, "speed": 0.0}
-        # 1. Always settle into balanced factory Stand pose BEFORE lifting any leg (prevents mid-standup flips!)
-        self._publish("/puppy_control/pose", "puppy_control/Pose", {"stance_x": 0.0, "stance_y": 0.0, "x_shift": -0.5, "height": -10.0, "roll": 0.0, "pitch": 0.0, "yaw": 0.0, "run_time": 450})
-        self.sleep_fn(0.5)
+        # 1. Always call factory go_home (resets Stand + servo_run_time=0) BEFORE lifting any leg!
+        self._call_service("/puppy_control/go_home", {})
+        self.sleep_fn(0.55)
         self._posture = "stand"
         # 2. Use Hiwonder's factory /puppy_control/velocity/autogait (<=10 cm/s -> auto 3-leg static crawl + CG shift!)
         spd = max(3.0, min(8.0, float(speed)))
@@ -168,11 +174,18 @@ class RosbridgeRobotBackend(RobotBackend):
         return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": dur, "speed": spd, "topic": topic}
 
     def set_pose(self, roll: float = 0.0, pitch: float = 0.0, yaw: float = 0.0, height: float = -10.0, x_shift: float = -0.5, run_time: int = 500, stance_x: float = 0.0, stance_y: float = 0.0) -> Dict[str, Any]:
+        # Enforce Hiwonder puppy.py PoseFun hard bounds (yaw MUST be 0.0, height in [-13,-5], safe tilt <= 22 deg)
+        safe_roll = round(max(-0.28, min(0.28, float(roll))), 3)
+        safe_pitch = round(max(-0.38, min(0.38, float(pitch))), 3)
+        safe_height = round(max(-13.0, min(-5.0, float(height))), 2)
+        safe_x_shift = round(max(-2.0, min(2.5, float(x_shift))), 2)
+        safe_rt = max(250, min(2000, int(run_time)))
         msg = {
-            "roll": float(roll), "pitch": float(pitch), "yaw": float(yaw),
-            "height": float(height), "x_shift": float(x_shift),
-            "stance_x": float(stance_x), "stance_y": float(stance_y),
-            "run_time": int(run_time),
+            "roll": safe_roll, "pitch": safe_pitch, "yaw": 0.0,
+            "height": safe_height, "x_shift": safe_x_shift,
+            "stance_x": round(max(-3.0, min(3.0, float(stance_x))), 2),
+            "stance_y": round(max(-3.0, min(3.0, float(stance_y))), 2),
+            "run_time": safe_rt,
         }
         ok = self._publish("/puppy_control/pose", "puppy_control/Pose", msg)
         return {"success": ok, "backend": "rosbridge", "pose": msg}
