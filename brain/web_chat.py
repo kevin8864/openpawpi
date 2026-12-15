@@ -75,44 +75,110 @@ CHAT_HTML = """<!DOCTYPE html>
   <header>
     <div class="title">🐕 OpenPawPi</div>
     <div class="meta">
-      <span id="stBadge" class="pill">连接中...</span>
-      <button id="ttsToggle" class="pill" title="切换小狗是否出声朗读">🔇 静音文字</button>
+      <span id="stBadge" class="pill">...</span>
+      <button id="ttsToggle" class="pill"></button>
+      <button id="langToggle" class="pill">中 / EN</button>
     </div>
   </header>
-  <div class="quick">
-    <button onclick="takePhoto(false)">📷 拍一张</button>
-    <button onclick="takePhoto(true)">📸 抬头拍</button>
-    <button onclick="sendText('站起来')">🧍 站好</button>
-    <button onclick="sendText('坐下')">🪑 坐下</button>
-    <button onclick="sendText('你休息吧')">😴 趴下休息</button>
-    <button onclick="sendText('往前走')">🐾 往前走</button>
-    <button onclick="sendText('看看我是谁')">👤 认认我</button>
-    <button onclick="refreshStatus(true)">🔋 状态</button>
-  </div>
-  <main id="chat">
-    <div class="msg bot">汪！手机文字直连已就绪（零长连接 / 零额外 Token）。直接打字或点上方快捷按钮即可遥控我！</div>
-  </main>
+  <div class="quick" id="quickBar"></div>
+  <main id="chat"></main>
   <footer>
-    <input id="inp" type="text" placeholder="给帕皮发消息，比如：看看客厅有什么..." autocomplete="off" />
-    <button id="sendBtn" class="send" onclick="sendInput()">发送</button>
+    <input id="inp" type="text" autocomplete="off" />
+    <button id="sendBtn" class="send" onclick="sendInput()"></button>
   </footer>
 <script>
+const I18N = {
+  en: {
+    langBtn: '中文',
+    ttsOff: '🔇 Silent', ttsOn: '🔊 Speak', ttsTitle: 'Toggle robot voice playback',
+    connecting: 'Connecting...', offline: 'Offline', sim: 'Sim',
+    welcome: 'Woof! Direct edge chat ready (zero long-connection / zero extra tokens). Type a message or tap a quick action above!',
+    placeholder: 'Message PawPi, e.g. What do you see?', send: 'Send',
+    thinking: 'Thinking...', fastTag: '⚡Fast-Path', brainTag: '🧠Brain', errTag: 'Error',
+    noReply: '(no reply)', reqFail: 'Request failed: ',
+    snapUser: '📷 Snap Photo', snapLookupUser: '📸 Look Up & Snap',
+    snapBot: 'Current camera view:', snapLookupBot: 'Looked up & snapped:',
+    statusTpl: (st, pos, v) => `State: ${st}, Posture: ${pos}, Battery: ${v}`,
+    quick: [
+      { label: '📷 Photo', fn: () => takePhoto(false) },
+      { label: '📸 Look Up', fn: () => takePhoto(true) },
+      { label: '🧍 Stand', text: 'Stand up' },
+      { label: '🪑 Sit', text: 'Sit down' },
+      { label: '😴 Nap', text: 'Go to sleep' },
+      { label: '🐾 Walk', text: 'Walk forward' },
+      { label: '👤 Who am I', text: 'Look at me, who am I?' },
+      { label: '🔋 Status', fn: () => refreshStatus(true) },
+    ],
+  },
+  zh: {
+    langBtn: 'EN',
+    ttsOff: '🔇 静音文字', ttsOn: '🔊 同步朗读', ttsTitle: '切换小狗是否出声朗读',
+    connecting: '连接中...', offline: '离线', sim: '模拟',
+    welcome: '汪！手机文字直连已就绪（零长连接 / 零额外 Token）。直接打字或点上方快捷按钮即可遥控我！',
+    placeholder: '给帕皮发消息，比如：看看客厅有什么...', send: '发送',
+    thinking: '思考中...', fastTag: '⚡极速直达', brainTag: '🧠大脑', errTag: '错误',
+    noReply: '(无回复)', reqFail: '请求失败：',
+    snapUser: '📷 拍一张', snapLookupUser: '📸 抬头拍一张',
+    snapBot: '当前摄像头画面：', snapLookupBot: '抬头拍好啦：',
+    statusTpl: (st, pos, v) => `当前状态：${st}，姿态：${pos}，电压：${v}`,
+    quick: [
+      { label: '📷 拍一张', fn: () => takePhoto(false) },
+      { label: '📸 抬头拍', fn: () => takePhoto(true) },
+      { label: '🧍 站好', text: '站起来' },
+      { label: '🪑 坐下', text: '坐下' },
+      { label: '😴 趴下休息', text: '你休息吧' },
+      { label: '🐾 往前走', text: '往前走' },
+      { label: '👤 认认我', text: '看看我是谁' },
+      { label: '🔋 状态', fn: () => refreshStatus(true) },
+    ],
+  }
+};
+
 const chat = document.getElementById('chat');
 const inp = document.getElementById('inp');
 const sendBtn = document.getElementById('sendBtn');
 const stBadge = document.getElementById('stBadge');
 const ttsToggle = document.getElementById('ttsToggle');
+const langToggle = document.getElementById('langToggle');
+const quickBar = document.getElementById('quickBar');
+let lang = localStorage.getItem('openpawpi_chat_lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
 let speakAloud = false;
+const T = () => I18N[lang] || I18N.en;
+
+function applyLang() {
+  const t = T();
+  langToggle.textContent = t.langBtn;
+  ttsToggle.textContent = speakAloud ? t.ttsOn : t.ttsOff;
+  ttsToggle.title = t.ttsTitle;
+  inp.placeholder = t.placeholder;
+  sendBtn.textContent = t.send;
+  quickBar.innerHTML = '';
+  t.quick.forEach(item => {
+    const b = document.createElement('button');
+    b.textContent = item.label;
+    b.onclick = item.fn ? item.fn : () => sendText(item.text);
+    quickBar.appendChild(b);
+  });
+  const w = document.getElementById('welcomeMsg');
+  if (w) w.textContent = t.welcome;
+}
+
+langToggle.onclick = () => {
+  lang = (lang === 'zh') ? 'en' : 'zh';
+  localStorage.setItem('openpawpi_chat_lang', lang);
+  applyLang();
+};
 
 ttsToggle.onclick = () => {
   speakAloud = !speakAloud;
-  ttsToggle.textContent = speakAloud ? '🔊 同步朗读' : '🔇 静音文字';
+  ttsToggle.textContent = speakAloud ? T().ttsOn : T().ttsOff;
   ttsToggle.classList.toggle('on', speakAloud);
 };
 
-function addMsg(role, text, sub = '', imgUrl = '') {
+function addMsg(role, text, sub = '', imgUrl = '', id = '') {
   const div = document.createElement('div');
   div.className = 'msg ' + role;
+  if (id) div.id = id;
   div.textContent = text;
   if (imgUrl) {
     const img = document.createElement('img');
@@ -134,18 +200,18 @@ async function refreshStatus(showBubble = false) {
   try {
     const r = await fetch('/api/status');
     const d = await r.json();
-    const v = d.battery_v ? `${Number(d.battery_v).toFixed(2)}V` : '模拟';
+    const v = d.battery_v ? `${Number(d.battery_v).toFixed(2)}V` : T().sim;
     stBadge.textContent = `${d.life_state || 'OK'} · ${v}`;
-    if (showBubble) addMsg('bot', `当前状态：${d.life_state || 'OK'}，姿态：${d.posture || 'stand'}，电压：${v}`);
+    if (showBubble) addMsg('bot', T().statusTpl(d.life_state || 'OK', d.posture || 'stand', v));
   } catch (e) {
-    stBadge.textContent = '离线';
+    stBadge.textContent = T().offline;
   }
 }
 
 async function takePhoto(lookup = false) {
-  addMsg('user', lookup ? '📸 抬头拍一张' : '📷 拍一张');
+  addMsg('user', lookup ? T().snapLookupUser : T().snapUser);
   const url = `/api/snapshot?lookup=${lookup ? 1 : 0}&t=${Date.now()}`;
-  addMsg('bot', lookup ? '抬头拍好啦：' : '当前摄像头画面：', '', url);
+  addMsg('bot', lookup ? T().snapLookupBot : T().snapBot, '', url);
 }
 
 async function sendText(text) {
@@ -153,7 +219,7 @@ async function sendText(text) {
   if (!msg) return;
   addMsg('user', msg);
   sendBtn.disabled = true;
-  const thinking = addMsg('bot', '思考中...');
+  const thinking = addMsg('bot', T().thinking);
   try {
     const r = await fetch('/api/chat', {
       method: 'POST',
@@ -162,11 +228,11 @@ async function sendText(text) {
     });
     const d = await r.json();
     thinking.remove();
-    const sub = d.ok ? `${d.fast_path ? '⚡极速直达' : '🧠大脑'} · ${d.latency_ms}ms` : '错误';
-    addMsg('bot', d.reply || d.error || '(无回复)', sub);
+    const sub = d.ok ? `${d.fast_path ? T().fastTag : T().brainTag} · ${d.latency_ms}ms` : T().errTag;
+    addMsg('bot', d.reply || d.error || T().noReply, sub);
     refreshStatus(false);
   } catch (e) {
-    thinking.textContent = '请求失败：' + e;
+    thinking.textContent = T().reqFail + e;
   } finally {
     sendBtn.disabled = false;
   }
@@ -178,6 +244,8 @@ function sendInput() {
   sendText(v);
 }
 inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendInput(); });
+addMsg('bot', T().welcome, '', '', 'welcomeMsg');
+applyLang();
 refreshStatus(false);
 setInterval(() => refreshStatus(false), 15000);
 </script>
