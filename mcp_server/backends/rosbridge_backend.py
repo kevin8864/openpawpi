@@ -152,7 +152,7 @@ class RosbridgeRobotBackend(RobotBackend):
             self._posture = "stand"
         return {"success": ok, "backend": "rosbridge", "action": norm_name, "d6ac": d6ac, "wait": wait}
 
-    def move(self, direction: str, duration: float = 1.5, speed: float = 6.0) -> Dict[str, Any]:
+    def move(self, direction: str, duration: float = 1.5, speed: float = 13.0) -> Dict[str, Any]:
         if direction not in self.DIRECTIONS:
             raise ValueError(f"Invalid direction: {direction}")
         topic = "/puppy_control/velocity/autogait"
@@ -163,17 +163,14 @@ class RosbridgeRobotBackend(RobotBackend):
         self._call_service("/puppy_control/go_home", {})
         self.sleep_fn(0.55)
         self._posture = "stand"
-        # 2. Use Hiwonder's factory /puppy_control/velocity/autogait (<=10 cm/s -> auto 3-leg static crawl + CG shift!)
-        spd = max(3.0, min(8.0, float(speed)))
+        # 2. Match Hiwonder factory joystick (VelocityX=15 -> 10 < x <= 15 -> clearance_time=0 diagonal Trot!).
+        #    Slow x<=10 uses single-leg crawl (clearance_time>0.25s) which pitches forward with top speaker/sonar weight.
+        spd = max(11.0, min(15.0, float(speed)))
         x = spd if direction == "forward" else (-spd if direction == "back" else 0.0)
         yaw = math.radians(18) if direction == "turn_left" else (math.radians(-18) if direction == "turn_right" else 0.0)
         dur = max(0.3, min(3.5, float(duration)))
-        # Soft ramp-up (50% -> 100%) to avoid sudden servo jerk on start
-        ramp_t = min(0.35, dur * 0.3)
-        ok = self._publish(topic, "puppy_control/Velocity", {"x": round(x * 0.5, 2), "y": 0.0, "yaw_rate": round(yaw * 0.5, 3)})
-        self.sleep_fn(ramp_t)
-        ok = self._publish(topic, "puppy_control/Velocity", {"x": round(x, 2), "y": 0.0, "yaw_rate": round(yaw, 3)}) and ok
-        self.sleep_fn(max(0.1, dur - ramp_t))
+        ok = self._publish(topic, "puppy_control/Velocity", {"x": round(x, 2), "y": 0.0, "yaw_rate": round(yaw, 3)})
+        self.sleep_fn(dur)
         self._publish(topic, "puppy_control/Velocity", {"x": 0.0, "y": 0.0, "yaw_rate": 0.0})
         return {"success": ok, "backend": "rosbridge", "direction": direction, "duration": dur, "speed": spd, "topic": topic}
 
