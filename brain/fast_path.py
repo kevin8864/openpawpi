@@ -76,6 +76,19 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
         ("小声点", "声音小一点", "调小音量", "quieter", "volume down"),
         FastAction("puppy_set_volume", {"delta": -15}, "声音调小啦！"),
     ),
+    # Breed personality & gait switches (<50ms instant switch!)
+    (
+        ("短腿柯基", "小柯基", "柯基", "科基", "corgi"),
+        FastAction("puppy_set_breed", {"breed": "corgi"}, "汪！变身短腿小柯基啦！"),
+    ),
+    (
+        ("小猫咪", "猫咪", "猫步", "cat mode"),
+        FastAction("puppy_set_breed", {"breed": "cat"}, "喵，切换成优雅猫步啦！"),
+    ),
+    (
+        ("哈士奇", "二哈", "husky"),
+        FastAction("puppy_set_breed", {"breed": "husky"}, "嗷呜！变身活泼哈士奇啦！"),
+    ),
     # AR Arena shortcuts
     (
         ("退出游戏", "关闭游戏", "结束对战", "stop arena", "stop game"),

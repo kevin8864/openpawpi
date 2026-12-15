@@ -256,6 +256,9 @@ def main():
                     if match.get("recognized"):
                         speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
                     transcript, stt_src = _transcribe_best(wav, router)
+                    clean_t = (transcript or "").strip(".,!?。！？，、 \t")
+                    if len(clean_t) < 2:
+                        continue
                     if transcript:
                         print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)
                         if matches_sleep_word(transcript):
@@ -268,7 +271,7 @@ def main():
                         if fast is not None:
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                             if args.tts:
-                                threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
+                                speak_local(fast.reply)
                             mcp.call(fast.tool, fast.arguments)
                             continue
                     if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False) and not transcript:

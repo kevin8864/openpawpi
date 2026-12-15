@@ -54,12 +54,10 @@ def find_piper_model(is_zh: bool, piper_dir: Optional[Path] = None) -> Optional[
     pdir = Path(piper_dir) if piper_dir else DEFAULT_PIPER_DIR
     if not pdir.is_dir():
         return None
-    patterns = ("*zh*.onnx", "*.onnx") if is_zh else ("*en*.onnx", "*.onnx")
-    for pat in patterns:
-        matches = sorted(pdir.glob(pat))
-        if matches:
-            return matches[0]
-    return None
+    # Strictly match language: NEVER feed English text into a Chinese-only Piper voice!
+    pat = "*zh*.onnx" if is_zh else "*en*.onnx"
+    matches = sorted(pdir.glob(pat))
+    return matches[0] if matches else None
 
 
 def play_wav_file(wav_path: Path, platform_name: str, runner=subprocess.run) -> bool:
