@@ -18,8 +18,9 @@ class Server:
   if is_real and hasattr(self.backend, 'set_pose'):
    try:
     import time as _t
-    self.backend.set_pose(pitch=-0.30, height=-10.0, x_shift=-0.5, run_time=350)
-    _t.sleep(0.45)
+    # Hiwonder puppy.py: LookDown is negative pitch, positive pitch (+0.42 rad ≈ +24 deg) tilts nose UP!
+    self.backend.set_pose(pitch=0.42, height=-9.5, x_shift=-0.5, run_time=400)
+    _t.sleep(0.55)
    except Exception:
     pass
   try:
@@ -27,7 +28,7 @@ class Server:
   finally:
    if is_real and hasattr(self.backend, 'set_pose'):
     try:
-     self.backend.set_pose(pitch=0.0, height=-10.0, x_shift=-0.5, run_time=350)
+     self.backend.set_pose(pitch=0.18, height=-9.8, x_shift=-0.5, run_time=350)
     except Exception:
      pass
  def _call(self,n,a):

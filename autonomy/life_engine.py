@@ -182,12 +182,12 @@ class LifeEngine:
             self.eyes.blink(count=2, color_pattern="blink_cyan")
             if was_sleepy:
                 self._safe_sfx("bark_happy")
-                # Gently look UP toward owner (negative pitch = nose up on PuppyPi!)
-                self._safe_pose(roll=0.0, pitch=-0.22, yaw=0.0, height=-9.5, x_shift=-0.5, run_time=500)
+                # Gently look UP toward owner (Hiwonder puppy.py: LookDown is negative, positive pitch = nose UP!)
+                self._safe_pose(roll=0.0, pitch=0.26, yaw=0.0, height=-9.5, x_shift=-0.5, run_time=500)
         elif kind == "pet":
             self.eyes.set_pattern("happy_green")
             self._safe_sfx("purr_happy")
-            self._safe_pose(roll=0.0, pitch=-0.18, yaw=0.0, height=-9.0, x_shift=-0.3, run_time=350)
+            self._safe_pose(roll=0.0, pitch=0.22, yaw=0.0, height=-9.0, x_shift=-0.3, run_time=350)
         elif kind == "thinking":
             self.eyes.set_pattern("thinking_amber")
         elif kind == "ready":
@@ -208,7 +208,7 @@ class LifeEngine:
             self._last_reflex_at = t
             self.eyes.set_pattern("curious_yellow")
             self._safe_sfx("startled_yip")
-            self._safe_pose(roll=0.0, pitch=-0.08, yaw=0.0, height=-8.5, x_shift=0.8, run_time=280)
+            self._safe_pose(roll=0.0, pitch=0.14, yaw=0.0, height=-8.5, x_shift=0.8, run_time=280)
             return "startled"
 
         # 2. Gentle hand hovering at 10..22 cm for 0.6s: affectionate petting response!
@@ -254,18 +254,18 @@ class LifeEngine:
             self.eyes.blink(count=1)
             return "blink"
 
-        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; negative pitch = nose up!)
+        # Subtle biological micro-motion (calm 12s cadence when idle in ALERT; positive pitch = nose UP!)
         if st == "ALERT" and (t - self._last_micro_move >= 12.0):
             self._last_micro_move = t
             tilt = random.choice((-0.14, 0.14, 0.0))
-            pitch = random.choice((-0.12, -0.22, -0.06))
+            pitch = random.choice((0.14, 0.24, 0.08))
             self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.6, x_shift=-0.5, run_time=450)
             return "curious_tilt"
 
         if st == "SLEEPY" and (t - self._last_micro_move >= 18.0):
             self._last_micro_move = t
             # Visible drowsy head glance while resting belly on floor
-            self._safe_pose(roll=random.choice((-0.10, 0.10)), pitch=-0.14, yaw=0.0, height=-5.8, x_shift=1.5, run_time=500)
+            self._safe_pose(roll=random.choice((-0.10, 0.10)), pitch=0.14, yaw=0.0, height=-5.8, x_shift=1.5, run_time=500)
             return "drowsy_glance"
 
         return None
