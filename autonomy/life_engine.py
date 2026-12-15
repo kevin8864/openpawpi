@@ -236,17 +236,18 @@ class LifeEngine:
             self.eyes.blink(count=1)
             return "blink"
 
-        # Subtle biological micro-motion (only tiny angles, servo-safe!)
-        if st == "ALERT" and (t - self._last_micro_move >= 6.5):
+        # Subtle biological micro-motion (visibly lifelike, servo-safe!)
+        if st == "ALERT" and (t - self._last_micro_move >= 5.0):
             self._last_micro_move = t
-            tilt = random.choice((-0.08, 0.08, 0.0))
-            self._safe_pose(roll=tilt, pitch=0.14, yaw=0.0, height=-9.6, x_shift=-0.5, run_time=450)
+            tilt = random.choice((-0.14, 0.14, 0.0))
+            pitch = random.choice((0.12, 0.22, 0.06))
+            self._safe_pose(roll=tilt, pitch=pitch, yaw=0.0, height=-9.6, x_shift=-0.5, run_time=450)
             return "curious_tilt"
 
-        if st == "SLEEPY" and (t - self._last_micro_move >= 32.0):
+        if st == "SLEEPY" and (t - self._last_micro_move >= 18.0):
             self._last_micro_move = t
-            # Tiny drowsy head glance while still resting belly on floor
-            self._safe_pose(roll=random.choice((-0.05, 0.05)), pitch=0.08, yaw=0.0, height=-5.5, x_shift=1.5, run_time=500)
+            # Visible drowsy head glance while resting belly on floor
+            self._safe_pose(roll=random.choice((-0.10, 0.10)), pitch=0.14, yaw=0.0, height=-5.8, x_shift=1.5, run_time=500)
             return "drowsy_glance"
 
         return None
