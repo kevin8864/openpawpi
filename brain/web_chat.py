@@ -109,6 +109,7 @@ const I18N = {
       { label: '🐾 Walk', text: 'Walk forward' },
       { label: '🔄 Spin', text: 'Spin around' },
       { label: '👤 Who am I', text: 'Look at me, who am I?' },
+      { label: '👀 See', text: 'What do you see?' },
       { label: '🔋 Status', fn: () => refreshStatus(true) },
     ],
   },
@@ -132,6 +133,7 @@ const I18N = {
       { label: '🐾 往前走', text: '往前走' },
       { label: '🔄 转圈', text: '转圈' },
       { label: '👤 认认我', text: '看看我是谁' },
+      { label: '👀 看到了啥', text: '你看到了什么？' },
       { label: '🔋 状态', fn: () => refreshStatus(true) },
     ],
   }
