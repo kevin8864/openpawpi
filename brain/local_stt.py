@@ -71,10 +71,13 @@ class LocalSherpaSTT:
         model_path, tokens_path = found
         try:
             import sherpa_onnx
+            lang_env = os.getenv("OPENPAWPI_LANG", "").strip().lower()
+            sv_lang = "en" if lang_env.startswith("en") else ("zh" if lang_env.startswith("zh") else "")
             self._recognizer = sherpa_onnx.OfflineRecognizer.from_sense_voice(
                 model=str(model_path),
                 tokens=str(tokens_path),
                 num_threads=self.num_threads,
+                language=sv_lang,
                 use_itn=True,
                 debug=False,
             )

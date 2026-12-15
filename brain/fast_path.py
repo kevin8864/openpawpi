@@ -1,9 +1,33 @@
 """<1ms Local Fast-Path Intent Router for high-frequency PuppyPi physical actions (bypasses LLM latency)."""
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
+
+
+_EN_REPLIES: Dict[str, str] = {
+    "已停住！": "Stopped!",
+    "站好啦！": "Standing tall!",
+    "好嘞，坐下啦！": "Sitting down!",
+    "趴好啦！": "Lying down!",
+    "来啦，往前走！": "Walking forward!",
+    "倒车请注意！": "Backing up!",
+    "左转！": "Turning left!",
+    "右转！": "Turning right!",
+    "哈喽，挥挥手！": "Hello there!",
+    "握手好朋友！": "Nice to meet you!",
+    "汪，鞠个躬！": "Woof, bowing!",
+    "收到！": "Got it!",
+    "声音调大啦！": "Volume up!",
+    "声音调小啦！": "Volume down!",
+    "汪！变身短腿小柯基啦！": "Woof! Corgi mode activated!",
+    "喵，切换成优雅猫步啦！": "Meow! Cat mode activated!",
+    "嗷呜！变身活泼哈士奇啦！": "Awoo! Husky mode activated!",
+    "AR 对战已关闭！": "AR Arena stopped!",
+    "AR 恐龙对战已启动！": "AR Arena launched!",
+}
 
 
 @dataclass(frozen=True)
@@ -50,10 +74,15 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
         ("右转", "向右转", "往右转", "turn right"),
         FastAction("puppy_move", {"direction": "turn_right", "duration": 1.2, "speed": 4.5}, "右转！"),
     ),
-    # Fun tricks
+    # Fun tricks & greetings
     (
-        ("挥挥手", "挥手", "打个招呼", "打招呼", "wave"),
+        ("挥挥手", "挥手", "打个招呼", "打招呼", "你好", "哈喽", "wave", "say hi", "say hello", "hello", "good morning", "hi there", "hi"),
         FastAction("puppy_run_action", {"action_name": "wave", "wait": True}, "哈喽，挥挥手！"),
+    ),
+    # Instant local Face ID (<0.5s, zero cloud LLM wait!)
+    (
+        ("我是谁", "你认识我吗", "认识我吗", "看看我是谁", "who am i", "do you know me", "do you know who i am", "who is this", "recognize me", "look at who i am"),
+        FastAction("puppy_recognize_person", {}, ""),
     ),
     (
         ("握手", "shake hand", "shake hands"),
@@ -115,12 +144,23 @@ def match_fast_action(transcript: str) -> Optional[FastAction]:
     cleaned = _WAKE_PREFIX_RE.sub("", raw).strip().strip(".,!?。！？，、 ")
     if not cleaned:
         return None
-    # Skip questions (let the LLM answer questions like "你会坐下吗？")
+    low = cleaned.lower()
+    en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
+    # Direct local Face ID triggers bypass the generic '?' question filter
+    _FACE_TRIGGERS = (
+        "我是谁", "认识我", "who am i", "what am i", "what i am",
+        "do you know me", "know my name", "my name", "who is this",
+        "recognize me", "look at who i am",
+    )
+    if any(ft in low for ft in _FACE_TRIGGERS):
+        return FastAction("puppy_recognize_person", {}, "")
+    # Skip other questions (let the LLM answer questions like "你会坐下吗？")
     if any(q in cleaned for q in ("吗", "为什么", "怎么", "?", "？", "what", "why", "how", "can you")):
         return None
-    low = cleaned.lower()
     for triggers, action in _RULES:
         for trig in triggers:
             if low == trig or (len(trig) >= 2 and trig in low and len(low) <= len(trig) + 6):
+                if en_mode and action.reply in _EN_REPLIES:
+                    return FastAction(action.tool, action.arguments, _EN_REPLIES[action.reply])
                 return action
     return None

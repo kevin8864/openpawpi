@@ -1,6 +1,7 @@
 """OpenPawPi Lifelikeness Engine: 3-state biological rhythm (SLEEPY / ALERT / PLAYFUL), RGB eyes & ultrasonic petting."""
 from __future__ import annotations
 
+import os
 import random
 import threading
 import time
@@ -109,9 +110,11 @@ class LifeEngine:
         sfx_fn: Optional[Callable[[str], object]] = None,
         eyes: Optional[RGBEyesController] = None,
         nap_timeout_s: float = 35.0,
+        speak_fn: Optional[Callable[[str], object]] = None,
     ):
         self.pose_fn = pose_fn
         self.sfx_fn = sfx_fn
+        self.speak_fn = speak_fn
         self.eyes = eyes or RGBEyesController(enable_hw=True)
         self.nap_timeout_s = nap_timeout_s
         self.state = "SLEEPY"
@@ -120,6 +123,7 @@ class LifeEngine:
         self._last_blink = time.monotonic()
         self._last_micro_move = time.monotonic()
         self._pet_hold_since: Optional[float] = None
+        self._stuck_zone: Optional[str] = None
         self._last_reflex_at = -1e9
         self._busy = False
         self._running = False
@@ -180,14 +184,35 @@ class LifeEngine:
             self.state = "PLAYFUL" if kind == "pet" else "ALERT"
         if kind == "wake":
             self.eyes.blink(count=2, color_pattern="blink_cyan")
+            self._safe_sfx("bark_happy")
+            # Pop up & look UP cheerfully toward owner with a lively little nod
+            self._safe_pose(roll=0.0, pitch=0.22, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=380)
             if was_sleepy:
-                self._safe_sfx("bark_happy")
-                # Gently look UP toward owner (moderate +0.16 rad so center of gravity stays rock-solid!)
-                self._safe_pose(roll=0.0, pitch=0.16, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=500)
+                def _wake_settle():
+                    time.sleep(0.42)
+                    self._safe_pose(roll=0.0, pitch=0.14, yaw=0.0, height=-9.8, x_shift=-0.5, run_time=280)
+                threading.Thread(target=_wake_settle, daemon=True).start()
         elif kind == "pet":
             self.eyes.set_pattern("happy_green")
             self._safe_sfx("purr_happy")
-            self._safe_pose(roll=0.0, pitch=0.15, yaw=0.0, height=-9.5, x_shift=-0.4, run_time=350)
+            def _pet_wiggle():
+                self._safe_pose(roll=0.12, pitch=0.22, yaw=0.0, height=-9.6, x_shift=-0.4, run_time=240)
+                time.sleep(0.28)
+                self._safe_pose(roll=-0.12, pitch=0.16, yaw=0.0, height=-9.6, x_shift=-0.4, run_time=240)
+                time.sleep(0.28)
+                self._safe_pose(roll=0.0, pitch=0.18, yaw=0.0, height=-9.6, x_shift=-0.4, run_time=240)
+            threading.Thread(target=_pet_wiggle, daemon=True).start()
+            if self.speak_fn:
+                en_mode = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                line = random.choice((
+                    "Hehe, that feels so nice!",
+                    "Woof! I love head pats!",
+                    "Mmm, keep petting me!",
+                )) if en_mode else random.choice((
+                    "嘿嘿，摸得真舒服！",
+                    "汪！最喜欢主人摸头啦！",
+                ))
+                threading.Thread(target=self.speak_fn, args=(line,), daemon=True).start()
         elif kind == "thinking":
             self.eyes.set_pattern("thinking_amber")
         elif kind == "ready":
@@ -198,25 +223,35 @@ class LifeEngine:
         if dist_cm is None:
             self._pet_hold_since = None
             return None
+        if dist_cm > 26.0:
+            self._stuck_zone = None
+            self._pet_hold_since = None
+            return None
         t = time.monotonic() if now is None else now
-        if t - self._last_reflex_at < 3.5:
+        if t - self._last_reflex_at < 5.0:
             return None
 
-        # 1. Sudden close hand (< 10 cm): cute startled lean-back
+        # 1. Sudden close hand (< 10 cm): cute startled lean-back (eyes + short yip SFX only; never spam if wall/tripod is <10cm)
         if dist_cm < 10.0:
             self._pet_hold_since = None
+            if self._stuck_zone == "close":
+                return None
+            self._stuck_zone = "close"
             self._last_reflex_at = t
             self.eyes.set_pattern("curious_yellow")
             self._safe_sfx("startled_yip")
-            self._safe_pose(roll=0.0, pitch=0.14, yaw=0.0, height=-8.5, x_shift=0.8, run_time=280)
+            self._safe_pose(roll=0.0, pitch=0.14, yaw=0.0, height=-8.5, x_shift=0.8, run_time=260)
             return "startled"
 
-        # 2. Gentle hand hovering at 10..22 cm for 0.6s: affectionate petting response!
-        if 10.0 <= dist_cm <= 22.0:
+        # 2. Gentle hand hovering at 10..24 cm for 0.4s: affectionate petting response!
+        if 10.0 <= dist_cm <= 24.0:
+            if self._stuck_zone == "pet":
+                return None
             if self._pet_hold_since is None:
                 self._pet_hold_since = t
-            elif (t - self._pet_hold_since) >= 0.6:
+            elif (t - self._pet_hold_since) >= 0.4:
                 self._pet_hold_since = None
+                self._stuck_zone = "pet"
                 self._last_reflex_at = t
                 self.notify_interaction("pet")
                 return "petted"

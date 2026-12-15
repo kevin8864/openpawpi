@@ -15,6 +15,7 @@ from typing import Iterable, List, Optional
 from .__main__ import play_thinking_chime, speak_local
 from .dog_sounds import play_dog_sfx
 from .fast_path import match_fast_action
+from .fast_tts import AUDIO_PLAY_LOCK
 from .local_stt import transcribe_wav_local
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
 from .router import HybridLLMRouter
@@ -25,8 +26,12 @@ from autonomy.notifier import BatteryAlertMonitor, send_webhook_notification
 
 DEFAULT_WAKE_WORDS = (
     "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮", "芭比", "巴比", "阿皮", "趴皮", "拍皮", "小狗",
-    "pawpi", "pawpy", "papi", "pappy", "puppy", "poppy", "happy", "habi", "papa", "папа",
-    "hey pawpi", "hey puppy", "hi puppy", "hey happy",
+    "爸比", "嘿派", "抛牌", "好牌", "火牌", "合拍", "泡派", "跑派", "炮派",
+    "pawpi", "pawpy", "pawpie", "paw pie", "paw-pie", "pop pie", "pa pie", "pape", "papie",
+    "papi", "pappy", "papy", "puppy", "pupy", "poppy", "popy", "popi", "popey",
+    "boby", "bobby", "babi", "baby", "pabi", "pobi", "happy", "habi", "papa", "папа",
+    "hey pawpi", "hey puppy", "hi puppy", "hey happy", "hey pape", "hey paw",
+    "hey popy", "hey boby", "hey bobby", "open paw", "open pawpi",
 )
 SLEEP_WORDS = (
     "休息", "睡觉", "去睡觉", "休眠", "闭嘴", "安静", "退下", "晚安", "拜拜", "再见",
@@ -199,6 +204,7 @@ def main():
         life = LifeEngine(
             pose_fn=lambda **kw: mcp.call("puppy_set_pose", kw),
             sfx_fn=(lambda name: play_dog_sfx(name)) if args.tts else None,
+            speak_fn=(lambda msg: speak_local(msg)) if args.tts else None,
             nap_timeout_s=max(35.0, args.active_timeout + 5.0),
         )
         life.start()
@@ -238,6 +244,12 @@ def main():
             IMUFallGuard(on_fall=_on_fall, on_recover=_on_recover).start()
         while True:
             try:
+                # Never record while our own speaker (petting/fall-guard/TTS) is playing — eliminates self-echo!
+                t_wait = time.monotonic()
+                with AUDIO_PLAY_LOCK:
+                    pass
+                if time.monotonic() - t_wait > 0.05:
+                    time.sleep(0.3)
                 wav = record_vad_utterance(
                     energy_threshold=args.vad_threshold,
                     wait_timeout=args.active_timeout if active else 60.0,
@@ -274,13 +286,14 @@ def main():
                         finally:
                             life.set_busy(False)
                         continue
-                    if len(transcript.strip()) <= 14:
+                    if len(transcript.strip()) <= 22:
                         spoke_zh = bool(re.search(r"[\u4e00-\u9fff]", transcript))
                         en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
                         greet = "汪！我在呢，请说！" if (spoke_zh and not en_default) else ("Woof! I'm here, what's up?" if (not spoke_zh or en_default) else "汪！我在呢，请说！")
                         speak_local(greet)
                         continue
-                    user_payload = transcript
+                    en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                    user_payload = f"[Reply strictly in 1 short cheerful English sentence] {transcript}" if en_default else transcript
                 else:
                     match = voice_registry.recognize(wav)
                     speaker_prefix = ""
@@ -288,14 +301,22 @@ def main():
                         speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
                     transcript, stt_src = _transcribe_best(wav, router)
                     clean_t = (transcript or "").strip(".,!?。！？，、 \t")
-                    if len(clean_t) < 2 or clean_t.lower() in ECHO_NOISE_WORDS:
+                    low_t = clean_t.lower()
+                    _SELF_ECHO_FRAGMENTS = (
+                        "surprised me", "back on my paw", "back on my pause",
+                        "feels so nice", "love head pat", "love head pad", "keep petting",
+                        "tipped over", "servos stopped", "pick me up",
+                        "what's up", "my wonderful owner", "i'm here",
+                    )
+                    if len(clean_t) < 2 or low_t in ECHO_NOISE_WORDS or low_t in ("the", "a", "i", "it", "uh", "um", "oh") or any(f in low_t for f in _SELF_ECHO_FRAGMENTS):
                         continue
                     if transcript:
                         print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)
                         if matches_sleep_word(transcript):
                             active = False
                             life.enter_sleepy(play_yawn=True)
-                            speak_local("好的，我先趴着休息啦，有事随时叫我！")
+                            en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                            speak_local("Okay, taking a quick nap! Call me anytime!" if en_default else "好的，我先趴着休息啦，有事随时叫我！")
                             continue
                         life.notify_interaction("thinking")
                         fast = match_fast_action(transcript)
@@ -303,9 +324,22 @@ def main():
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                             life.set_busy(True)
                             try:
-                                if args.tts:
-                                    speak_local(fast.reply)
-                                mcp.call(fast.tool, fast.arguments)
+                                if fast.tool == "puppy_recognize_person":
+                                    res = mcp.call(fast.tool, fast.arguments)
+                                    en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                    if isinstance(res, dict) and res.get("matched") and res.get("name"):
+                                        name = res["name"]
+                                        life.set_eyes("happy_green")
+                                        reply = f"Woof! You are {name}! Good to see you!" if en_default else f"汪！你是{name}呀，好开心见到你！"
+                                    else:
+                                        reply = "Hmm, lean a little closer so I can see your face!" if en_default else "嗯，再靠近一点让我看清你的脸吧！"
+                                    print(reply, flush=True)
+                                    if args.tts:
+                                        speak_local(reply)
+                                else:
+                                    if args.tts and fast.reply:
+                                        threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
+                                    mcp.call(fast.tool, fast.arguments)
                             finally:
                                 life.set_busy(False)
                                 life.notify_interaction("ready")
@@ -315,7 +349,9 @@ def main():
                     else:
                         if not transcript:
                             continue
-                        user_payload = f"{speaker_prefix}{transcript}"
+                        en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                        lang_hint = "[Reply strictly in 1 short cheerful English sentence] " if en_default else ""
+                        user_payload = f"{lang_hint}{speaker_prefix}{transcript}"
 
                 play_thinking_chime()
                 with turn_lock:
