@@ -6,7 +6,7 @@
 
 [English](README.md) | **中文**
 
-**OpenPawPi（帕皮 / PawPi）** 是一个面向 **$500 级桌面机器人** 的开源**端侧优先（Edge-First）具身智能操作系统**——首发深度实测 **Hiwonder PuppyPi（树莓派 5）**，并通过极薄的硬件适配层解耦，未来可平滑扩展到 **OpenDuck** 等任意树莓派桌面陪伴机器人。
+**OpenPawPi（帕皮 / PawPi）** 是一个面向 **$400–$500 级桌面机器人** 的开源**端侧优先（Edge-First）具身智能操作系统**——首发深度实测 **Hiwonder PuppyPi（树莓派 5）**，并通过极薄的硬件适配层解耦，未来可平滑扩展到 **Microduck（Open Duck Mini）** 等任意 Linux/树莓派桌面陪伴机器人。
 
 它把零散的 ROS 单项脚本升级为一个**开机即活、具备生物生命感、近乎 0 API 消耗、隐私本地化、且适合家长和孩子共同开发**的家庭具身 AI 伙伴。
 
@@ -26,7 +26,7 @@
 
 ## ✨ 核心架构与亮点
 
-- **通用大脑层（85% 硬件无关，`brain/`、`autonomy/`、`vision/`、`audio/`）**：离线 0.5s 语音、人脸/声纹家庭记忆、三态生命感引擎、全局防撞锁与单声道语音队列、手机 PWA 文字遥控页、热加载技能插件——**换 OpenDuck 等新机身可直接复用**。
+- **通用大脑层（85% 硬件无关，`brain/`、`autonomy/`、`vision/`、`audio/`）**：离线 0.5s 语音、人脸/声纹家庭记忆、三态生命感引擎、全局防撞锁与单声道语音队列、手机 PWA 文字遥控页、热加载技能插件——**换 Microduck（Open Duck Mini）等新机身可直接复用**。
 - **薄硬件适配层（15% 机身专属，`mcp_server/backends/`）**：标准 JSON-RPC 2.0 MCP Stdio（20+ 工具），真机对齐幻尔原厂 `/puppy_control/velocity/autogait` 与姿态安全包络，电脑上 `--backend mock` 零硬件即可全感官开发。
 - **三仓开源生态**：
   - `openpawpi`（核心 OS 仓，110 项单元测试 + 6 国语言互动文档 + 官方案例技能）
