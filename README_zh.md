@@ -6,7 +6,7 @@
 
 [English](README.md) | **中文**
 
-**OpenPawPi（帕皮 / PawPi）** 是一个面向 **$400–$500 级桌面机器人** 的开源**端侧优先（Edge-First）具身智能操作系统**——首发深度实测 **Hiwonder PuppyPi（树莓派 5）**，并通过极薄的硬件适配层解耦，未来可平滑扩展到 **Microduck（Open Duck Mini）** 等任意 Linux/树莓派桌面陪伴机器人。
+**OpenPawPi（帕皮 / PawPi）** 是一个面向 **消费级开源桌面机器人** 的**端侧优先（Edge-First）具身智能操作系统**——首发深度实测 **Hiwonder PuppyPi（树莓派 5）**，并通过极薄的硬件适配层解耦，未来可平滑扩展到 **Microduck（Open Duck Mini）** 等任意 Linux/树莓派桌面陪伴机器人。
 
 它把零散的 ROS 单项脚本升级为一个**开机即活、具备生物生命感、近乎 0 API 消耗、隐私本地化、且适合家长和孩子共同开发**的家庭具身 AI 伙伴。
 

@@ -6,7 +6,7 @@
 
 **English** | [中文](README_zh.md)
 
-**OpenPawPi (PawPi / 帕皮)** is an open-source, **edge-first Embodied AI OS** for **$400–$500 desktop robots** — battle-tested on **Hiwonder PuppyPi (Raspberry Pi 5)** and cleanly separated via a thin Hardware Adapter layer so the same brain can power **Microduck (Open Duck Mini)** and other Linux/SBC companion robots.
+**OpenPawPi (PawPi / 帕皮)** is an open-source, **edge-first Embodied AI OS** for **affordable desktop robots** — battle-tested on **Hiwonder PuppyPi (Raspberry Pi 5)** and cleanly separated via a thin Hardware Adapter layer so the same brain can power **Microduck (Open Duck Mini)** and other Linux/SBC companion robots.
 
 It turns standalone ROS demos into an always-on, biologically lifelike, privacy-first home companion with **near-$0 monthly API cost** — designed so **parents and kids can build together**.
 
