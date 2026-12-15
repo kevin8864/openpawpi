@@ -16,6 +16,7 @@ _EN_REPLIES: Dict[str, str] = {
     "倒车请注意！": "Backing up!",
     "左转！": "Turning left!",
     "右转！": "Turning right!",
+    "转个圈圈给你看！": "Spinning around!",
     "哈喽，挥挥手！": "Hello there!",
     "握手好朋友！": "Nice to meet you!",
     "汪，鞠个躬！": "Woof, bowing!",
@@ -57,22 +58,26 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
         ("趴下", "卧倒", "躺下", "lie down", "lay down"),
         FastAction("puppy_run_action", {"action_name": "lie_down", "wait": True}, "趴好啦！"),
     ),
-    # Movement
+    # Movement (aligned with balanced x_shift=+1.2 diagonal Trot speed=12.0)
     (
         ("往前走", "向前走", "前进", "走两步", "过来", "walk forward", "move forward", "go forward"),
-        FastAction("puppy_move", {"direction": "forward", "duration": 1.4, "speed": 5.0}, "来啦，往前走！"),
+        FastAction("puppy_move", {"direction": "forward", "duration": 1.4, "speed": 12.0}, "来啦，往前走！"),
     ),
     (
         ("往后退", "向后退", "后退", "退后", "walk back", "move back", "go back", "backward"),
-        FastAction("puppy_move", {"direction": "back", "duration": 1.2, "speed": 4.5}, "倒车请注意！"),
+        FastAction("puppy_move", {"direction": "back", "duration": 1.2, "speed": 12.0}, "倒车请注意！"),
+    ),
+    (
+        ("转个圈", "转一圈", "转圈圈", "转圈", "spin around", "do a spin", "turn around", "spin"),
+        FastAction("puppy_move", {"direction": "turn_left", "duration": 3.2, "speed": 12.0}, "转个圈圈给你看！"),
     ),
     (
         ("左转", "向左转", "往左转", "turn left"),
-        FastAction("puppy_move", {"direction": "turn_left", "duration": 1.2, "speed": 4.5}, "左转！"),
+        FastAction("puppy_move", {"direction": "turn_left", "duration": 1.2, "speed": 12.0}, "左转！"),
     ),
     (
         ("右转", "向右转", "往右转", "turn right"),
-        FastAction("puppy_move", {"direction": "turn_right", "duration": 1.2, "speed": 4.5}, "右转！"),
+        FastAction("puppy_move", {"direction": "turn_right", "duration": 1.2, "speed": 12.0}, "右转！"),
     ),
     # Fun tricks & greetings
     (
