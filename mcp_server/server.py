@@ -28,7 +28,7 @@ class Server:
   finally:
    if is_real and hasattr(self.backend, 'set_pose'):
     try:
-     self.backend.set_pose(pitch=0.18, height=-9.8, x_shift=-0.5, run_time=350)
+     self.backend.set_pose(pitch=0.14, height=-9.8, x_shift=1.0, run_time=350)
     except Exception:
      pass
  def _call(self,n,a):

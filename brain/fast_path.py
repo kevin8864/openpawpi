@@ -159,6 +159,12 @@ def match_fast_action(transcript: str) -> Optional[FastAction]:
     )
     if any(ft in low for ft in _FACE_TRIGGERS):
         return FastAction("puppy_recognize_person", {}, "")
+    # Direct 2s Vision Fast-Path (skips 2 extra LLM round-trips!)
+    _SEE_TRIGGERS = ("what do you see", "what can you see", "你看到了什么", "看到什么", "看看前面", "眼前有什么")
+    if any(st in low for st in _SEE_TRIGGERS):
+        en_q = "Describe what you see in 1 short cheerful English sentence (mention any landmark like Cloud Gate / The Bean or Christmas tree if visible)."
+        zh_q = "用一句简短活泼的中文描述你眼前看到了什么（如果有地标或圣诞树请点出来）。"
+        return FastAction("puppy_see", {"question": en_q if en_mode else zh_q}, "")
     # Skip other questions (let the LLM answer questions like "你会坐下吗？")
     if any(q in cleaned for q in ("吗", "为什么", "怎么", "?", "？", "what", "why", "how", "can you")):
         return None

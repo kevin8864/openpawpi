@@ -249,7 +249,7 @@ async function sendText(text) {
     }
     thinking.remove();
     const sub = d.ok ? `${d.fast_path ? T().fastTag : T().brainTag} · ${d.latency_ms}ms` : T().errTag;
-    addMsg('bot', d.reply || d.error || T().noReply, sub);
+    addMsg('bot', d.reply || d.error || T().noReply, sub, d.image_url || '');
     refreshStatus(false);
   } catch (e) {
     thinking.textContent = lang === 'en' ? 'Connection hiccup — please tap again!' : '网络波动了一下，再点一次就好！';
@@ -409,6 +409,7 @@ def create_web_chat_server(
                     fast = match_fast_action(text)
                     if fast is not None and mcp is not None:
                         res = mcp.call(fast.tool, fast.arguments)
+                        img_url = ""
                         if fast.tool == "puppy_recognize_person":
                             en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
                             if isinstance(res, dict) and res.get("matched") and res.get("name"):
@@ -418,11 +419,19 @@ def create_web_chat_server(
                                 reply = f"Woof! You are {name}! Good to see you!" if en_mode else f"汪！你是{name}呀，好开心见到你！"
                             else:
                                 reply = "Hmm, lean a little closer so I can see your face!" if en_mode else "嗯，再靠近一点让我看清你的脸吧！"
+                        elif fast.tool == "puppy_see":
+                            en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
+                            desc = (res.get("description") if isinstance(res, dict) else str(res or "")).strip()
+                            reply = desc or ("I'm looking around!" if en_mode else "我正在四处张望呢！")
+                            img_url = f"/api/snapshot?t={int(time.time() * 1000)}"
                         else:
                             reply = fast.reply
                         if want_speak and speaker and reply:
                             speaker(reply)
-                        self._send_json(200, {"ok": True, "reply": reply, "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)})
+                        payload = {"ok": True, "reply": reply, "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)}
+                        if img_url:
+                            payload["image_url"] = img_url
+                        self._send_json(200, payload)
                         return
 
                     # 2. Full LLM + MCP tools turn via shared VoiceBridge (respecting silent/speak toggle)
