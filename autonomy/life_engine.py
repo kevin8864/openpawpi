@@ -124,6 +124,7 @@ class LifeEngine:
         self._last_micro_move = time.monotonic()
         self._pet_hold_since: Optional[float] = None
         self._stuck_zone: Optional[str] = None
+        self._startup_grace_until = time.monotonic() + 6.0
         self._last_reflex_at = -1e9
         self._busy = False
         self._running = False
@@ -228,6 +229,11 @@ class LifeEngine:
             self._pet_hold_since = None
             return None
         t = time.monotonic() if now is None else now
+        if now is None and t < self._startup_grace_until:
+            # Ignore static desk/wall/bag objects right after boot; require clear air if obstacle sits there
+            if dist_cm <= 26.0:
+                self._stuck_zone = "close" if dist_cm < 10.0 else "pet"
+            return None
         if t - self._last_reflex_at < 5.0:
             return None
 
