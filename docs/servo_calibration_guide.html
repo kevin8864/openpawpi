@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PuppyPi 舵机错齿复位 &amp; 偏差微调交互动画指南</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #141c33; --border: #273558;
+    --text: #eef3ff; --muted: #9aa9cc; --accent: #38bdf8;
+    --good: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: var(--bg); color: var(--text); padding: 24px 16px 48px; line-height: 1.6;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 6px; color: #fff; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 18px;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    background: #1b2542; color: var(--muted); border: 1px solid var(--border);
+    padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--accent); color: #051224; border-color: var(--accent); }
+  .stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: center; }
+  @media (max-width: 760px) { .stage-grid { grid-template-columns: 1fr; } }
+  svg { width: 100%; height: auto; background: #0d152a; border-radius: 12px; border: 1px solid #223055; }
+  .explain h2 { font-size: 18px; margin-bottom: 10px; color: var(--accent); }
+  .explain p { font-size: 14px; color: #dbe6ff; margin-bottom: 10px; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .badge.bad { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+  .badge.warn { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .badge.good { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+  .controls { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  button.btn {
+    background: #223055; color: #fff; border: 1px solid #35497a; padding: 8px 14px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  button.btn.primary { background: var(--good); color: #052010; border-color: var(--good); }
+  .slider-box {
+    background: #0d152a; border: 1px solid #24335a; border-radius: 12px; padding: 14px; margin-top: 12px;
+  }
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .val { font-family: monospace; font-size: 15px; font-weight: 700; min-width: 58px; text-align: right; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .links a {
+    color: var(--accent); text-decoration: none; background: #101a35;
+    border: 1px solid #263968; padding: 8px 14px; border-radius: 10px; font-size: 13px;
+  }
+  .links a:hover { background: #18284e; }
+  .checklist { list-style: none; }
+  .checklist li { padding: 6px 0; font-size: 14px; color: #dbe6ff; }
+  .checklist li strong { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐕 PuppyPi 舵机“挪 1 格齿 + 微调偏差”动画图解</h1>
+  <p class="sub">专治你的 <b>ID:2 (+100)</b>、<b>ID:5 (-100)</b>、<b>ID:6 (+100)</b> 偏差顶死导致握手摔倒的问题</p>
+
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-step="0">① 为什么 +100 还是歪的？</button>
+      <button class="tab" data-step="1">② 断电拔下舵盘</button>
+      <button class="tab" data-step="2">③ 通电归中 → 挪 1 格齿插回</button>
+      <button class="tab" data-step="3">④ 软件微调（交互试拉）</button>
+    </div>
+
+    <div class="stage-grid">
+      <!-- Animated SVG Diagram -->
+      <svg viewBox="0 0 420 340" id="scene">
+        <!-- Grid / Reference Vertical Line -->
+        <line x1="210" y1="25" x2="210" y2="315" stroke="#22c55e" stroke-width="2" stroke-dasharray="6 5" opacity="0.7" />
+        <text x="218" y="42" fill="#86efac" font-size="12" font-weight="600">标准垂直中位 (0°)</text>
+
+        <!-- Servo Body -->
+        <rect x="155" y="65" width="110" height="75" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
+        <text x="210" y="88" text-anchor="middle" fill="#94a3b8" font-size="11">舵机本体 (ID:2 / 5 / 6)</text>
+
+        <!-- Spline Gear (25-tooth metallic shaft) -->
+        <g id="splineShaft" transform="translate(210, 125)">
+          <circle r="24" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+          <g id="teeth"></g>
+          <circle r="11" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+        </g>
+
+        <!-- Leg + Servo Horn Group (rotates + pulls down in step 2) -->
+        <g id="legGroup" transform="translate(210, 125) rotate(18)">
+          <!-- Servo Horn -->
+          <rect x="-15" y="-15" width="30" height="145" rx="14" fill="#f59e0b" fill-opacity="0.92" stroke="#fef3c7" stroke-width="2" />
+          <!-- Screw Hole / Screw -->
+          <circle id="screwHead" cx="0" cy="0" r="8" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+          <line id="screwCross1" x1="-4" y1="0" x2="4" y2="0" stroke="#334155" stroke-width="1.8" />
+          <line id="screwCross2" x1="0" y1="-4" x2="0" y2="4" stroke="#334155" stroke-width="1.8" />
+          <!-- Foot tip -->
+          <circle cx="0" cy="126" r="10" fill="#0f172a" stroke="#f59e0b" stroke-width="3" />
+          <text x="0" y="75" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="800" transform="rotate(-90 0 75)">机器狗腿 / 舵盘</text>
+        </g>
+
+        <!-- Status label at bottom -->
+        <rect x="20" y="292" width="380" height="34" rx="8" fill="#111b33" stroke="#273558" />
+        <text id="statusText" x="210" y="314" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="600">
+          机械错开 1 格齿 (14.4°) — 软件拉满 +100 (9°) 仍歪 5.4°！
+        </text>
+      </svg>
+
+      <!-- Step Explanation -->
+      <div class="explain" id="explainBox"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn">← 上一步</button>
+      <button class="btn primary" id="nextBtn">下一步 →</button>
+      <button class="btn" id="autoBtn">▶ 自动循环演示</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px; margin-bottom:10px; color:#38bdf8;">✅ 你这套机器狗的实操速查表（5 分钟搞定）</h2>
+    <ul class="checklist">
+      <li>1️⃣ <strong>架空机器狗</strong>：把肚子垫在一个小盒子/书本上，让 4 条腿完全悬空离地。</li>
+      <li>2️⃣ <strong>先把偏差归 0</strong>：在上位机/APP 把 <code>ID:2</code>、<code>ID:5</code>、<code>ID:6</code> 的偏差滑块拉回 <code>0</code>，点击复位到 <code>1500</code>。</li>
+      <li>3️⃣ <strong>关电源再拧螺丝</strong>：拧松这 3 个舵机圆心小螺丝，把腿（舵盘）拔下来（不挡螺丝刀）。</li>
+      <li>4️⃣ <strong>开机锁死 1500 → 挪 1 格齿插回</strong>：重新开机让空轴转到精确中位，把腿尽量对齐绿色垂直/水平线直接套回花键齿，拧紧螺丝。</li>
+      <li>5️⃣ <strong>最后微调 &amp; 保存</strong>：现在只需把滑块在 <code>-30 ~ +30</code> 之间轻轻微调到完全笔直，点<strong>保存偏差</strong>即可！</li>
+    </ul>
+    <div class="links">
+      <a href="https://www.youtube.com/results?search_query=Hiwonder+PuppyPi+servo+deviation+calibration" target="_blank">🎬 YouTube 搜：Hiwonder PuppyPi 舵机校准视频</a>
+      <a href="https://search.bilibili.com/all?keyword=%E5%B9%BB%E5%B0%94+PuppyPi+%E8%88%B5%E6%9C%BA%E5%81%8F%E5%B7%AE+%E5%BE%AE%E8%B0%83" target="_blank">📺 B站搜：幻尔 PuppyPi 舵机偏差微调</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Draw 25 spline teeth on the servo shaft
+const teethG = document.getElementById('teeth');
+for (let i = 0; i < 25; i++) {
+  const a = (i * 360 / 25) * Math.PI / 180;
+  const x1 = Math.cos(a) * 19, y1 = Math.sin(a) * 19;
+  const x2 = Math.cos(a) * 26, y2 = Math.sin(a) * 26;
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+  line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+  line.setAttribute('stroke', '#e2e8f0'); line.setAttribute('stroke-width', '2.2');
+  teethG.appendChild(line);
+}
+
+const legGroup = document.getElementById('legGroup');
+const statusText = document.getElementById('statusText');
+const explainBox = document.getElementById('explainBox');
+const tabs = [...document.querySelectorAll('.tab')];
+let currentStep = 0;
+let autoTimer = null;
+let trimVal = 0;
+let mechanicalOffset = 3.5; // residual tiny error after moving 1 tooth
+
+const steps = [
+  {
+    badge: ['bad', '当前状态：偏差顶死 ±100'],
+    title: '① 为什么软件拉满 +100 腿还是歪的？',
+    html: `<p>舵机输出轴上有 <b>25 格花键齿</b>，每错开 <b>1 格齿 = 14.4°</b>。</p>
+           <p>而软件里的“偏差滑块”（<code>-100 ~ +100</code>）最大只能帮你掰回约 <b>±9°</b>。</p>
+           <p>之前摔倒时舵盘跳了 1 格齿，软件即使拉到 <code>+100</code> 极限，还是差了 5° 多，所以三脚站立握手必倒。</p>`,
+    render: () => {
+      legGroup.style.transition = 'transform 0.7s ease';
+      legGroup.setAttribute('transform', 'translate(210, 125) rotate(14.4)');
+      statusText.textContent = '错开 1 格齿 (14.4°)，软件极限 +100 只能救回 9°，依然歪着！';
+      statusText.setAttribute('fill', '#fca5a5');
+    }
+  },
+  {
+    badge: ['warn', '操作动作：断电拔下舵盘'],
+    title: '② 关电源 → 拧松中心螺丝 → 拔下舵盘',
+    html: `<p>先把机器狗<b>关机断电</b>，一只手稳稳捏住这条腿，另一只手垂直压紧十字螺丝刀，逆时针拧下圆心小螺丝。</p>
+           <p>把舵盘（连着腿）顺着轴的方向轻轻拔下来，此时就能看到金属齿轮轴。</p>`,
+    render: () => {
+      legGroup.style.transition = 'transform 0.8s ease';
+      legGroup.setAttribute('transform', 'translate(210, 165) rotate(14.4)');
+      statusText.textContent = '断电后拔下舵盘，避免硬拧伤到舵机内部齿轮';
+      statusText.setAttribute('fill', '#fcd34d');
+    }
+  },
+  {
+    badge: ['good', '关键一步：挪 1 格齿插回'],
+    title: '③ 开机归 1500 → 挪回 1 格齿对正插上',
+    html: `<p>先把软件偏差拉回 <b>0</b>，再<b>开机通电</b>，空载的舵机轴会自动转回最标准的 <code>1500</code> 中位。</p>
+           <p>把腿往反方向<b>转过 1 格齿（大约 14°）</b>，尽量对齐绿色垂直虚线直接插回齿槽，拧紧中心螺丝！</p>`,
+    render: () => {
+      legGroup.style.transition = 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+      legGroup.setAttribute('transform', 'translate(210, 125) rotate(3.2)');
+      statusText.textContent = '挪回 1 格齿插上！只剩约 3° 极小误差，完全落在软件微调区间内！';
+      statusText.setAttribute('fill', '#86efac');
+    }
+  },
+  {
+    badge: ['good', '交互体验：试试软件微调滑块'],
+    title: '④ 最后用软件微调把最后 3° 拉到完美垂直',
+    html: `<p>机械对齐到 <code>±5°</code> 以内后，软件微调滑块就真正派上用场了！试着拖动下面滑块，把黄色腿对齐到绿色虚线：</p>
+           <div class="slider-box">
+             <div style="font-size:13px; color:#9aa9cc;">模拟上位机偏差滑块（目标：落在 <b>±30</b> 以内）</div>
+             <div class="slider-row">
+               <span style="font-size:12px;">-100</span>
+               <input type="range" id="trimSlider" min="-100" max="100" value="0" />
+               <span style="font-size:12px;">+100</span>
+               <span class="val" id="trimOut">0</span>
+             </div>
+           </div>`,
+    render: () => {
+      trimVal = 0;
+      const updateTrim = (v) => {
+        trimVal = Number(v);
+        const angle = mechanicalOffset - (trimVal * 0.09);
+        legGroup.style.transition = 'transform 0.12s linear';
+        legGroup.setAttribute('transform', `translate(210, 125) rotate(${angle.toFixed(2)})`);
+        const out = document.getElementById('trimOut');
+        if (out) out.textContent = (trimVal > 0 ? '+' : '') + trimVal;
+        if (Math.abs(angle) <= 0.6) {
+          statusText.textContent = `🎯 完美垂直！当前偏差 ${trimVal}（远小于 ±100 极限），点保存即可！`;
+          statusText.setAttribute('fill', '#86efac');
+        } else {
+          statusText.textContent = `当前倾角 ${angle.toFixed(1)}° — 继续微调滑块对齐绿色中线`;
+          statusText.setAttribute('fill', '#38bdf8');
+        }
+      };
+      setTimeout(() => {
+        const sl = document.getElementById('trimSlider');
+        if (sl) {
+          sl.value = 0;
+          sl.addEventListener('input', (e) => updateTrim(e.target.value));
+        }
+        updateTrim(0);
+      }, 20);
+    }
+  }
+];
+
+function goStep(idx) {
+  currentStep = (idx + steps.length) % steps.length;
+  tabs.forEach((t, i) => t.classList.toggle('active', i === currentStep));
+  const s = steps[currentStep];
+  explainBox.innerHTML = `<span class="badge ${s.badge[0]}">${s.badge[1]}</span><h2>${s.title}</h2>${s.html}`;
+  s.render();
+}
+
+tabs.forEach(t => t.addEventListener('click', () => { stopAuto(); goStep(Number(t.dataset.step)); }));
+document.getElementById('prevBtn').addEventListener('click', () => { stopAuto(); goStep(currentStep - 1); });
+document.getElementById('nextBtn').addEventListener('click', () => { stopAuto(); goStep(currentStep + 1); });
+
+function stopAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById('autoBtn').textContent = '▶ 自动循环演示'; }
+}
+document.getElementById('autoBtn').addEventListener('click', () => {
+  if (autoTimer) { stopAuto(); return; }
+  document.getElementById('autoBtn').textContent = '⏸ 停止演示';
+  goStep(0);
+  autoTimer = setInterval(() => goStep((currentStep + 1) % 3), 2600);
+});
+
+goStep(0);
+</script>
+</body>
+</html>

@@ -149,6 +149,7 @@ def main():
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--active-timeout", type=float, default=30.0)
     parser.add_argument("--vad-threshold", type=float, default=115.0)
+    parser.add_argument("--chat-port", type=int, default=int(os.getenv("OPENPAWPI_CHAT_PORT", "8090")))
     args = parser.parse_args()
 
     workspace = Path(__file__).resolve().parents[1] / "workspace"
@@ -201,6 +202,23 @@ def main():
             nap_timeout_s=max(35.0, args.active_timeout + 5.0),
         )
         life.start()
+
+        # Start lightweight mobile Web Chat + /api/chat + /api/snapshot server (zero long-connection, shares turn_lock)
+        turn_lock = threading.Lock()
+        if args.chat_port > 0:
+            try:
+                from .web_chat import start_web_chat_server
+                start_web_chat_server(
+                    port=args.chat_port,
+                    mcp=mcp,
+                    bridge=bridge,
+                    life=life,
+                    turn_lock=turn_lock,
+                    speaker=(lambda msg: speak_local(msg)) if args.tts else None,
+                )
+                print(f"[openpawpi-mode-b] mobile web chat ready on http://0.0.0.0:{args.chat_port}/", flush=True)
+            except OSError as exc:
+                print(f"[openpawpi-mode-b] web chat disabled (port {args.chat_port} busy): {exc}", flush=True)
 
         # Start IMU Fall Protection Guard on Linux/Pi 5 (stops servos & calls for help if tipped > 50 deg)
         if sys.platform.startswith("linux"):
@@ -295,14 +313,15 @@ def main():
                         user_payload = f"{speaker_prefix}{transcript}"
 
                 play_thinking_chime()
-                life.set_busy(True)
-                try:
-                    tools = mcp.tools()
-                    bridge.run_turn(user_payload, tools=tools)
-                finally:
-                    life.set_busy(False)
-                    if active:
-                        life.notify_interaction("ready")
+                with turn_lock:
+                    life.set_busy(True)
+                    try:
+                        tools = mcp.tools()
+                        bridge.run_turn(user_payload, tools=tools)
+                    finally:
+                        life.set_busy(False)
+                        if active:
+                            life.notify_interaction("ready")
             except (EOFError, KeyboardInterrupt):
                 break
             except Exception as exc:
