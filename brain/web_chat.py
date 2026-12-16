@@ -681,7 +681,17 @@ def create_web_chat_server(
                                 if custom_action and (mode_manager is None or mode_manager.is_voice_motion_allowed()):
                                     mcp.call("puppy_run_action", {"action_name": custom_action})
                             else:
-                                reply = "Hmm, lean a little closer so I can see your face!" if en_mode else "嗯，再靠近一点让我看清你的脸吧！"
+                                ws = Path(__file__).resolve().parents[1] / "workspace"
+                                stranger = load_person_greeting(ws, "_stranger")
+                                if stranger:
+                                    if life:
+                                        life.set_eyes("curious_yellow")
+                                    reply = stranger.get("reply") or "汪！"
+                                    custom_action = stranger.get("action", "")
+                                    if custom_action and (mode_manager is None or mode_manager.is_voice_motion_allowed()):
+                                        mcp.call("puppy_run_action", {"action_name": custom_action})
+                                else:
+                                    reply = "Hmm, lean a little closer so I can see your face!" if en_mode else "嗯，再靠近一点让我看清你的脸吧！"
                         elif fast.tool == "puppy_see":
                             en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
                             if isinstance(res, dict):

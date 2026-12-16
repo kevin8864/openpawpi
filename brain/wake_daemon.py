@@ -500,7 +500,13 @@ def main():
                                         reply = custom.get("reply") or (f"Woof! You are {name}! Good to see you!" if en_default else f"汪！你是{name}呀，好开心见到你！")
                                         custom_action = custom.get("action", "")
                                     else:
-                                        reply = "Hmm, lean a little closer so I can see your face!" if en_default else "嗯，再靠近一点让我看清你的脸吧！"
+                                        stranger = load_person_greeting(workspace, "_stranger")
+                                        if stranger:
+                                            life.set_eyes("curious_yellow")
+                                            reply = stranger.get("reply") or "汪！"
+                                            custom_action = stranger.get("action", "")
+                                        else:
+                                            reply = "Hmm, lean a little closer so I can see your face!" if en_default else "嗯，再靠近一点让我看清你的脸吧！"
                                     print(reply, flush=True)
                                     if args.tts:
                                         if custom_action:

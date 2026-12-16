@@ -6,5 +6,9 @@
   "Bob": {
     "reply": "Hello Bob! Ready to play?",
     "action": "bow"
+  },
+  "_stranger": {
+    "reply": "汪！",
+    "action": "stand"
   }
 }
