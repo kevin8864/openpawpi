@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpenPawPi — Skills &amp; Plugin Guide | 技能与插件全解</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131c33;
+    --panel-2: #192544;
+    --border: #283a66;
+    --text: #eef4ff;
+    --muted: #93a8d4;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --pink: #f472b6;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top right, #162447 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    margin-bottom: 24px;
+  }
+  .brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .lang-btn {
+    background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid var(--cyan);
+    border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .lang-btn:hover { background: rgba(56,189,248,0.28); }
+
+  section {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  h2 { font-size: 19px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  p { color: #dbe6ff; font-size: 14px; margin-bottom: 10px; }
+  code {
+    background: #0c1428; border: 1px solid #24345c; color: var(--cyan);
+    padding: 1px 6px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+  }
+  .callout {
+    background: rgba(56,189,248,0.09); border-left: 4px solid var(--cyan);
+    border-radius: 10px; padding: 12px 16px; margin: 12px 0; font-size: 14px;
+  }
+  .callout.warn { background: rgba(251,191,36,0.09); border-left-color: var(--amber); }
+  .callout.good { background: rgba(52,211,153,0.09); border-left-color: var(--green); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    margin-bottom: 8px; letter-spacing: 0.3px;
+  }
+  .b-cyan { background: rgba(56,189,248,0.18); color: var(--cyan); }
+  .b-green { background: rgba(52,211,153,0.18); color: var(--green); }
+  .b-amber { background: rgba(251,191,36,0.18); color: var(--amber); }
+  .b-purple { background: rgba(167,139,250,0.18); color: var(--purple); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: #0c1428; border: 1px solid #2a3e6e; border-radius: 8px;
+    padding: 3px 9px; font-size: 12px; color: #cfe0ff; font-family: ui-monospace, Menlo, monospace;
+  }
+
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0;
+    background: #0c1428; border: 1px solid #24345c; border-radius: 14px; padding: 14px;
+  }
+  .node {
+    background: #182649; border: 1px solid #35508c; border-radius: 10px;
+    padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+  }
+  .arrow { color: var(--cyan); font-weight: 800; font-size: 16px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: #182546; color: var(--cyan); font-weight: 700; }
+  td { background: #10192f; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .tab {
+    background: #172342; border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  pre {
+    background: #0a1020; border: 1px solid #223258; border-radius: 12px;
+    padding: 14px; overflow-x: auto; font-size: 12.5px; color: #cde2ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 8px;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1 data-i18n="title">🧩 OpenPawPi 技能（Skill）与插件（Plugin）全解</h1>
+      <p data-i18n="subtitle">为什么以前天气技能能用？puppypi 技能到底是什么？给爸爸和 Andy 的一页通关指南</p>
+    </div>
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">English</button>
+  </header>
+
+  <!-- Section 1: Two Highways -->
+  <section>
+    <h2 data-i18n="s1_title">1. 先解开疑惑：为什么以前就能用天气/音量，但我刚才又修了 load_persona？</h2>
+    <p data-i18n="s1_intro">OpenPawPi 的大脑加载技能其实有 <strong>两条完全独立的高速公路</strong>：</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge b-green" data-i18n="h1_badge">高速路 A · 工具插件通道（以前就自动扫描）</span>
+        <h3 data-i18n="h1_title">SkillPluginManager → MCP 工具列表</h3>
+        <p data-i18n="h1_desc">负责自动扫描所有 <code>workspace/skills/*/plugin.py</code>，把里面的 Python 函数（如查天气 <code>weather_get_current</code>、讲笑话 <code>joke_tell_daily</code>、切品种 <code>breed_set_pack</code>）注册成工具。</p>
+        <div class="callout good" data-i18n="h1_note">✅ 所以你印象没错！以前只要带 <code>plugin.py</code> 的技能，大模型通过 MCP 工具列表就能直接看到并调用。</div>
+      </div>
+
+      <div class="card">
+        <span class="badge b-cyan" data-i18n="h2_badge">高速路 B · 大脑说明书通道（刚才升级为自动扫描）</span>
+        <h3 data-i18n="h2_title">load_persona() → 系统提示词 (System Prompt)</h3>
+        <p data-i18n="h2_desc">负责把 <code>IDENTITY.md</code> 和 <code>SKILL.md</code> 的文字直接塞进大模型开场白（System Prompt），教 AI “遇到什么话该怎么表现”。</p>
+        <div class="callout warn" data-i18n="h2_note">🔧 以前这里只写死了读 <code>skills/puppypi/SKILL.md</code>！刚才我们改成了自动扫描全部 <code>skills/*/SKILL.md</code>，现在连<strong>不写 Python 的纯文字技能</strong>（如睡前故事大王）也能自动生效了！</div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="node" data-i18n="f1">🎤 你说一句话</div>
+      <span class="arrow">→</span>
+      <div class="node" data-i18n="f2">🧠 大脑 (Gemini Flash / 离线千问)</div>
+      <span class="arrow">+</span>
+      <div class="node" data-i18n="f3">📖 所有 SKILL.md 说明书</div>
+      <span class="arrow">+</span>
+      <div class="node" data-i18n="f4">🛠️ 所有 plugin.py 工具</div>
+      <span class="arrow">→</span>
+      <div class="node" data-i18n="f5">🐕 机器狗说话 + 做动作！</div>
+    </div>
+  </section>
+
+  <!-- Section 2: What is puppypi skill? -->
+  <section>
+    <h2 data-i18n="s2_title">2. 详解：workspace/skills/puppypi/SKILL.md 到底是什么？</h2>
+    <p data-i18n="s2_intro">你可以把 <code>puppypi</code> 这个 Skill 理解为 <strong>“机器狗的身体驾驶手册（Driver's Manual）”</strong>。</p>
+    <div class="callout" data-i18n="s2_why">
+      <strong>为什么 <code>puppypi/</code> 文件夹里只有 1 个 <code>SKILL.md</code>、没有 <code>plugin.py</code>？</strong><br />
+      因为所有 <code>puppy_*</code> 核心硬件工具（走路、站立、看人脸、唱歌）早就直接内置在底层 <code>mcp_server/server.py</code> 里了！<code>puppypi/SKILL.md</code> 的任务不是写代码，而是用 5 行精华文字教会 AI 大脑：<strong>“你有哪些身体动作、什么情绪该配什么动作、怎么保证不摔倒”</strong>。
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge b-cyan" data-i18n="p1_badge">第 1 块 · 身体与 12 个招牌动作</span>
+        <h3 data-i18n="p1_title">运动工具 &amp; 安全守则</h3>
+        <p data-i18n="p1_desc">告诉大脑先用 <code>puppy_get_status</code> 检查状态，移动要短时间小步走、随时准备停。列出了全部 12 个内置动作：</p>
+        <div class="chips">
+          <span class="chip">stand 站立</span><span class="chip">sit 坐下</span><span class="chip">lie_down 趴下</span>
+          <span class="chip">shake_hands 握手</span><span class="chip">bow 邀玩躬</span><span class="chip">nod 点头</span>
+          <span class="chip">wave 挥手</span><span class="chip">boxing 拳击</span><span class="chip">push-up01 俯卧撑</span>
+          <span class="chip">moonwalk 太空步</span><span class="chip">kick_ball_left</span><span class="chip">kick_ball_right</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge b-purple" data-i18n="p2_badge">第 2 块 · 情绪 → 肢体语言映射</span>
+        <h3 data-i18n="p2_title">教 AI 像真狗一样表达感情</h3>
+        <p data-i18n="p2_desc">没有这份说明书，AI 只会干巴巴聊天；有了它，AI 才知道怎么配合肢体语言：</p>
+        <div class="chips">
+          <span class="chip">😊 开心 → wave / stand</span>
+          <span class="chip">🤗 欢迎 → bow</span>
+          <span class="chip">😴 困倦 → lie_down</span>
+          <span class="chip">👏 鼓励 → shake_hands</span>
+          <span class="chip">🕺 兴奋 → moonwalk</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge b-green" data-i18n="p3_badge">第 3 块 · 视觉与家人记忆</span>
+        <h3 data-i18n="p3_title">认脸与记住全家人</h3>
+        <p data-i18n="p3_desc">教大脑什么时候调 <code>puppy_enroll_face</code>（录人脸）、<code>puppy_recognize_person</code>（认出你是谁）、<code>puppy_list_people</code>（看看认识哪些人）。</p>
+      </div>
+
+      <div class="card">
+        <span class="badge b-amber" data-i18n="p4_badge">第 4 块 · 音乐与热更新</span>
+        <h3 data-i18n="p4_title">唱歌跳舞 &amp; 一键刷新技能</h3>
+        <p data-i18n="p4_desc">教大脑调 <code>puppy_play_song</code>、<code>puppy_sing_and_dance</code>，以及用 <code>puppy_reload</code> 不重启就刷新新录的人脸和刚写的插件。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Comparison Table -->
+  <section>
+    <h2 data-i18n="s3_title">3. 三种技能形态对比：给 Andy 写技能时怎么选？</h2>
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="th1">类型</th>
+          <th data-i18n="th2">需要哪些文件</th>
+          <th data-i18n="th3">仓库里的真例子</th>
+          <th data-i18n="th4">什么时候用它？</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong data-i18n="t1_name">① 身体驾驶手册</strong></td>
+          <td><code>SKILL.md</code></td>
+          <td><code>skills/puppypi/</code></td>
+          <td data-i18n="t1_when">教大模型如何使用底层内置的 <code>puppy_*</code> 硬件工具。</td>
+        </tr>
+        <tr>
+          <td><strong data-i18n="t2_name">② 纯 Prompt 技能（零代码！）</strong></td>
+          <td><code>SKILL.md</code></td>
+          <td><code>skills/bedtime_story/</code></td>
+          <td data-i18n="t2_when">只需要教 AI 新玩法/新性格/组合已有动作（睡前故事、口算陪练、海盗船长）。<strong>最适合小孩 2 分钟上手！</strong></td>
+        </tr>
+        <tr>
+          <td><strong data-i18n="t3_name">③ 完整插件技能（带 Python）</strong></td>
+          <td><code>skill.json</code> + <code>SKILL.md</code> + <code>plugin.py</code></td>
+          <td><code>skills/daily_joke/</code><br /><code>skills/breed_packs/</code><br /><code>skills/weather_lookup/</code></td>
+          <td data-i18n="t3_when">需要跑确定性 Python 代码、查外部 API、离线随机词库、或改硬件步态。<em>注意：工具名不能用保留前缀 <code>puppy_*</code>！</em></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 4: Interactive Code Peek for Andy -->
+  <section>
+    <h2 data-i18n="s4_title">4. 点一点对比：纯 SKILL.md vs 带 plugin.py 插件长什么样？</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab(0)" data-i18n="tab0">📖 纯文字技能 (bedtime_story)</button>
+      <button class="tab" onclick="showTab(1)" data-i18n="tab1">🎲 Python 插件技能 (daily_joke)</button>
+      <button class="tab" onclick="showTab(2)" data-i18n="tab2">🚀 10 秒部署到真狗</button>
+    </div>
+
+    <div class="tab-panel active" id="tp0">
+      <p data-i18n="tp0_desc">只需要建一个文件夹 <code>workspace/skills/bedtime_story/SKILL.md</code>，写普通话或英文规则，不用写一行 Python：</p>
+<pre># Bedtime Storyteller（睡前故事大王）
+When someone asks for a bedtime story:
+1. Tell a warm, cozy 3-to-5-sentence adventure starring a brave robot dog.
+2. Keep it soothing, positive, and kid-friendly.
+3. End with "晚安，做个甜甜的美梦，汪~" and gently call lie_down.</pre>
+    </div>
+
+    <div class="tab-panel" id="tp1">
+      <p data-i18n="tp1_desc">在 <code>workspace/skills/daily_joke/plugin.py</code> 里写一个普通 Python 函数，加上 <code>TOOLS</code> 和 <code>handle()</code> 就变成大脑能调用的真工具：</p>
+<pre>JOKES_ZH = [
+    "为什么小狗从来不用带伞？因为它一抖身子就能自己甩干呀！汪！",
+    "小狗最擅长什么乐器？汪汪鼓，一敲就开心！",
+]
+
+def joke_tell_daily(lang="en"):
+    pool = JOKES_ZH if lang.startswith("zh") else JOKES_EN
+    return {"ok": True, "joke": random.choice(pool)}</pre>
+    </div>
+
+    <div class="tab-panel" id="tp2">
+      <p data-i18n="tp2_desc">在 Andy 的 Mac Mini 终端里，改完任意技能后只要敲 1 行命令，自动跑测试 → 推送到机器狗 → 重启生效：</p>
+<pre>cd ~/OpenPawPi_Lab/openpawpi
+./deploy_to_pawpi.sh</pre>
+    </div>
+  </section>
+
+  <footer>OpenPawPi · Built for Curious Kids &amp; Robot Builders · openpawpi.com</footer>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    title: "🧩 OpenPawPi Skills & Plugins Guide",
+    subtitle: "How the two loading highways work, what skills/puppypi/ really is, and how kids build new superpowers",
+    s1_title: "1. Mystery Solved: Why did Weather work before, while we just updated load_persona()?",
+    s1_intro: "OpenPawPi's brain loads skills through <strong>two independent highways</strong>:",
+    h1_badge: "Highway A · Python Plugins (always auto-scanned)",
+    h1_title: "SkillPluginManager → MCP Tool List",
+    h1_desc: "Automatically scans every <code>workspace/skills/*/plugin.py</code> and registers Python functions (like <code>weather_get_current</code>, <code>joke_tell_daily</code>, <code>breed_set_pack</code>) as callable tools.",
+    h1_note: "✅ That's why skills with a <code>plugin.py</code> already worked automatically!",
+    h2_badge: "Highway B · Prompt Manuals (now auto-scanned too!)",
+    h2_title: "load_persona() → LLM System Prompt",
+    h2_desc: "Reads <code>IDENTITY.md</code> and <code>SKILL.md</code> text into the AI brain's system prompt so it knows how to behave.",
+    h2_note: "🔧 Previously this only loaded <code>skills/puppypi/SKILL.md</code>. Now it auto-discovers ALL <code>skills/*/SKILL.md</code> files, so zero-Python prompt skills (like Bedtime Storyteller) work instantly!",
+    f1: "🎤 You speak",
+    f2: "🧠 LLM (Gemini Flash / Offline Qwen)",
+    f3: "📖 All SKILL.md manuals",
+    f4: "🛠️ All plugin.py tools",
+    f5: "🐕 PuppyPi talks & moves!",
+    s2_title: "2. What exactly is workspace/skills/puppypi/SKILL.md?",
+    s2_intro: "Think of <code>puppypi</code> as the robot dog's <strong>Body Driver's Manual</strong>.",
+    s2_why: "<strong>Why does <code>skills/puppypi/</code> only have <code>SKILL.md</code> and no <code>plugin.py</code>?</strong><br />Because all core <code>puppy_*</code> hardware tools (walk, sit, recognize faces, sing) already live inside <code>mcp_server/server.py</code>! This <code>SKILL.md</code> simply teaches the AI brain which tricks exist, which emotions match which moves, and how to stay safe.",
+    p1_badge: "Part 1 · Body & 12 Built-In Tricks",
+    p1_title: "Motion Tools & Safety Rules",
+    p1_desc: "Reminds the brain to check <code>puppy_get_status</code> first, use short safe walking pulses, and lists all 12 built-in tricks:",
+    p2_badge: "Part 2 · Emotion → Body Language",
+    p2_title: "Act Like a Real Dog",
+    p2_desc: "Maps feelings to real physical moves so PawPi doesn't just chat — it reacts with its whole body:",
+    p3_badge: "Part 3 · Vision & Family Memory",
+    p3_title: "Face Enrollment & Recognition",
+    p3_desc: "Teaches the brain when to call <code>puppy_enroll_face</code>, <code>puppy_recognize_person</code>, and <code>puppy_list_people</code>.",
+    p4_badge: "Part 4 · Music & Hot Reload",
+    p4_title: "Sing, Dance & Live Reload",
+    p4_desc: "Covers <code>puppy_play_song</code>, <code>puppy_sing_and_dance</code>, and <code>puppy_reload</code> to refresh faces & plugins without rebooting.",
+    s3_title: "3. Three Ways to Build a Skill (Which one should Andy pick?)",
+    th1: "Type", th2: "Files Needed", th3: "Real Examples", th4: "When to Use",
+    t1_name: "① Core Body Manual",
+    t1_when: "Teaches the AI how to use built-in <code>puppy_*</code> hardware tools.",
+    t2_name: "② Prompt-Only Skill (Zero Python!)",
+    t2_when: "Teach new games, personas, or combine existing actions (bedtime stories, math coach, pirate mode). <strong>Best 2-minute start for kids!</strong>",
+    t3_name: "③ Full Plugin Skill (With Python)",
+    t3_when: "Run deterministic Python code, call APIs, pick offline jokes, or tune gaits. <em>Note: custom tool names must not use reserved prefix <code>puppy_*</code>.</em>",
+    s4_title: "4. Side-by-Side Peek: Prompt-Only vs Python Plugin",
+    tab0: "📖 Prompt-Only (bedtime_story)",
+    tab1: "🎲 Python Plugin (daily_joke)",
+    tab2: "🚀 10s Deploy to Real Dog",
+    tp0_desc: "Just drop one Markdown file in <code>workspace/skills/bedtime_story/SKILL.md</code> — zero Python needed:",
+    tp1_desc: "Write a clean Python function in <code>workspace/skills/daily_joke/plugin.py</code> plus <code>TOOLS</code> and <code>handle()</code>:",
+    tp2_desc: "On Andy's Mac Mini, run one command to test, sync to Pi 5, and restart:"
+  }
+};
+const ZH_ORIG = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { ZH_ORIG[el.dataset.i18n] = el.innerHTML; });
+let curLang = 'zh';
+function toggleLang() {
+  curLang = curLang === 'zh' ? 'en' : 'zh';
+  document.getElementById('langToggle').textContent = curLang === 'zh' ? 'English' : '中文';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    el.innerHTML = curLang === 'en' ? (I18N.en[k] || ZH_ORIG[k]) : ZH_ORIG[k];
+  });
+}
+function showTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+</script>
+</body>
+</html>
