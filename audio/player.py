@@ -3,6 +3,8 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
+import threading
+import time
 import json
 from typing import Callable, Optional
 
@@ -14,6 +16,7 @@ class AudioPlayer:
         self.audio_dir = Path(audio_dir).expanduser().resolve()
         self.spawner = spawner
         self._proc = None
+        self._dance_stop = threading.Event()
         self.current_song: Optional[str] = None
         self._backend = "mock"
         self._command = None
@@ -91,6 +94,7 @@ class AudioPlayer:
         return self.get_status()
 
     def stop(self) -> dict:
+        self._dance_stop.set()
         if self._proc is not None:
             try:
                 if self._proc.poll() is None:
@@ -109,15 +113,42 @@ class AudioPlayer:
         return self.get_status()
 
     def sing_and_dance(self, song_name: str, action_runner: Optional[Callable] = None,
-                       action_name: str = "moonwalk") -> dict:
+                       action_name: str = "moonwalk", max_dance_s: float = 25.0) -> dict:
         status = self.play_song(song_name)
         action_result = None
         if action_runner is not None:
-            try:
-                action_result = action_runner(action_name)
-            except Exception as exc:
-                self.stop()
-                return {"success": False, "error": str(exc), "song": song_name, "action": action_name}
+            if self._backend == "mock" or self._proc is None:
+                try:
+                    action_result = action_runner(action_name)
+                except Exception as exc:
+                    self.stop()
+                    return {"success": False, "error": str(exc), "song": song_name, "action": action_name}
+            else:
+                self._dance_stop = threading.Event()
+                stop_ev = self._dance_stop
+                proc = self._proc
+                routine = [action_name, "wave", "nod", "moonwalk"]
+
+                def _dance_loop() -> None:
+                    t0 = time.monotonic()
+                    step = 0
+                    while not stop_ev.is_set() and proc.poll() is None and (time.monotonic() - t0) < max_dance_s:
+                        move = routine[step % len(routine)]
+                        try:
+                            action_runner(move)
+                        except Exception:
+                            break
+                        step += 1
+                        if stop_ev.wait(0.6):
+                            return
+                    if not stop_ev.is_set():
+                        try:
+                            action_runner("bow")
+                        except Exception:
+                            pass
+
+                threading.Thread(target=_dance_loop, daemon=True, name="openpawpi-dance-loop").start()
+                action_result = {"choreography": routine, "curtain_call": "bow"}
         status = self.get_status()
         status["action"] = action_name
         if action_result is not None:
