@@ -10,7 +10,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Optional
 from urllib.parse import parse_qs, urlparse
 
-from .fast_path import match_fast_action
+from .fast_path import match_fast_action, match_mode_switch
+from .fast_tts import AUDIO_PLAY_LOCK
+from .mode_manager import ModeManager
 
 
 CHAT_HTML = """<!DOCTYPE html>
@@ -51,6 +53,10 @@ CHAT_HTML = """<!DOCTYPE html>
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
   }
   .quick button:active { transform: scale(0.96); background: #24355f; }
+  .mode-bar { display: flex; gap: 6px; padding: 8px 10px; background: #0e1529; border-bottom: 1px solid var(--border); }
+  .mode-bar button { flex: 1; border: 1px solid #2a3b68; border-radius: 9px; padding: 8px 3px; background: #192442; color: #dbe7ff; font-size: 11px; cursor: pointer; }
+  .mode-bar button.active { border-color: var(--accent); background: rgba(56,189,248,0.2); color: #fff; }
+  #coopLink { display: none; padding: 5px 10px; background: #0e1529; text-align: center; font-size: 12px; }
   main { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
   .msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.5; word-break: break-word; }
   .msg.user { align-self: flex-end; background: var(--user); color: #fff; border-bottom-right-radius: 4px; }
@@ -82,6 +88,12 @@ CHAT_HTML = """<!DOCTYPE html>
       <button id="langToggle" class="pill">中 / EN</button>
     </div>
   </header>
+  <div class="mode-bar" id="modeBar">
+    <button data-mode="companion" onclick="setMode('companion')">🧠 AI Companion<br>AI 陪伴</button>
+    <button data-mode="ar_arena" onclick="setMode('ar_arena')">🎮 AR Arena<br>AR 机甲</button>
+    <button data-mode="stock_remote" onclick="setMode('stock_remote')">🕹️ Stock Remote<br>原厂遥控</button>
+  </div>
+  <div id="coopLink"><a href="/coop">🎮 Open AR Arena / 打开 AR 对战</a></div>
   <div class="quick" id="quickBar"></div>
   <main id="chat"></main>
   <footer>
@@ -147,6 +159,8 @@ const stBadge = document.getElementById('stBadge');
 const ttsToggle = document.getElementById('ttsToggle');
 const langToggle = document.getElementById('langToggle');
 const quickBar = document.getElementById('quickBar');
+const modeBar = document.getElementById('modeBar');
+const coopLink = document.getElementById('coopLink');
 let lang = localStorage.getItem('openpawpi_chat_lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
 let speakAloud = true;
 const T = () => I18N[lang] || I18N.en;
@@ -168,6 +182,23 @@ function applyLang() {
   });
   const w = document.getElementById('welcomeMsg');
   if (w) w.textContent = t.welcome;
+}
+
+async function refreshMode() {
+  try {
+    const r = await fetch('/api/mode');
+    if (!r.ok) return;
+    const d = await r.json();
+    modeBar.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === d.mode));
+    coopLink.style.display = d.mode === 'ar_arena' ? 'block' : 'none';
+  } catch (e) {}
+}
+
+async function setMode(mode) {
+  try {
+    await fetch('/api/mode', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mode})});
+    await refreshMode();
+  } catch (e) {}
 }
 
 langToggle.onclick = () => {
@@ -267,7 +298,9 @@ inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendInput(); });
 addMsg('bot', T().welcome, '', '', 'welcomeMsg');
 applyLang();
 refreshStatus(false);
+refreshMode();
 setInterval(() => refreshStatus(false), 15000);
+setInterval(refreshMode, 3000);
 </script>
 </body>
 </html>
@@ -295,6 +328,9 @@ def create_web_chat_server(
     turn_lock: Optional[threading.Lock] = None,
     speaker: Optional[Callable[[str], Any]] = None,
     snapshot_fn: Optional[Callable[[bool], bytes]] = None,
+    mode_manager: Optional[ModeManager] = None,
+    eyes_fn: Optional[Callable[[str], Any]] = None,
+    sfx_fn: Optional[Callable[[str], Any]] = None,
 ) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer exposing mobile PWA chat + /api/chat + /api/snapshot + /api/status."""
     lock = turn_lock or threading.Lock()
@@ -342,6 +378,13 @@ def create_web_chat_server(
                 self.wfile.write(body)
                 return
 
+            if parsed.path == "/coop":
+                self.send_response(302)
+                req_host = (self.headers.get("Host") or "127.0.0.1").split(":")[0]
+                self.send_header("Location", f"http://{req_host}:8088/coop")
+                self.end_headers()
+                return
+
             if parsed.path == "/api/status":
                 st = {}
                 if mcp is not None:
@@ -359,7 +402,14 @@ def create_web_chat_server(
                 })
                 return
 
+            if parsed.path == "/api/mode":
+                self._send_json(200, mode_manager.get_status() if mode_manager else {"mode": "companion", "transitioning": False, "ar_running": False, "leases": {}})
+                return
+
             if parsed.path == "/api/snapshot":
+                if mode_manager is not None and not mode_manager.is_camera_allowed():
+                    self._send_json(409, {"ok": False, "error": "camera is leased to the current mode", "mode": mode_manager.mode})
+                    return
                 qs = parse_qs(parsed.query)
                 lookup = qs.get("lookup", ["0"])[0] in ("1", "true", "yes")
                 if life:
@@ -382,7 +432,7 @@ def create_web_chat_server(
 
         def do_POST(self) -> None:
             parsed = urlparse(self.path)
-            if parsed.path != "/api/chat":
+            if parsed.path not in ("/api/chat", "/api/mode", "/api/hw/eyes", "/api/hw/sfx"):
                 self._send_json(404, {"ok": False, "error": "not found"})
                 return
             try:
@@ -391,6 +441,49 @@ def create_web_chat_server(
                 data = json.loads(raw.decode("utf-8") or "{}")
             except Exception as exc:
                 self._send_json(400, {"ok": False, "error": f"invalid json: {exc}"})
+                return
+
+            if parsed.path == "/api/mode":
+                if mode_manager is None:
+                    self._send_json(404, {"ok": False, "error": "mode manager unavailable"})
+                    return
+                try:
+                    self._send_json(200, mode_manager.switch_mode(str(data.get("mode", ""))))
+                except ValueError as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)})
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": str(exc)})
+                return
+
+            if parsed.path == "/api/hw/eyes":
+                if mode_manager is None or mode_manager.mode != "ar_arena" or eyes_fn is None:
+                    self._send_json(409, {"ok": False, "error": "eyes hardware is not leased to AR Arena"})
+                    return
+                pattern = str(data.get("pattern", "")).strip()
+                if not pattern:
+                    self._send_json(400, {"ok": False, "error": "pattern required"})
+                    return
+                eyes_fn(pattern)
+                self._send_json(200, {"ok": True, "pattern": pattern})
+                return
+
+            if parsed.path == "/api/hw/sfx":
+                if mode_manager is None or mode_manager.mode != "ar_arena" or sfx_fn is None:
+                    self._send_json(409, {"ok": False, "error": "speaker hardware is not leased to AR Arena"})
+                    return
+                value = str(data.get("text") or data.get("sfx") or "").strip()
+                if not value:
+                    self._send_json(400, {"ok": False, "error": "sfx required"})
+                    return
+                def _play() -> None:
+                    if not AUDIO_PLAY_LOCK.acquire(blocking=False):
+                        return
+                    try:
+                        sfx_fn(value)
+                    finally:
+                        AUDIO_PLAY_LOCK.release()
+                threading.Thread(target=_play, daemon=True, name="openpawpi-ar-sfx").start()
+                self._send_json(200, {"ok": True, "sfx": value, "queued": True})
                 return
 
             text = str(data.get("text", "")).strip()
@@ -418,7 +511,16 @@ def create_web_chat_server(
                         return
 
                     # 1. Try <1ms Fast-Path first
+                    requested_mode = match_mode_switch(text)
+                    if requested_mode and mode_manager is not None:
+                        result = mode_manager.switch_mode(requested_mode)
+                        reply = f"Mode switched to {requested_mode}."
+                        self._send_json(200, {"ok": True, "reply": reply, "mode": result.get("mode"), "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)})
+                        return
                     fast = match_fast_action(text)
+                    if fast is not None and mode_manager is not None and not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action"):
+                        self._send_json(409, {"ok": False, "error": "motion fast-path is disabled in the current mode", "mode": mode_manager.mode})
+                        return
                     if fast is not None and mcp is not None:
                         res = _unwrap_mcp_result(mcp.call(fast.tool, fast.arguments))
                         img_url = ""
