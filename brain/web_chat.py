@@ -96,7 +96,7 @@ CHAT_HTML = """<!DOCTYPE html>
   <div id="coopLink">
     <a href="/ar" target="_blank">🎮 Driver 驾驶舱</a> ·
     <a href="/ar/friend" target="_blank">🤝 Wingman 僚机 2P</a> ·
-    <a href="/coop" target="_blank">📺 Split 分屏</a>
+    <a href="/coop" target="_blank">📺 Split (Demo / Debug)</a>
   </div>
   <div class="quick" id="quickBar"></div>
   <main id="chat"></main>

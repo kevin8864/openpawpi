@@ -241,6 +241,12 @@ def main():
                     ]
             return None
 
+        def _stand_upright() -> None:
+            try:
+                mcp.call("puppy_set_pose", {"roll": 0.0, "pitch": 0.0, "yaw": 0.0, "height": -10.0, "x_shift": 0.0, "run_time": 500})
+            except Exception:
+                pass
+
         def _on_enter_companion() -> None:
             life.reacquire_i2c()
             arbiter.set_paused(False)
@@ -250,12 +256,14 @@ def main():
         def _on_enter_ar() -> None:
             life.set_busy(True)
             arbiter.set_paused(True)
+            _stand_upright()
             life.reacquire_i2c()
             life.set_eyes("wake_cyan")
 
         def _on_enter_remote() -> None:
             life.set_busy(True)
             arbiter.set_paused(True)
+            _stand_upright()
             life.release_i2c()
 
         def _on_fall_in_ar() -> None:
