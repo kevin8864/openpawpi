@@ -499,9 +499,12 @@ def create_web_chat_server(
                         life.notify_interaction("thinking")
                     life.set_busy(True)
                 try:
-                    # Handle sleep commands cleanly
+                    # Handle sleep commands cleanly (only in Companion mode; never disrupt AR/Remote!)
                     from .wake_daemon import matches_sleep_word
                     if matches_sleep_word(text):
+                        if mode_manager is not None and not mode_manager.is_voice_motion_allowed():
+                            self._send_json(409, {"ok": False, "error": "sleep is disabled outside companion mode", "mode": mode_manager.mode})
+                            return
                         if life:
                             life.enter_sleepy(play_yawn=want_speak)
                         en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
@@ -519,8 +522,11 @@ def create_web_chat_server(
                         self._send_json(200, {"ok": True, "reply": reply, "mode": result.get("mode"), "fast_path": True, "latency_ms": int((time.monotonic() - t0) * 1000)})
                         return
                     fast = match_fast_action(text)
-                    if fast is not None and mode_manager is not None and not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action"):
+                    if fast is not None and mode_manager is not None and not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action", "puppy_set_pose"):
                         self._send_json(409, {"ok": False, "error": "motion fast-path is disabled in the current mode", "mode": mode_manager.mode})
+                        return
+                    if fast is not None and mode_manager is not None and not mode_manager.is_camera_allowed() and fast.tool in ("puppy_see", "puppy_recognize_person"):
+                        self._send_json(409, {"ok": False, "error": "camera is currently leased to AR Arena — exit AR mode first", "mode": mode_manager.mode})
                         return
                     if fast is not None and mcp is not None:
                         res = _unwrap_mcp_result(mcp.call(fast.tool, fast.arguments))
@@ -561,6 +567,14 @@ def create_web_chat_server(
                     bridge.speaker = (lambda m: (captured.append(m), speaker(m) if (want_speak and speaker) else None))
                     try:
                         tools = mcp.tools() if mcp is not None else None
+                        if tools and mode_manager is not None:
+                            blocked = set()
+                            if not mode_manager.is_voice_motion_allowed():
+                                blocked.update({"puppy_move", "puppy_run_action", "puppy_set_pose"})
+                            if not mode_manager.is_camera_allowed():
+                                blocked.update({"puppy_see", "puppy_recognize_person"})
+                            if blocked:
+                                tools = [t for t in tools if t.get("name") not in blocked]
                         en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
                         turn_text = f"[Reply strictly in 1 short cheerful English sentence] {text}" if en_mode else text
                         res = bridge.run_turn(turn_text, tools=tools)

@@ -355,11 +355,17 @@ def main():
                     # If user only said wake word, greet and wait for command; else try <50ms Fast-Path first!
                     fast = match_fast_action(transcript)
                     if fast is not None:
-                        if not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action"):
+                        if not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action", "puppy_set_pose"):
                             print(f"[openpawpi-mode-b] BLOCKED motion fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
                             if args.tts:
                                 en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
                                 speak_local("Motion is locked in this mode. Say exit AR mode first!" if en_default else "当前模式已锁定动作，说退出AR模式就能切回陪伴模式哦！")
+                            continue
+                        if not mode_manager.is_camera_allowed() and fast.tool in ("puppy_see", "puppy_recognize_person"):
+                            print(f"[openpawpi-mode-b] BLOCKED camera fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
+                            if args.tts:
+                                en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                speak_local("My camera is busy in AR Arena. Say exit AR mode first!" if en_default else "摄像头正在给 AR 游戏用，说退出 AR 模式再看你哦！")
                             continue
                         print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                         life.set_busy(True)
@@ -401,10 +407,12 @@ def main():
                         print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)
                         if matches_sleep_word(transcript):
                             active = False
+                            en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
                             if mode_manager.is_voice_motion_allowed():
                                 life.enter_sleepy(play_yawn=True)
-                            en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
-                            speak_local("Okay, taking a quick nap! Call me anytime!" if en_default else "好的，我先趴着休息啦，有事随时叫我！")
+                                speak_local("Okay, taking a quick nap! Call me anytime!" if en_default else "好的，我先趴着休息啦，有事随时叫我！")
+                            else:
+                                speak_local("I'm still in game mode — say exit AR mode when you want me to rest!" if en_default else "我现在还在游戏模式呢，想让我休息的话先说退出 AR 模式哦！")
                             continue
                         requested_mode = match_mode_switch(transcript)
                         if requested_mode:
@@ -418,11 +426,17 @@ def main():
                             life.notify_interaction("thinking")
                         fast = match_fast_action(transcript)
                         if fast is not None:
-                            if not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action"):
+                            if not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action", "puppy_set_pose"):
                                 print(f"[openpawpi-mode-b] BLOCKED motion fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
                                 if args.tts:
                                     en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
                                     speak_local("Motion is locked in this mode. Say exit AR mode first!" if en_default else "当前模式已锁定动作，说退出AR模式就能切回陪伴模式哦！")
+                                continue
+                            if not mode_manager.is_camera_allowed() and fast.tool in ("puppy_see", "puppy_recognize_person"):
+                                print(f"[openpawpi-mode-b] BLOCKED camera fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
+                                if args.tts:
+                                    en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                    speak_local("My camera is busy in AR Arena. Say exit AR mode first!" if en_default else "摄像头正在给 AR 游戏用，说退出 AR 模式再看你哦！")
                                 continue
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                             life.set_busy(True)
