@@ -14,7 +14,13 @@ def generate_nanobot_config(project_root, gemini_model="gemini-2.5-flash", ollam
 def load_persona(workspace):
     path = Path(workspace)
     names = ["IDENTITY.md", "SOUL.md", "USER.md", "AGENTS.md", "skills/puppypi/SKILL.md"]
-    return "\n\n".join((path / name).read_text(encoding="utf-8") for name in names if (path / name).exists())
+    parts = [(path / name).read_text(encoding="utf-8") for name in names if (path / name).exists()]
+    skills_dir = path / "skills"
+    if skills_dir.is_dir():
+        for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+            if skill_md.parent.name != "puppypi":
+                parts.append(skill_md.read_text(encoding="utf-8"))
+    return "\n\n".join(parts)
 
 def main():
     parser = argparse.ArgumentParser(description="Generate nanobot config")
