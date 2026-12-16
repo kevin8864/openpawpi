@@ -36,12 +36,13 @@ def match_mode_switch(text: str) -> Optional[str]:
     low = (text or "").strip().lower()
     if not low:
         return None
-    groups = {
-        "ar_arena": ("ar mode", "arena mode", "mech mode", "机甲模式", "ar模式", "游戏模式"),
-        "stock_remote": ("remote mode", "stock mode", "app mode", "遥控模式", "原厂模式"),
-        "companion": ("companion mode", "ai mode", "exit ar", "exit remote", "back to normal", "陪伴模式", "退出机甲", "退出遥控", "回到陪伴"),
-    }
-    for mode, phrases in groups.items():
+    # Check exit/companion phrases FIRST so "exit ar mode" never matches "ar mode"!
+    groups = (
+        ("companion", ("companion mode", "ai mode", "exit ar", "exit remote", "back to normal", "陪伴模式", "退出机甲", "退出遥控", "回到陪伴")),
+        ("ar_arena", ("ar mode", "arena mode", "mech mode", "机甲模式", "ar模式", "游戏模式")),
+        ("stock_remote", ("remote mode", "stock mode", "app mode", "遥控模式", "原厂模式")),
+    )
+    for mode, phrases in groups:
         if any(low == phrase or phrase in low for phrase in phrases):
             return mode
     return None

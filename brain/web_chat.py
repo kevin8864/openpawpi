@@ -380,7 +380,8 @@ def create_web_chat_server(
 
             if parsed.path == "/coop":
                 self.send_response(302)
-                self.send_header("Location", "http://127.0.0.1:8088/")
+                req_host = (self.headers.get("Host") or "127.0.0.1").split(":")[0]
+                self.send_header("Location", f"http://{req_host}:8088/coop")
                 self.end_headers()
                 return
 
@@ -474,13 +475,14 @@ def create_web_chat_server(
                 if not value:
                     self._send_json(400, {"ok": False, "error": "sfx required"})
                     return
-                if AUDIO_PLAY_LOCK.acquire(blocking=False):
-                    def _play() -> None:
-                        try:
-                            sfx_fn(value)
-                        finally:
-                            AUDIO_PLAY_LOCK.release()
-                    threading.Thread(target=_play, daemon=True, name="openpawpi-ar-sfx").start()
+                def _play() -> None:
+                    if not AUDIO_PLAY_LOCK.acquire(blocking=False):
+                        return
+                    try:
+                        sfx_fn(value)
+                    finally:
+                        AUDIO_PLAY_LOCK.release()
+                threading.Thread(target=_play, daemon=True, name="openpawpi-ar-sfx").start()
                 self._send_json(200, {"ok": True, "sfx": value, "queued": True})
                 return
 
