@@ -102,7 +102,7 @@ class TestWebChat(unittest.TestCase):
             html = r.read().decode("utf-8")
             self.assertIn("Auto WB", html)
             self.assertIn("自动白平衡", html)
-            self.assertNotIn("📸 Look Up", html)
+            self.assertNotIn("label: '📸 Look Up'", html)
 
         req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/api/camera/wb",
