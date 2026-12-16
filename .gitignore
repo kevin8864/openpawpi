@@ -46,3 +46,4 @@ wheels/
 workspace/greetings.json
 
 workspace/audio/*.mp3
+workspace/audio/
