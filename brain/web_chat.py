@@ -344,10 +344,10 @@ def _unwrap_mcp_result(res: Any) -> Any:
     return res
 
 
-def _apply_gray_world_awb(data: bytes) -> bytes:
-    """Fast (<3ms) Gray-World software Auto White Balance on JPEG bytes with safe gain clamping."""
+def _compute_gray_world_gains(data: bytes) -> Optional[tuple[float, float, float]]:
+    """Estimate conservative (r, g, b) Gray-World white-balance gains from a single calibration JPEG."""
     if not data or data[:2] != b"\xff\xd8":
-        return data
+        return None
     try:
         import io
         import numpy as np
@@ -357,10 +357,27 @@ def _apply_gray_world_awb(data: bytes) -> bytes:
         arr = np.asarray(img, dtype=np.float32)
         means = arr.mean(axis=(0, 1))
         if np.any(means < 5.0):
-            return data
+            return None
         gray = float(means.mean())
         gains = np.clip(gray / means, 0.75, 1.35)
-        balanced = np.clip(arr * gains, 0, 255).astype(np.uint8)
+        return (round(float(gains[0]), 3), round(float(gains[1]), 3), round(float(gains[2]), 3))
+    except Exception:
+        return None
+
+
+def _apply_wb_gains(data: bytes, gains: Optional[tuple[float, float, float]]) -> bytes:
+    """Apply locked (r, g, b) white-balance gains to JPEG bytes without re-guessing per frame."""
+    if not gains or not data or data[:2] != b"\xff\xd8":
+        return data
+    try:
+        import io
+        import numpy as np
+        from PIL import Image
+
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        arr = np.asarray(img, dtype=np.float32)
+        g = np.array(gains, dtype=np.float32)
+        balanced = np.clip(arr * g, 0, 255).astype(np.uint8)
         out = io.BytesIO()
         Image.fromarray(balanced, mode="RGB").save(out, format="JPEG", quality=88)
         return out.getvalue()
@@ -404,7 +421,7 @@ def create_web_chat_server(
 ) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer exposing mobile PWA chat + /api/chat + /api/snapshot + /api/status."""
     lock = turn_lock or threading.Lock()
-    awb_state = {"enabled": True}
+    awb_state: dict[str, Any] = {"enabled": False, "gains": None}
 
     def _default_snapshot(lookup: bool = False) -> bytes:
         if lookup and mcp is not None:
@@ -475,12 +492,21 @@ def create_web_chat_server(
                 return
 
             if parsed.path == "/api/camera/wb":
-                awb_state["enabled"] = bool(data.get("enabled", True))
                 hw = _recalibrate_v4l2_wb()
                 can_snap = mode_manager is None or mode_manager.is_camera_allowed()
+                gains = None
+                if can_snap:
+                    try:
+                        cal_jpg = snap_provider(False)
+                        gains = _compute_gray_world_gains(cal_jpg)
+                    except Exception:
+                        gains = None
+                awb_state["enabled"] = bool(data.get("enabled", True))
+                awb_state["gains"] = gains if awb_state["enabled"] else None
                 self._send_json(200, {
                     "ok": True,
                     "awb_enabled": awb_state["enabled"],
+                    "gains": list(gains) if gains else None,
                     "hw_recalibrated": hw.get("hw_recalibrated", False),
                     "device": hw.get("device", ""),
                     "can_snapshot": can_snap,
@@ -501,8 +527,8 @@ def create_web_chat_server(
                     life.set_busy(True)
                 try:
                     data = snap_provider(lookup)
-                    if awb_state["enabled"]:
-                        data = _apply_gray_world_awb(data)
+                    if awb_state["enabled"] and awb_state["gains"]:
+                        data = _apply_wb_gains(data, awb_state["gains"])
                 finally:
                     if life and (mode_manager is None or mode_manager.is_voice_motion_allowed()):
                         life.set_busy(False)
@@ -531,12 +557,21 @@ def create_web_chat_server(
                 return
 
             if parsed.path == "/api/camera/wb":
-                awb_state["enabled"] = bool(data.get("enabled", True))
                 hw = _recalibrate_v4l2_wb()
                 can_snap = mode_manager is None or mode_manager.is_camera_allowed()
+                gains = None
+                if can_snap:
+                    try:
+                        cal_jpg = snap_provider(False)
+                        gains = _compute_gray_world_gains(cal_jpg)
+                    except Exception:
+                        gains = None
+                awb_state["enabled"] = bool(data.get("enabled", True))
+                awb_state["gains"] = gains if awb_state["enabled"] else None
                 self._send_json(200, {
                     "ok": True,
                     "awb_enabled": awb_state["enabled"],
+                    "gains": list(gains) if gains else None,
                     "hw_recalibrated": hw.get("hw_recalibrated", False),
                     "device": hw.get("device", ""),
                     "can_snapshot": can_snap,
