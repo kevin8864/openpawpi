@@ -14,9 +14,9 @@ class TestDailyJokeSkill(unittest.TestCase):
         data = json.loads((skill_dir / "skill.json").read_text(encoding="utf-8"))
         validated = validate_manifest(data, skill_dir)
         self.assertEqual(validated["id"], "daily_joke")
-        mgr = SkillPluginManager(root / "workspace" / "skills")
-        tool_names = [t["name"] for t in mgr.tools()]
-        self.assertIn("puppy_tell_joke", tool_names)
+        mgr = SkillPluginManager(root / "workspace")
+        mgr.reload()
+        self.assertTrue(mgr.has_tool("puppy_tell_joke"))
 
     def test_tell_joke_zh_and_en(self):
         zh = puppy_tell_joke("zh")
