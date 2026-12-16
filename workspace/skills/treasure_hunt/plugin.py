@@ -44,7 +44,7 @@ def puppy_stop_hunt(port: int = 8088) -> Dict[str, Any]:
 
 TOOLS = [
     {
-        "name": "puppy_start_hunt",
+        "name": "hunt_start",
         "description": "Start autonomous living-room Seek mode (Move-Stabilize-Scan) to find a hidden toy/object and auto-engage Mech Turret mode once locked.",
         "inputSchema": {
             "type": "object",
@@ -56,7 +56,7 @@ TOOLS = [
         },
     },
     {
-        "name": "puppy_stop_hunt",
+        "name": "hunt_stop",
         "description": "Stop seeking and return to zero-shake Mech Turret stance.",
         "inputSchema": {
             "type": "object",
@@ -69,8 +69,8 @@ TOOLS = [
 
 def handle(name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]:
     arguments = arguments or {}
-    if name == "puppy_start_hunt":
+    if name in ("hunt_start", "puppy_start_hunt"):
         return puppy_start_hunt(target=str(arguments.get("target", "dinosaur")), port=int(arguments.get("port", 8088)))
-    if name == "puppy_stop_hunt":
+    if name in ("hunt_stop", "puppy_stop_hunt"):
         return puppy_stop_hunt(port=int(arguments.get("port", 8088)))
     return {"ok": False, "error": f"Unknown tool: {name}"}

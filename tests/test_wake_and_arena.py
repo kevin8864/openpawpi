@@ -24,7 +24,7 @@ class TestWakeDaemonAndArenaSkill(unittest.TestCase):
         self.assertTrue(matches_sleep_word("go to sleep now"))
         self.assertFalse(matches_sleep_word("开始 AR 对战"))
         names = {t["name"] for t in arena_plugin.TOOLS}
-        self.assertEqual(names, {"puppy_start_arena", "puppy_stop_arena", "puppy_set_arena_toys"})
+        self.assertEqual(names, {"arena_start", "arena_stop", "arena_set_toys"})
 
 
 if __name__ == "__main__":

@@ -164,7 +164,7 @@ def puppy_stop_arena() -> Dict[str, Any]:
 
 TOOLS = [
     {
-        "name": "puppy_start_arena",
+        "name": "arena_start",
         "description": "Start the OpenPawPi AR Arena battle game server (and optional temporary Cloudflare public tunnel for friends).",
         "inputSchema": {
             "type": "object",
@@ -176,12 +176,12 @@ TOOLS = [
         },
     },
     {
-        "name": "puppy_stop_arena",
+        "name": "arena_stop",
         "description": "Stop the AR Arena battle server and close any temporary Cloudflare public tunnel.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
-        "name": "puppy_set_arena_toys",
+        "name": "arena_set_toys",
         "description": "Hot-reload which real-world toys/objects count as Enemies vs. Allies in OpenPawPi AR Arena (YOLO-World open-vocabulary). Always translate user object names to concise English phrases (e.g. 'dinosaur', 'rubber duck', 'lego minifigure', 'toy car', 'water bottle').",
         "inputSchema": {
             "type": "object",
@@ -201,11 +201,11 @@ TOOLS = [
 
 def handle(name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]:
     arguments = arguments or {}
-    if name == "puppy_start_arena":
+    if name in ("arena_start", "puppy_start_arena"):
         return puppy_start_arena(port=int(arguments.get("port", 8088)), public_tunnel=bool(arguments.get("public_tunnel", False)))
-    if name == "puppy_stop_arena":
+    if name in ("arena_stop", "puppy_stop_arena"):
         return puppy_stop_arena()
-    if name == "puppy_set_arena_toys":
+    if name in ("arena_set_toys", "puppy_set_arena_toys"):
         return puppy_set_arena_toys(
             enemy_classes=arguments.get("enemy_classes"),
             ally_classes=arguments.get("ally_classes"),

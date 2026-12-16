@@ -126,11 +126,11 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
     # Volume shortcuts
     (
         ("大声点", "声音大一点", "调大音量", "louder", "volume up"),
-        FastAction("puppy_set_volume", {"delta": 15}, "声音调大啦！"),
+        FastAction("vol_adjust", {"delta": 15}, "声音调大啦！"),
     ),
     (
         ("小声点", "声音小一点", "调小音量", "quieter", "volume down"),
-        FastAction("puppy_set_volume", {"delta": -15}, "声音调小啦！"),
+        FastAction("vol_adjust", {"delta": -15}, "声音调小啦！"),
     ),
     # Breed personality & gait switches (<50ms instant switch!)
     (
@@ -152,11 +152,11 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
     # AR Arena shortcuts
     (
         ("退出游戏", "关闭游戏", "结束对战", "stop arena", "stop game"),
-        FastAction("puppy_stop_arena", {}, "AR 对战已关闭！"),
+        FastAction("arena_stop", {}, "AR 对战已关闭！"),
     ),
     (
         ("开始对战", "玩恐龙游戏", "开启ar对战", "开始ar对战", "start arena", "start battle"),
-        FastAction("puppy_start_arena", {"public_tunnel": False}, "AR 恐龙对战已启动！"),
+        FastAction("arena_start", {"public_tunnel": False}, "AR 恐龙对战已启动！"),
     ),
 )
 

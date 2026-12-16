@@ -12,8 +12,8 @@ class TestFastPathAndTTS(unittest.TestCase):
         self.assertEqual(match_fast_action("帕皮，坐下！").arguments["action_name"], "sit")
         self.assertEqual(match_fast_action("Hey Puppy walk forward").arguments["direction"], "forward")
         self.assertEqual(match_fast_action("停下").arguments["direction"], "stop")
-        self.assertEqual(match_fast_action("大声点").tool, "puppy_set_volume")
-        self.assertEqual(match_fast_action("开始AR对战").tool, "puppy_start_arena")
+        self.assertEqual(match_fast_action("大声点").tool, "vol_adjust")
+        self.assertEqual(match_fast_action("开始AR对战").tool, "arena_start")
 
     def test_fast_path_ignores_questions_and_long_chat(self):
         self.assertIsNone(match_fast_action("你会坐下吗？"))

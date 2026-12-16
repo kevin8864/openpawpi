@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "Autonomous Seek-then-Engage living-room object search (Move-Stabilize-Scan -> Auto Mech Turret lock-on).",
   "author": "OpenPawPi Community",
-  "permissions": ["voice", "vision", "motion"],
+  "permissions": ["voice", "motion"],
   "tags": ["embodied-ai", "objectnav", "game", "ar"],
   "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
   "min_openpawpi_version": "0.2.0"

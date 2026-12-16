@@ -85,12 +85,12 @@ def puppy_adjust_volume(delta: int) -> Dict[str, Any]:
 
 TOOLS = [
     {
-        "name": "puppy_get_volume",
+        "name": "vol_get",
         "description": "Get PawPi's current speaker volume percentage (0-100).",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
-        "name": "puppy_set_volume",
+        "name": "vol_set",
         "description": "Set PawPi's speaker volume to an exact percentage (0-100).",
         "inputSchema": {
             "type": "object",
@@ -102,7 +102,7 @@ TOOLS = [
         },
     },
     {
-        "name": "puppy_adjust_volume",
+        "name": "vol_adjust",
         "description": "Raise or lower PawPi's speaker volume by a relative delta (e.g. +15 louder, -15 quieter).",
         "inputSchema": {
             "type": "object",
@@ -118,10 +118,10 @@ TOOLS = [
 
 def handle(name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]:
     arguments = arguments or {}
-    if name == "puppy_get_volume":
+    if name in ("vol_get", "puppy_get_volume"):
         return puppy_get_volume()
-    if name == "puppy_set_volume":
+    if name in ("vol_set", "puppy_set_volume"):
         return puppy_set_volume(percent=int(arguments.get("percent", 40)))
-    if name == "puppy_adjust_volume":
+    if name in ("vol_adjust", "puppy_adjust_volume"):
         return puppy_adjust_volume(delta=int(arguments.get("delta", 0)))
     return {"ok": False, "error": f"Unknown tool: {name}"}
