@@ -531,7 +531,8 @@ def create_web_chat_server(
                         self._send_json(409, {"ok": False, "error": "motion fast-path is disabled in the current mode", "mode": mode_manager.mode})
                         return
                     if fast is not None and mode_manager is not None and not mode_manager.is_camera_allowed() and fast.tool in ("puppy_see", "puppy_recognize_person"):
-                        self._send_json(409, {"ok": False, "error": "camera is currently leased to AR Arena — exit AR mode first", "mode": mode_manager.mode})
+                        owner = "AR Arena" if mode_manager.mode == "ar_arena" else "Stock Remote App"
+                        self._send_json(409, {"ok": False, "error": f"camera is currently leased to {owner} — switch back to AI Companion first", "mode": mode_manager.mode})
                         return
                     if fast is not None and mcp is not None:
                         res = _unwrap_mcp_result(mcp.call(fast.tool, fast.arguments))

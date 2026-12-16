@@ -373,7 +373,9 @@ def main():
                             print(f"[openpawpi-mode-b] BLOCKED camera fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
                             if args.tts:
                                 en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
-                                speak_local("My camera is busy in AR Arena. Say exit AR mode first!" if en_default else "摄像头正在给 AR 游戏用，说退出 AR 模式再看你哦！")
+                                owner_en = "AR Arena" if mode_manager.mode == "ar_arena" else "Stock Remote App"
+                                owner_zh = "AR 游戏" if mode_manager.mode == "ar_arena" else "原厂遥控 App"
+                                speak_local(f"My camera is busy in {owner_en}. Switch back to companion mode first!" if en_default else f"摄像头正在给{owner_zh}用，切回陪伴模式再看你哦！")
                             continue
                         print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                         life.set_busy(True)
@@ -444,7 +446,9 @@ def main():
                                 print(f"[openpawpi-mode-b] BLOCKED camera fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
                                 if args.tts:
                                     en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
-                                    speak_local("My camera is busy in AR Arena. Say exit AR mode first!" if en_default else "摄像头正在给 AR 游戏用，说退出 AR 模式再看你哦！")
+                                    owner_en = "AR Arena" if mode_manager.mode == "ar_arena" else "Stock Remote App"
+                                    owner_zh = "AR 游戏" if mode_manager.mode == "ar_arena" else "原厂遥控 App"
+                                    speak_local(f"My camera is busy in {owner_en}. Switch back to companion mode first!" if en_default else f"摄像头正在给{owner_zh}用，切回陪伴模式再看你哦！")
                                 continue
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                             life.set_busy(True)
