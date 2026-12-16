@@ -11,18 +11,19 @@ echo "🐾 OpenPawPi deployment is getting ready!"
 echo "🧪 Checking local puppy skills..."
 (cd "$ROOT_DIR" && "$PYTHON" -m unittest discover -s tests)
 
-echo "📦 Sending autonomy, brain, vision, and personality files to ${PAWPI_HOST}..."
-ssh "$PAWPI_HOST" "mkdir -p '$REMOTE_DIR/autonomy' '$REMOTE_DIR/brain' '$REMOTE_DIR/vision' '$REMOTE_DIR/workspace'"
+echo "📦 Sending autonomy, brain, vision, skills, and personality files to ${PAWPI_HOST}..."
+ssh "$PAWPI_HOST" "mkdir -p '$REMOTE_DIR/autonomy' '$REMOTE_DIR/brain' '$REMOTE_DIR/vision' '$REMOTE_DIR/workspace/skills'"
 rsync -az "$ROOT_DIR/autonomy/" "$PAWPI_HOST:$REMOTE_DIR/autonomy/"
 rsync -az "$ROOT_DIR/brain/" "$PAWPI_HOST:$REMOTE_DIR/brain/"
 rsync -az "$ROOT_DIR/vision/" "$PAWPI_HOST:$REMOTE_DIR/vision/"
+rsync -az "$ROOT_DIR/workspace/skills/" "$PAWPI_HOST:$REMOTE_DIR/workspace/skills/"
 rsync -az "$ROOT_DIR/workspace/IDENTITY.md" "$PAWPI_HOST:$REMOTE_DIR/workspace/IDENTITY.md"
 if [[ -f "$ROOT_DIR/workspace/greetings.json" ]]; then
     rsync -az "$ROOT_DIR/workspace/greetings.json" "$PAWPI_HOST:$REMOTE_DIR/workspace/greetings.json"
 fi
 
 echo "🔄 Restarting OpenPawPi..."
-ssh "$PAWPI_HOST" "sudo systemctl restart openpawpi.service"
+ssh "$PAWPI_HOST" "sudo systemctl restart openpawpi.service && sleep 2"
 echo "💚 Checking the robot API..."
 ssh "$PAWPI_HOST" "curl --fail --silent --show-error http://127.0.0.1:8090/api/mode"
 echo

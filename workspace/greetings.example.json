@@ -1,11 +1,13 @@
 {
   "Alice": {
     "reply": "你好呀，Alice！",
-    "action": "sit"
+    "action": "sit",
+    "lang": "zh"
   },
   "Bob": {
     "reply": "Hello Bob! Ready to play?",
-    "action": "bow"
+    "action": "bow",
+    "lang": "en"
   },
   "_stranger": {
     "reply": "汪！",

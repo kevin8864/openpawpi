@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "daily_joke",
+  "name": "Wholesome Daily Joke",
+  "version": "1.0.0",
+  "description": "Tell a cheerful, kid-friendly, non-sarcastic random joke of the day in English or Mandarin Chinese.",
+  "author": "OpenPawPi Family",
+  "permissions": ["voice"],
+  "tags": ["fun", "kids", "joke", "daily"],
+  "entrypoints": {"prompt": "SKILL.md", "plugin": "plugin.py"},
+  "min_openpawpi_version": "0.2.0"
+}

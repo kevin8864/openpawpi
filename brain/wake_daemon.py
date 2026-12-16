@@ -92,10 +92,26 @@ def load_person_greeting(workspace: Path, name: str) -> dict:
                 return {
                     "reply": str(v.get("reply", "")).strip(),
                     "action": str(v.get("action", "")).strip(),
+                    "lang": str(v.get("lang", "")).strip().lower(),
                 }
     except Exception:
         return {}
     return {}
+
+
+def resolve_reply_lang(workspace: Path, speaker_name: str = "", transcript: str = "") -> str:
+    """Choose 'zh' or 'en' based on speaker voiceprint preference, else match spoken language."""
+    if speaker_name:
+        pref = load_person_greeting(workspace, speaker_name).get("lang", "")
+        if pref.startswith("zh"):
+            return "zh"
+        if pref.startswith("en"):
+            return "en"
+    if re.search(r"[\u4e00-\u9fff]", transcript or ""):
+        return "zh"
+    if re.search(r"[A-Za-z]", transcript or ""):
+        return "en"
+    return "en" if os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en") else "zh"
 
 
 def matches_wake_word(transcript: str, wake_words: Iterable[str]) -> bool:
@@ -429,8 +445,10 @@ def main():
                 else:
                     match = voice_registry.recognize(wav)
                     speaker_prefix = ""
+                    speaker_name = ""
                     if match.get("recognized"):
-                        speaker_prefix = f"[Speaker: {match['name']}, role: {match.get('role', 'guest')}] "
+                        speaker_name = str(match["name"])
+                        speaker_prefix = f"[Speaker: {speaker_name}, role: {match.get('role', 'guest')}] "
                     transcript, stt_src = _transcribe_best(wav, router)
                     clean_t = (transcript or "").strip(".,!?。！？，、 \t")
                     low_t = clean_t.lower()
@@ -547,8 +565,12 @@ def main():
                     else:
                         if not transcript:
                             continue
-                        en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
-                        lang_hint = "[Reply strictly in 1 short cheerful English sentence] " if en_default else ""
+                        reply_lang = resolve_reply_lang(workspace, speaker_name=speaker_name, transcript=transcript)
+                        lang_hint = (
+                            "[Reply strictly in 1 short cheerful English sentence] "
+                            if reply_lang == "en"
+                            else "[请用一句简短活泼的普通话中文回复] "
+                        )
                         user_payload = f"{lang_hint}{speaker_prefix}{transcript}"
 
                 play_thinking_chime()
