@@ -21,6 +21,10 @@ rsync -az "$ROOT_DIR/workspace/IDENTITY.md" "$PAWPI_HOST:$REMOTE_DIR/workspace/I
 if [[ -f "$ROOT_DIR/workspace/greetings.json" ]]; then
     rsync -az "$ROOT_DIR/workspace/greetings.json" "$PAWPI_HOST:$REMOTE_DIR/workspace/greetings.json"
 fi
+if [[ -d "$ROOT_DIR/workspace/audio" ]]; then
+    ssh "$PAWPI_HOST" "mkdir -p '$REMOTE_DIR/workspace/audio'"
+    rsync -az "$ROOT_DIR/workspace/audio/" "$PAWPI_HOST:$REMOTE_DIR/workspace/audio/"
+fi
 
 echo "🔄 Restarting OpenPawPi..."
 ssh "$PAWPI_HOST" "sudo systemctl restart openpawpi.service && sleep 2"

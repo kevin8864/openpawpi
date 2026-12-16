@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpenPawPi — emote_bridge.py 深度图解报告</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131c33;
+    --panel2: #192544;
+    --border: #283a66;
+    --text: #eef4ff;
+    --muted: #93a8d4;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --pink: #f472b6;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top left, #17274d 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    margin-bottom: 22px;
+  }
+  header h1 { font-size: 21px; font-weight: 800; }
+  header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .lang-btn {
+    background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid var(--cyan);
+    border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  section {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  h2 { font-size: 18.5px; font-weight: 800; margin-bottom: 12px; }
+  h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  p { color: #dbe6ff; font-size: 14px; margin-bottom: 10px; }
+  code {
+    background: #0b1326; border: 1px solid #24345c; color: var(--cyan);
+    padding: 1px 6px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+  }
+  .diagram-box {
+    background: #0a1020; border: 1px solid #24355e; border-radius: 14px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+  .card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .b-cyan { background: rgba(56,189,248,0.18); color: var(--cyan); }
+  .b-green { background: rgba(52,211,153,0.18); color: var(--green); }
+  .b-amber { background: rgba(251,191,36,0.18); color: var(--amber); }
+  .b-pink { background: rgba(244,114,182,0.18); color: var(--pink); }
+  .b-purple { background: rgba(167,139,250,0.18); color: var(--purple); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #182546; color: var(--cyan); font-weight: 700; }
+  td { background: #10192f; }
+
+  .ex-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .ex-btn {
+    background: #172342; border: 1px solid #30477d; color: #dbe8ff;
+    padding: 7px 12px; border-radius: 10px; font-size: 12.5px; cursor: pointer;
+  }
+  .ex-btn:hover, .ex-btn.active { background: rgba(56,189,248,0.2); border-color: var(--cyan); color: #fff; }
+  textarea {
+    width: 100%; min-height: 68px; background: #0a1020; color: #fff; border: 1px solid #30477d;
+    border-radius: 12px; padding: 12px; font-size: 14px; font-family: inherit; resize: vertical;
+  }
+  .sim-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+  .out-box {
+    background: #0c1428; border: 1px solid #294070; border-radius: 12px; padding: 14px;
+  }
+  .out-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+  .out-val { font-size: 14px; color: #fff; word-break: break-word; }
+  .act-pill {
+    display: inline-block; background: rgba(52,211,153,0.16); border: 1px solid var(--green);
+    color: var(--green); border-radius: 8px; padding: 4px 10px; font-size: 12.5px;
+    font-family: ui-monospace, Menlo, monospace; margin: 3px 4px 3px 0;
+  }
+  .none-pill { color: var(--muted); font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">🎭 brain/emote_bridge.py 深度图解报告</h1>
+      <p data-i18n="subtitle">68 行代码如何把大模型的“文字舞台剧”翻译成【干净语音 + 真实狗动作】</p>
+    </div>
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">English</button>
+  </header>
+
+  <!-- 1. What it does + Architecture Diagram -->
+  <section>
+    <h2 data-i18n="s1_title">1. 它到底在干什么？（一句话 + 流程图）</h2>
+    <p data-i18n="s1_desc">大模型聊天时很爱写“舞台动作提示”和 Emoji，比如 <code>（伸出爪子）你好呀！*摇尾巴* 👋</code>。如果直接把这句话扔给喇叭念，机器狗不仅站着不动，还会尴尬地念出“括号伸出爪子括号星号摇尾巴星号”。<strong><code>emote_bridge.py</code> 就像一位“舞台导演”</strong>：把一句话拆成<strong>两条路</strong>——一条变成干净的语音去念，另一条变成真实的硬件动作去演！</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 920 315" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+          </marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+
+        <!-- Input -->
+        <rect x="16" y="110" width="185" height="90" rx="12" fill="#182649" stroke="#38bdf8" stroke-width="2"/>
+        <text x="108" y="136" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">LLM 原始回复</text>
+        <text x="108" y="158" fill="#eef4ff" font-size="12" text-anchor="middle">"(伸出爪子) 你好呀!"</text>
+        <text x="108" y="178" fill="#eef4ff" font-size="12" text-anchor="middle">"*摇尾巴* 2*3=6 👋"</text>
+
+        <!-- Arrow to Extractor -->
+        <line x1="201" y1="155" x2="245" y2="155" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+        <!-- Extractor -->
+        <rect x="250" y="95" width="195" height="120" rx="12" fill="#192544" stroke="#a78bfa" stroke-width="2"/>
+        <text x="347" y="120" fill="#a78bfa" font-size="12.5" font-weight="700" text-anchor="middle">parse_emotes_and_clean()</text>
+        <text x="347" y="144" fill="#dbe6ff" font-size="11.5" text-anchor="middle">1. 提取 (...) / （...） / *...*</text>
+        <text x="347" y="164" fill="#dbe6ff" font-size="11.5" text-anchor="middle">2. 提取所有 Emoji (_EMOJI_RE)</text>
+        <text x="347" y="184" fill="#dbe6ff" font-size="11.5" text-anchor="middle">3. 只扫描提取出的片段</text>
+        <text x="347" y="202" fill="#93a8d4" font-size="10.5" text-anchor="middle">(普通对话正文不会误触发动作!)</text>
+
+        <!-- Upper Branch: Actions -->
+        <path d="M 445 125 L 500 68" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#arrG)"/>
+        <rect x="506" y="18" width="190" height="104" rx="12" fill="#112829" stroke="#34d399" stroke-width="2"/>
+        <text x="601" y="42" fill="#34d399" font-size="12.5" font-weight="700" text-anchor="middle">_MAPPINGS (12 组字典)</text>
+        <text x="601" y="64" fill="#d8fff0" font-size="11.5" text-anchor="middle">英文走整词边界匹配</text>
+        <text x="601" y="82" fill="#d8fff0" font-size="11.5" text-anchor="middle">中文 / Emoji 走包含匹配</text>
+        <text x="601" y="102" fill="#93d4be" font-size="11" text-anchor="middle">去重 · 最多取 max_actions=2</text>
+
+        <line x1="696" y1="70" x2="736" y2="70" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+        <rect x="742" y="24" width="162" height="92" rx="12" fill="#112829" stroke="#34d399" stroke-width="2"/>
+        <text x="823" y="48" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">🐕 输出 1：真实动作</text>
+        <text x="823" y="72" fill="#eef4ff" font-size="11" text-anchor="middle">puppy_express_emotion</text>
+        <text x="823" y="92" fill="#eef4ff" font-size="11" text-anchor="middle">puppy_run_action</text>
+
+        <!-- Lower Branch: TTS Cleaning -->
+        <path d="M 445 185 L 500 242" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrA)"/>
+        <rect x="506" y="188" width="190" height="110" rx="12" fill="#2a2211" stroke="#fbbf24" stroke-width="2"/>
+        <text x="601" y="212" fill="#fbbf24" font-size="12.5" font-weight="700" text-anchor="middle">_is_direction() + clean_for_tts()</text>
+        <text x="601" y="234" fill="#fff2cc" font-size="11.5" text-anchor="middle">命中 _MAPPINGS 或 _KEYWORDS</text>
+        <text x="601" y="252" fill="#fff2cc" font-size="11.5" text-anchor="middle">→ 整段括号/星号删掉!</text>
+        <text x="601" y="272" fill="#fde68a" font-size="11" text-anchor="middle">纯算式 (2+3) / 2 * 3 → 保留!</text>
+        <text x="601" y="288" fill="#fde68a" font-size="11" text-anchor="middle">同时剥离 Emoji 与 Markdown</text>
+
+        <line x1="696" y1="243" x2="736" y2="243" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrA)"/>
+        <rect x="742" y="198" width="162" height="90" rx="12" fill="#2a2211" stroke="#fbbf24" stroke-width="2"/>
+        <text x="823" y="222" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">🔊 输出 2：干净语音</text>
+        <text x="823" y="248" fill="#eef4ff" font-size="12.5" font-weight="700" text-anchor="middle">"你好呀! 2*3=6"</text>
+        <text x="823" y="270" fill="#fde68a" font-size="10.5" text-anchor="middle">(直接送给喇叭朗读)</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. _MAPPINGS vs _KEYWORDS -->
+  <section>
+    <h2 data-i18n="s2_title">2. 核心揭秘：_MAPPINGS 和 _KEYWORDS 分别怎么用？</h2>
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge b-green" data-i18n="m_badge">_MAPPINGS（12 组 · 既删文字又触发动作）</span>
+        <h3 data-i18n="m_title">动作翻译字典</h3>
+        <p data-i18n="m_desc">只要括号、星号或 Emoji 里出现这些词，它同时做<strong>两件事</strong>：<br />① 翻译成对应的 MCP 硬件动作；<br />② 把这段括号/星号从语音文本里删掉。</p>
+      </div>
+      <div class="card">
+        <span class="badge b-amber" data-i18n="k_badge">_KEYWORDS（23 个词 · 只删旁白不触发动作）</span>
+        <h3 data-i18n="k_title">纯舞台旁白“垃圾桶”</h3>
+        <p data-i18n="k_desc">大模型常写 <code>（小声）</code>、<code>（竖起手指）</code>、<code>*whispers*</code>、<code>（双手比划）</code>——机器狗没有手指也不会比划，但也不该让喇叭把“小声”两个字念出来！命中 <code>_KEYWORDS</code> 的括号会被 <code>_is_direction()</code> 判为旁白<strong>干净删掉，不发动作</strong>。</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge b-cyan" data-i18n="t1_b">防误伤技巧 1</span>
+        <h3 data-i18n="t1_t">只扫括号/星号/Emoji</h3>
+        <p data-i18n="t1_d">如果你正常聊天说“我今天没坐下”，因为没在括号里，狗<strong>绝对不会</strong>误触发坐下！</p>
+      </div>
+      <div class="card">
+        <span class="badge b-purple" data-i18n="t2_b">防误伤技巧 2</span>
+        <h3 data-i18n="t2_t">英文整词边界匹配</h3>
+        <p data-i18n="t2_d"><code>_cue_match()</code> 对英文用 <code>(?&lt;![A-Za-z])sit(?![A-Za-z])</code>，所以 <code>(visiting)</code> 不会误匹配 <code>sit</code>，<code>(rainbow)</code> 不会误匹配 <code>bow</code>！</p>
+      </div>
+      <div class="card">
+        <span class="badge b-pink" data-i18n="t3_b">防误伤技巧 3</span>
+        <h3 data-i18n="t3_t">保护算术与普通注释</h3>
+        <p data-i18n="t3_d"><code>(2 + 3)</code>、<code>2 * 3</code>、<code>（芝加哥时间）</code> 既不是动作也不是旁白，会被完整保留下来照常朗读！</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:18px;" data-i18n="tbl_title">全部 12 组 _MAPPINGS 对照表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="th_cues">触发词（中 / 英 / Emoji）</th>
+          <th data-i18n="th_tool">触发的机器狗工具</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>歪头, 歪着头, 好奇, 竖起耳朵, tilt head, curious</code></td><td><code>puppy_express_emotion("curious")</code></td></tr>
+        <tr><td><code>摇尾巴, 开心, 高兴, 笑, 眨眨眼, happy, wag, smile, 😊, 😄</code></td><td><code>puppy_express_emotion("happy")</code></td></tr>
+        <tr><td><code>兴奋, 激动, 期待, 汪, excited, bark, woof, 🎉</code></td><td><code>puppy_express_emotion("excited")</code></td></tr>
+        <tr><td><code>点头, nod, nods, nodding</code></td><td><code>puppy_run_action("nod")</code></td></tr>
+        <tr><td><code>握手, 伸出爪子, shake hand, paw</code></td><td><code>puppy_run_action("shake_hands")</code></td></tr>
+        <tr><td><code>鞠躬, 行礼, bow, bows, bowing</code></td><td><code>puppy_run_action("bow")</code></td></tr>
+        <tr><td><code>挥手, 招手, wave, waves, waving, 👋</code></td><td><code>puppy_run_action("wave")</code></td></tr>
+        <tr><td><code>坐下, sit, sits, sitting</code></td><td><code>puppy_run_action("sit")</code></td></tr>
+        <tr><td><code>趴下, 躺下, lie down, lies down</code></td><td><code>puppy_run_action("lie_down")</code></td></tr>
+        <tr><td><code>太空步, 跳舞, moonwalk, dance, dancing</code></td><td><code>puppy_run_action("moonwalk")</code></td></tr>
+        <tr><td><code>困, 打哈欠, sleepy, yawn, 😴</code></td><td><code>puppy_express_emotion("sleepy")</code></td></tr>
+        <tr><td><code>打招呼, greeting</code></td><td><code>puppy_express_emotion("greeting")</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. Interactive Live Simulator -->
+  <section>
+    <h2 data-i18n="s3_title">3. 互动模拟器：点几个例子（或自己随便打字），亲眼看它怎么拆！</h2>
+    <p data-i18n="s3_desc">下面用与 <code>emote_bridge.py</code> <strong>完全一致的规则</strong>实时运行，点按钮试一下 5 种典型场景：</p>
+    <div class="ex-btns">
+      <button class="ex-btn active" onclick="pickEx(0, this)" data-i18n="e0">例 1：中文舞台剧 + 2 个动作</button>
+      <button class="ex-btn" onclick="pickEx(1, this)" data-i18n="e1">例 2：英文 + Emoji 挥手</button>
+      <button class="ex-btn" onclick="pickEx(2, this)" data-i18n="e2">例 3：纯 _KEYWORDS 旁白（只删不动）</button>
+      <button class="ex-btn" onclick="pickEx(3, this)" data-i18n="e3">例 4：保护数学算式 (2+3) &amp; 普通括号</button>
+      <button class="ex-btn" onclick="pickEx(4, this)" data-i18n="e4">例 5：防误伤 (visiting rainbow)</button>
+    </div>
+    <textarea id="simInput" oninput="runSim()"></textarea>
+    <div class="sim-out">
+      <div class="out-box">
+        <div class="out-label" data-i18n="out_tts">🔊 喇叭最终朗读 (clean_for_tts)</div>
+        <div class="out-val" id="outTts"></div>
+      </div>
+      <div class="out-box">
+        <div class="out-label" data-i18n="out_act">🐕 机器狗触发的动作 (max_actions = 2)</div>
+        <div class="out-val" id="outAct"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>OpenPawPi · brain/emote_bridge.py (68 lines) · openpawpi.com</footer>
+</div>
+
+<script>
+const MAPPINGS = [
+  [["歪头","歪着头","好奇","竖起耳朵","tilt head","tilts head","tilting head","curious"], 'puppy_express_emotion(emotion="curious")'],
+  [["摇尾巴","开心","高兴","笑","眨眨眼","happy","wag","wags","wagging","smile","smiles","smiling","😊","😄"], 'puppy_express_emotion(emotion="happy")'],
+  [["兴奋","激动","期待","汪","excited","excitedly","bark","barks","barking","woof","🎉"], 'puppy_express_emotion(emotion="excited")'],
+  [["点头","nod","nods","nodding"], 'puppy_run_action("nod")'],
+  [["握手","伸出爪子","shake hand","shakes hand","paw"], 'puppy_run_action("shake_hands")'],
+  [["鞠躬","行礼","bow","bows","bowing"], 'puppy_run_action("bow")'],
+  [["挥手","招手","wave","waves","waving","👋"], 'puppy_run_action("wave")'],
+  [["坐下","sit","sits","sitting"], 'puppy_run_action("sit")'],
+  [["趴下","躺下","lie down","lies down"], 'puppy_run_action("lie_down")'],
+  [["太空步","跳舞","moonwalk","dance","dances","dancing"], 'puppy_run_action("moonwalk")'],
+  [["困","打哈欠","sleepy","yawn","yawns","yawning","😴"], 'puppy_express_emotion("sleepy")'],
+  [["打招呼","greeting"], 'puppy_express_emotion("greeting")'],
+];
+const KEYWORDS = [
+  "歪着头","竖起耳朵","眨眨眼","摇着尾巴","伸出爪子","竖起手指","双手比划",
+  "期待地","开心地","笑眯眯","小声","大声","汪汪","叫一声",
+  "tilts","wags","wagging","barks","nods","waves","smiles","whispers","excitedly"
+];
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu;
+
+function cueMatch(cue, text) {
+  const c = cue.toLowerCase();
+  if (/^[a-z ]+$/.test(c)) {
+    const esc = c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![A-Za-z])${esc}(?![A-Za-z])`, "i").test(text);
+  }
+  return text.toLowerCase().includes(c);
+}
+function isDirection(s) {
+  if (/^\s*[0-9]+(?:\s*[+\-*/]\s*[0-9]+)+\s*$/.test(s)) return false;
+  if (MAPPINGS.some(([cues]) => cues.some(c => cueMatch(c, s)))) return true;
+  return KEYWORDS.some(k => (/^[A-Za-z ]+$/.test(k) ? cueMatch(k, s) : s.includes(k)));
+}
+function runSim() {
+  const text = document.getElementById("simInput").value;
+  const spans = [];
+  for (const m of text.matchAll(/\(([^()]*)\)|（([^（）]*)）|\*([^*\n]+)\*/g)) {
+    spans.push(m[1] ?? m[2] ?? m[3] ?? "");
+  }
+  const emojis = text.match(EMOJI_RE) || [];
+  const scan = spans.join(" ") + " " + emojis.join(" ");
+  const found = [];
+  for (const [cues, act] of MAPPINGS) {
+    if (cues.some(c => cueMatch(c, scan)) && !found.includes(act)) {
+      found.push(act);
+      if (found.length >= 2) break;
+    }
+  }
+  let cleaned = text.replace(/\(([^()]*)\)|（([^（）]*)）/g, (full, g1, g2) => isDirection(g1 ?? g2 ?? "") ? "" : full);
+  cleaned = cleaned.replace(/\*([^*\n]+)\*/g, (full, g1) => isDirection(g1 ?? "") ? "" : full);
+  cleaned = cleaned.replace(EMOJI_RE, "");
+  cleaned = cleaned.replace(/\s+/g, " ").trim();
+  cleaned = cleaned.replace(/(?<!\s)[*_`~#]+|[*_`~#]+(?!\s)/g, "").trim();
+
+  document.getElementById("outTts").textContent = cleaned || "(empty)";
+  const actEl = document.getElementById("outAct");
+  actEl.innerHTML = found.length
+    ? found.map(a => `<span class="act-pill">${a}</span>`).join("")
+    : `<span class="none-pill">${curLang === 'zh' ? '（无动作 — 仅朗读）' : '(No motion — speech only)'}</span>`;
+}
+
+const EXAMPLES = [
+  "（开心地摇尾巴）你好呀 Andy！（伸出爪子）今天我们一起玩吧！",
+  "*tilts head curiously* Woof! Ready for an adventure? 👋",
+  "（小声）*whispers* 我偷偷告诉你一个秘密哦！",
+  "数学题：(2 + 3) 乘以 2 * 3 等于 30（芝加哥小学三年级）！",
+  "(visiting a rainbow park) Let's go! Don't sit on the wet grass."
+];
+function pickEx(i, btn) {
+  document.querySelectorAll(".ex-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("simInput").value = EXAMPLES[i];
+  runSim();
+}
+
+const I18N = {
+  en: {
+    title: "🎭 brain/emote_bridge.py Visual Deep Dive",
+    subtitle: "How 68 lines of Python turn expressive LLM stage directions into Clean Speech + Real Robot Actions",
+    s1_title: "1. What Does It Do? (1-Sentence Summary + Flow Diagram)",
+    s1_desc: "LLMs love writing stage directions and emojis like <code>*tilts head* Hello! (wags tail) 👋</code>. Feeding that straight to TTS makes the speaker awkwardly read out 'asterisk tilts head asterisk' while the dog stands frozen. <strong><code>emote_bridge.py</code> acts as a stage director</strong>, splitting one reply into <strong>clean speech</strong> + <strong>real physical actions</strong>!",
+    s2_title: "2. Core Design: _MAPPINGS vs _KEYWORDS",
+    m_badge: "_MAPPINGS (12 rules · strip text + trigger action)",
+    m_title: "Action Translation Dictionary",
+    m_desc: "When a cue appears inside brackets, asterisks, or emojis, it does <strong>two things</strong>:<br />① Maps it to an MCP robot tool call;<br />② Strips that stage direction from the spoken TTS string.",
+    k_badge: "_KEYWORDS (23 cues · strip stage direction ONLY)",
+    k_title: "Non-Actable Stage Direction Filter",
+    k_desc: "LLMs often write <code>*whispers*</code> or <code>（小声）</code> / <code>（竖起手指）</code>. A robot dog has no fingers to raise — and shouldn't speak the word 'whispers' aloud! <code>_KEYWORDS</code> lets <code>_is_direction()</code> cleanly strip them without firing a motion.",
+    t1_b: "Safety Trick 1", t1_t: "Brackets & Emojis Only",
+    t1_d: "Normal spoken words outside brackets never accidentally fire actions (e.g., 'Don't sit on the sofa' won't make the dog sit).",
+    t2_b: "Safety Trick 2", t2_t: "English Word Boundaries",
+    t2_d: "<code>_cue_match()</code> uses <code>(?&lt;![A-Za-z])cue(?![A-Za-z])</code>, so <code>(visiting)</code> never matches <code>sit</code> and <code>(rainbow)</code> never matches <code>bow</code>.",
+    t3_b: "Safety Trick 3", t3_t: "Preserves Math & Notes",
+    t3_d: "<code>(2 + 3)</code>, <code>2 * 3</code>, and <code>(Chicago time)</code> are kept untouched so TTS reads them naturally.",
+    tbl_title: "All 12 _MAPPINGS Rules",
+    th_cues: "Trigger Cues (ZH / EN / Emoji)", th_tool: "Robot MCP Tool Call",
+    s3_title: "3. Interactive Simulator: Try Examples or Type Your Own!",
+    s3_desc: "Runs the exact same rules as <code>emote_bridge.py</code> live in your browser:",
+    e0: "Ex 1: Chinese + 2 Actions", e1: "Ex 2: English + Emoji Wave",
+    e2: "Ex 3: _KEYWORDS Whisper Only", e3: "Ex 4: Math (2+3) & Notes Preserved",
+    e4: "Ex 5: Word Boundary (visiting rainbow)",
+    out_tts: "🔊 Clean Speech Sent to Speaker (clean_for_tts)",
+    out_act: "🐕 Triggered Robot Actions (max_actions = 2)"
+  }
+};
+const ZH_ORIG = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { ZH_ORIG[el.dataset.i18n] = el.innerHTML; });
+let curLang = 'zh';
+function toggleLang() {
+  curLang = curLang === 'zh' ? 'en' : 'zh';
+  document.getElementById('langToggle').textContent = curLang === 'zh' ? 'English' : '中文';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    el.innerHTML = curLang === 'en' ? (I18N.en[k] || ZH_ORIG[k]) : ZH_ORIG[k];
+  });
+  runSim();
+}
+pickEx(0, document.querySelector(".ex-btn"));
+</script>
+</body>
+</html>
