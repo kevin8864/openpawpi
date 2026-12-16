@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPawPi Architecture — Brain, Cerebellum &amp; Peripheral Lease OS</title>
+  <style>
+    :root {
+      --bg: #050a16;
+      --card: #0d1528;
+      --card2: #121d36;
+      --border: rgba(56, 189, 248, 0.24);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #0d1d3a 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      line-height: 1.65;
+      padding: 24px 18px 64px;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .brand h1 { font-size: 26px; color: #f8fafc; letter-spacing: -0.3px; }
+    .brand p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .lang-btn {
+      background: #162444; color: var(--cyan); border: 1px solid var(--cyan);
+      border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn:hover { background: rgba(56, 189, 248, 0.16); }
+
+    section { margin-bottom: 34px; }
+    h2 {
+      font-size: 20px; color: #f8fafc; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .num {
+      font-size: 12px; font-weight: 800; color: #051326; background: var(--cyan);
+      padding: 2px 9px; border-radius: 999px;
+    }
+    .lead { color: #cbd5e1; font-size: 15px; margin-bottom: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+
+    /* Interactive Mode Simulator */
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .mode-btn {
+      flex: 1; min-width: 170px; background: var(--card2); color: var(--text);
+      border: 1.5px solid #2a3b68; border-radius: 12px; padding: 12px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: all 0.18s ease;
+    }
+    .mode-btn small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+    .mode-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); box-shadow: 0 0 18px rgba(56, 189, 248, 0.22); }
+    .lease-box {
+      background: #080f20; border: 1px solid #1e2d52; border-radius: 12px; padding: 14px;
+      transition: all 0.2s ease;
+    }
+    .lease-box .k { font-size: 13px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px;
+      border-radius: 999px; margin-bottom: 8px;
+    }
+    .b-cyan { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+    .b-purple { background: rgba(192, 132, 252, 0.18); color: var(--purple); }
+    .b-amber { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+    .b-green { background: rgba(34, 197, 94, 0.18); color: var(--green); }
+    .b-rose { background: rgba(251, 113, 133, 0.18); color: var(--rose); }
+    .lease-desc { font-size: 13px; color: #cbd5e1; }
+
+    .kernel-strip {
+      margin-top: 14px; padding: 12px 16px; border-radius: 12px;
+      background: rgba(34, 197, 94, 0.08); border: 1px dashed rgba(34, 197, 94, 0.4);
+      font-size: 13px; color: #bbf7d0;
+    }
+
+    /* Priority Ladder */
+    .tier {
+      display: flex; gap: 14px; align-items: flex-start; padding: 14px;
+      border-radius: 12px; background: #080f20; border-left: 4px solid var(--cyan);
+      margin-bottom: 10px;
+    }
+    .tier.p0 { border-left-color: var(--rose); }
+    .tier.p1 { border-left-color: var(--cyan); }
+    .tier.p2 { border-left-color: var(--green); }
+    .tier .tag { font-weight: 800; font-size: 13px; min-width: 78px; }
+    .tier.p0 .tag { color: var(--rose); }
+    .tier.p1 .tag { color: var(--cyan); }
+    .tier.p2 .tag { color: var(--green); }
+
+    /* Diagram */
+    .svg-wrap { overflow-x: auto; padding: 8px 0; }
+    svg { width: 100%; min-width: 680px; height: auto; display: block; }
+
+    /* Rules list */
+    .rule-item {
+      background: #080f20; border: 1px solid #1e2d52; border-radius: 12px; padding: 14px;
+    }
+    .rule-item h3 { font-size: 14px; color: var(--cyan); margin-bottom: 6px; }
+    .rule-item p { font-size: 13px; color: #cbd5e1; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #1e2d52; }
+    th { color: var(--cyan); background: #080f20; }
+    code { background: #162340; color: #7dd3fc; padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+    footer {
+      margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1 id="h-title">🐕 OpenPawPi 系统架构设计</h1>
+      <p id="h-sub">端侧具身机器人微内核：常驻大脑 × 3 级小脑仲裁 × 外设租约模式切换</p>
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 English</button>
+  </header>
+
+  <!-- Section 1: Plain-English Intuition -->
+  <section>
+    <h2><span class="num">01</span> <span data-i18n="s1Title">一句话看懂：为什么机器人容易“抽搐打架”？</span></h2>
+    <p class="lead" data-i18n="s1Lead">
+      如果语音对话、摸头互动、打盹呼吸、摔倒保护、AR 游戏和手机遥控器<strong>各自直接去抢舵机和摄像头</strong>，机器人就会出现抽搐、死锁甚至摔倒。OpenPawPi 的核心解法就像操作系统的<strong>微内核（Microkernel）</strong>：<strong>大脑和听力永远在线，硬件外设统一由「管家」按模式租借，小脑动作按优先级排队。</strong>
+    </p>
+    <div class="card svg-wrap">
+      <svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg">
+        <!-- Always-On Kernel -->
+        <rect x="20" y="14" width="880" height="86" rx="14" fill="#0b1f3a" stroke="#38bdf8" stroke-width="2"/>
+        <text x="40" y="42" fill="#38bdf8" font-size="14" font-weight="800" id="svg-kernel">ALWAYS-ON MICROKERNEL (常驻内核 · 永不下线)</text>
+        <rect x="40" y="54" width="185" height="34" rx="8" fill="#132c52" stroke="#38bdf8" stroke-opacity="0.5"/>
+        <text x="132" y="76" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="700">👂 Wake Listener (听力)</text>
+        <rect x="242" y="54" width="195" height="34" rx="8" fill="#132c52" stroke="#38bdf8" stroke-opacity="0.5"/>
+        <text x="339" y="76" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="700">🌐 Web Control (:8090)</text>
+        <rect x="454" y="54" width="205" height="34" rx="8" fill="#132c52" stroke="#22c55e" stroke-opacity="0.7"/>
+        <text x="556" y="76" fill="#bbf7d0" font-size="12" text-anchor="middle" font-weight="700">🎛️ ModeManager (租约调度)</text>
+        <rect x="676" y="54" width="204" height="34" rx="8" fill="#2a1220" stroke="#fb7185" stroke-opacity="0.8"/>
+        <text x="778" y="76" fill="#fecdd3" font-size="12" text-anchor="middle" font-weight="700">🛡️ Safety (IMU + 电压)</text>
+
+        <!-- Arrows down -->
+        <line x1="230" y1="100" x2="230" y2="132" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="556" y1="100" x2="556" y2="132" stroke="#22c55e" stroke-width="2"/>
+        <line x1="778" y1="100" x2="778" y2="132" stroke="#fb7185" stroke-width="2"/>
+
+        <!-- Exclusive Modes Layer -->
+        <rect x="20" y="132" width="880" height="82" rx="14" fill="#0d162c" stroke="#c084fc" stroke-width="1.6"/>
+        <text x="40" y="156" fill="#c084fc" font-size="13" font-weight="800">MUTUALLY EXCLUSIVE MODES (三选一互斥模式 · 任意时刻仅激活一个)</text>
+        <rect x="40" y="168" width="205" height="34" rx="8" fill="#172a4a" stroke="#38bdf8"/>
+        <text x="142" y="190" fill="#e0f2fe" font-size="12" text-anchor="middle" font-weight="700">🧠 Companion (技能+聊天)</text>
+        <rect x="260" y="168" width="205" height="34" rx="8" fill="#231942" stroke="#c084fc"/>
+        <text x="362" y="190" fill="#f3e8ff" font-size="12" text-anchor="middle" font-weight="700">🎮 AR Arena (:8088)</text>
+        <rect x="480" y="168" width="205" height="34" rx="8" fill="#2b2110" stroke="#f59e0b"/>
+        <text x="582" y="190" fill="#fef3c7" font-size="12" text-anchor="middle" font-weight="700">🕹️ Stock Remote (原厂)</text>
+        <rect x="700" y="168" width="180" height="34" rx="8" fill="#0f2922" stroke="#22c55e" stroke-dasharray="4 3"/>
+        <text x="790" y="190" fill="#bbf7d0" font-size="12" text-anchor="middle" font-weight="700">🔍 Find Object (未来)</text>
+
+        <!-- Arrows down to Single Hardware Broker -->
+        <line x1="160" y1="214" x2="160" y2="246" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="370" y1="214" x2="370" y2="246" stroke="#c084fc" stroke-width="2"/>
+        <line x1="580" y1="214" x2="580" y2="246" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="780" y1="214" x2="780" y2="246" stroke="#22c55e" stroke-width="2"/>
+
+        <!-- Single Hardware Broker & 4 Peripherals -->
+        <rect x="20" y="246" width="880" height="80" rx="14" fill="#091322" stroke="#22c55e" stroke-width="1.8"/>
+        <text x="40" y="270" fill="#22c55e" font-size="13" font-weight="800">SINGLE HARDWARE BROKER &amp; 4 LEASED PERIPHERALS (唯一硬件管家 · 4 个可租借外设)</text>
+        <rect x="40" y="282" width="195" height="32" rx="8" fill="#112038" stroke="#38bdf8" stroke-opacity="0.6"/>
+        <text x="137" y="302" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="700">🦾 Servos / ROS (:9090)</text>
+        <rect x="252" y="282" width="195" height="32" rx="8" fill="#112038" stroke="#38bdf8" stroke-opacity="0.6"/>
+        <text x="349" y="302" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="700">👁️ Camera (:8080)</text>
+        <rect x="464" y="282" width="205" height="32" rx="8" fill="#112038" stroke="#38bdf8" stroke-opacity="0.6"/>
+        <text x="566" y="302" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="700">👀 Eyes / Ultrasonic (I2C)</text>
+        <rect x="686" y="282" width="194" height="32" rx="8" fill="#112038" stroke="#38bdf8" stroke-opacity="0.6"/>
+        <text x="783" y="302" fill="#f8fafc" font-size="12" text-anchor="middle" font-weight="700">🔊 Speaker (ALSA Lock)</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive Peripheral Lease Simulator -->
+  <section>
+    <h2><span class="num">02</span> <span data-i18n="s2Title">互动模拟器：点一下切换模式，看 4 个外设归谁管！</span></h2>
+    <p class="lead" data-i18n="s2Lead">点击下方任意模式按钮，实时观察小脑舵机、摄像头、超声波大眼睛、扬声器和安全保护的归属变化：</p>
+    <div class="card">
+      <div class="mode-bar">
+        <button class="mode-btn active" id="btn-companion" onclick="selectMode('companion')">
+          🧠 <span data-i18n="mComp">AI 陪伴模式</span>
+          <small data-i18n="mCompSub">默认模式 · 全部技能插件</small>
+        </button>
+        <button class="mode-btn" id="btn-ar" onclick="selectMode('ar')">
+          🎮 <span data-i18n="mAr">AR 机甲模式</span>
+          <small data-i18n="mArSub">双人对战 · 改词换阵营</small>
+        </button>
+        <button class="mode-btn" id="btn-remote" onclick="selectMode('remote')">
+          🕹️ <span data-i18n="mRem">原厂遥控模式</span>
+          <small data-i18n="mRemSub">100% 让给幻尔 APP / 手柄</small>
+        </button>
+        <button class="mode-btn" id="btn-find" onclick="selectMode('find')">
+          🔍 <span data-i18n="mFind">找东西模式（未来）</span>
+          <small data-i18n="mFindSub">房间地板寻宝状态机</small>
+        </button>
+      </div>
+
+      <div class="grid-4" id="leaseGrid"></div>
+      <div class="kernel-strip" id="kernelNote"></div>
+    </div>
+  </section>
+
+  <!-- Section 3: 3-Tier MotionArbiter -->
+  <section>
+    <h2><span class="num">03</span> <span data-i18n="s3Title">小脑统一仲裁器（3 级优先级 + 代际令牌）</span></h2>
+    <p class="lead" data-i18n="s3Lead">在陪伴模式下，所有想动舵机的请求必须排队通过唯一的 <code>MotionArbiter</code>，配合 <code>lease_epoch</code>（版本号）彻底消灭幽灵线程和动作打架：</p>
+    <div class="card">
+      <div class="tier p0">
+        <div class="tag">P0 · SAFETY</div>
+        <div>
+          <strong data-i18n="p0H">安全急停（最高优先级 · 立即抢占）</strong>
+          <p class="lease-desc" data-i18n="p0D">IMU 摔倒检测或紧急停止。立刻 <code>epoch++</code> 作废一切旧动作，并向底层发送显式 <code>velocity=0</code> 急停指令（不依赖软件令牌，也不做站立归位）。低电保护在 3 秒防抖确认 <code>&lt;6.7V</code> 后独立执行安全关机。</p>
+        </div>
+      </div>
+      <div class="tier p1">
+        <div class="tag">P1 · USER</div>
+        <div>
+          <strong data-i18n="p1H">用户显式指令（语音 / 网页 / 技能动作）</strong>
+          <p class="lease-desc" data-i18n="p1D">触发时先 <code>epoch++</code> 礼貌中止 P2 后台微动作；若当前处于趴地或歪头态，统一平滑归位到标准站姿再执行新动作；按 <strong>「真实动作时长 + 500ms 静态缓冲」</strong> 持锁，等机身彻底停晃才释放小脑。</p>
+        </div>
+      </div>
+      <div class="tier p2">
+        <div class="tag">P2 · LIFE</div>
+        <div>
+          <strong data-i18n="p2H">后台生命感 &amp; 摸头反射（最低优先级 · 随时可让路）</strong>
+          <p class="lease-desc" data-i18n="p2D">打盹趴地、轻微歪头、超声波摸头互动。每发一帧姿态前先核对 <code>epoch</code>，一旦过期立刻安静退出，绝不半空抢舵机。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Skills vs Modes -->
+  <section>
+    <h2><span class="num">04</span> <span data-i18n="s4Title">技能（Skills）vs 模式（Modes）怎么区分？</span></h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="th1">概念</th>
+            <th data-i18n="th2">典型例子</th>
+            <th data-i18n="th3">外设占用方式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>🧩 Skill（技能插件）</strong></td>
+            <td data-i18n="skEx">本地认人（Who am I?）、Open-Meteo 实时天气、猜区号游戏（GeoGuessr）、问答聊天、播一个握手动作</td>
+            <td data-i18n="skOwn">直接跑在 <strong>🧠 AI 陪伴模式</strong> 内，通过 MCP 工具按需调用，不需要切换模式。</td>
+          </tr>
+          <tr>
+            <td><strong>🎛️ Mode（独占模式）</strong></td>
+            <td data-i18n="mdEx">🎮 AR 机甲模式、🕹️ 原厂遥控模式、🔍 未来房间寻宝模式</td>
+            <td data-i18n="mdOwn">需要长时间独占接管舵机/摄像头/大眼睛，由 <code>ModeManager</code> 走 <code>TRANSITIONING</code> 安全交接租约。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 5: 6 Hardening Rules -->
+  <section>
+    <h2><span class="num">05</span> <span data-i18n="s5Title">经三轮多模型对抗评审定稿的 6 条防坑铁律</span></h2>
+    <div class="grid-2">
+      <div class="rule-item">
+        <h3 data-i18n="r1H">1. 唯一硬件管家（Single Hardware Broker）</h3>
+        <p data-i18n="r1D">全机只有 OpenPawPi 主进程直接操作 I2C 大眼睛与 ALSA 扬声器。AR 游戏需要“被击中闪红眼 + 喊 Ouch”时，通过本机 HTTP RPC（<code>:8090/api/hw/eyes</code> &amp; <code>/api/hw/sfx</code>）发请求，彻底杜绝跨进程 I2C 与声卡冲突。</p>
+      </div>
+      <div class="rule-item">
+        <h3 data-i18n="r2H">2. 异步发后即忘（100ms 超时丢弃）</h3>
+        <p data-i18n="r2D">AR 游戏调眼睛和喇叭 RPC 严格使用异步 + <code>100ms</code> 超时丢弃策略，绝不阻塞 60fps 渲染主循环。</p>
+      </div>
+      <div class="rule-item">
+        <h3 data-i18n="r3H">3. 模式切换带 3 秒强杀兜底（TRANSITIONING）</h3>
+        <p data-i18n="r3D">退出 AR 时先发 <code>SIGTERM</code>，3 秒未退直接 <code>SIGKILL</code>，确认进程彻底退出并释放 ~500MB 内存与 CPU 后才交接租约；若异常则自动回退陪伴模式。</p>
+      </div>
+      <div class="rule-item">
+        <h3 data-i18n="r4H">4. 网页为主开关，非陪伴模式语音限权</h3>
+        <p data-i18n="r4D">网页顶部 3 个大按钮是权威切换入口；在 AR 或原厂遥控模式下，麦克风只放行「退出/切换模式」和纯语音问答，严格禁止误触发任何 P1 运动指令。</p>
+      </div>
+      <div class="rule-item">
+        <h3 data-i18n="r5H">5. 低电保护 3 秒防抖 + 独立关机</h3>
+        <p data-i18n="r5D">走路瞬间压降不误判：连续 3 秒低于 <code>7.0V</code> 语音提醒，低于 <code>6.7V</code> 独立安全关机（在 <code>stock_remote</code> 下跳过趴地直接关机，哪怕网页/AR 卡死也能保住 SD 卡）。</p>
+      </div>
+      <div class="rule-item">
+        <h3 data-i18n="r6H">6. 硬件配置档案化（Hardware Profiles）</h3>
+        <p data-i18n="r6D">不同物理外挂（裸机 / 超声波眼+喇叭 / 未来机械臂）对应独立的 <code>servo_deviation.json</code> 与稳态 <code>.d6ac</code> 动作包，一行命令秒级切换，零增重、不摔跤。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>🐕 <strong>OpenPawPi</strong> — Edge-First Embodied AI Architecture</div>
+    <div><a href="https://openpawpi.com">openpawpi.com</a> · <a href="https://github.com/openpawpi/openpawpi">GitHub</a></div>
+  </footer>
+</div>
+
+<script>
+let lang = 'zh';
+let currentMode = 'companion';
+
+const I18N = {
+  zh: {
+    langBtn: '🌐 English',
+    hTitle: '🐕 OpenPawPi 系统架构设计',
+    hSub: '端侧具身机器人微内核：常驻大脑 × 3 级小脑仲裁 × 外设租约模式切换',
+    s1Title: '一句话看懂：为什么机器人容易“抽搐打架”？',
+    s1Lead: '如果语音对话、摸头互动、打盹呼吸、摔倒保护、AR 游戏和手机遥控器各自直接去抢舵机和摄像头，机器人就会抽搐、死锁甚至摔倒。OpenPawPi 采用类似操作系统的微内核架构：大脑和听力永远在线，4 个硬件外设统一按模式租借，小脑动作按优先级排队。',
+    s2Title: '互动模拟器：点一下切换模式，看 4 个外设归谁管！',
+    s2Lead: '点击下方任意模式按钮，实时观察小脑舵机、摄像头、超声波大眼睛、扬声器和安全保护的归属变化：',
+    mComp: 'AI 陪伴模式', mCompSub: '默认模式 · 全部技能插件',
+    mAr: 'AR 机甲模式', mArSub: '双人对战 · 改词换阵营',
+    mRem: '原厂遥控模式', mRemSub: '100% 让给幻尔 APP / 手柄',
+    mFind: '找东西模式（未来）', mFindSub: '房间地板寻宝状态机',
+    s3Title: '小脑统一仲裁器（3 级优先级 + 代际令牌）',
+    s3Lead: '在陪伴模式下，所有想动舵机的请求必须排队通过唯一的 MotionArbiter，配合 lease_epoch（版本号）彻底消灭幽灵线程和动作打架：',
+    p0H: '安全急停（最高优先级 · 立即抢占）',
+    p0D: 'IMU 摔倒检测或急停。立刻 epoch++ 作废一切旧动作，并向底层发显式 velocity=0 急停指令（不依赖软件令牌，不做站立归位）。低电 3 秒防抖确认 <6.7V 后独立安全关机。',
+    p1H: '用户显式指令（语音 / 网页 / 技能动作）',
+    p1D: '触发时先 epoch++ 礼貌中止 P2 后台微动作；若处于趴地/歪头态，统一平滑归位到标准站姿再执行新动作；按「真实动作时长 + 500ms 静态缓冲」持锁，站稳再释放小脑。',
+    p2H: '后台生命感 & 摸头反射（最低优先级 · 随时让路）',
+    p2D: '打盹趴地、轻微歪头、超声波摸头互动。每发一帧姿态前先核对 epoch，过期立刻安静退出，绝不半空抢舵机。',
+    s4Title: '技能（Skills）vs 模式（Modes）怎么区分？',
+    th1: '概念', th2: '典型例子', th3: '外设占用方式',
+    skEx: '本地认人（Who am I?）、Open-Meteo 实时天气、猜区号游戏（GeoGuessr）、问答聊天、播握手动作',
+    skOwn: '直接跑在 🧠 AI 陪伴模式内，通过 MCP 工具按需调用，不需要切换模式。',
+    mdEx: '🎮 AR 机甲模式、🕹️ 原厂遥控模式、🔍 未来房间寻宝模式',
+    mdOwn: '需要长时间独占接管舵机/摄像头/大眼睛，由 ModeManager 走 TRANSITIONING 安全交接租约。',
+    s5Title: '经三轮多模型对抗评审定稿的 6 条防坑铁律',
+    r1H: '1. 唯一硬件管家（Single Hardware Broker）',
+    r1D: '全机只有 OpenPawPi 主进程直接操作 I2C 大眼睛与 ALSA 扬声器。AR 游戏通过本机 HTTP RPC (:8090/api/hw/eyes & /api/hw/sfx) 发请求，彻底杜绝跨进程 I2C 与声卡冲突。',
+    r2H: '2. 异步发后即忘（100ms 超时丢弃）',
+    r2D: 'AR 游戏调眼睛和喇叭 RPC 严格使用异步 + 100ms 超时丢弃，绝不阻塞 60fps 渲染主循环。',
+    r3H: '3. 模式切换带 3 秒强杀兜底（TRANSITIONING）',
+    r3D: '退出 AR 先发 SIGTERM，3 秒未退直接 SIGKILL，确认进程彻底退出并释放内存与 CPU 后才交接租约；异常自动回退陪伴模式。',
+    r4H: '4. 网页为主开关，非陪伴模式语音限权',
+    r4D: '网页顶部 3 个大按钮是权威入口；在 AR 或原厂遥控模式下，麦克风只放行「切换/退出模式」和纯语音问答，严格屏蔽 P1 运动指令。',
+    r5H: '5. 低电保护 3 秒防抖 + 独立关机',
+    r5D: '走路瞬间压降不误判：连续 3 秒低于 7.0V 提醒，低于 6.7V 独立安全关机（stock_remote 下直接关机，哪怕网页/AR 卡死也保住 SD 卡）。',
+    r6H: '6. 硬件配置档案化（Hardware Profiles）',
+    r6D: '不同物理外挂（裸机 / 超声波眼+喇叭 / 未来机械臂）对应独立 servo_deviation.json 与稳态 .d6ac 动作包，一行命令秒级切换，零增重不摔跤。',
+    modes: {
+      companion: {
+        cards: [
+          { k: '🦾 小脑（舵机 / ROS :9090）', b: 'OpenPawPi 独占', cls: 'b-cyan', d: '走 3 级 MotionArbiter 排队：P0 急停 > P1 指令(+500ms 缓冲) > P2 生命感。' },
+          { k: '👁️ 摄像头（:8080）', b: 'OpenPawPi 独占', cls: 'b-cyan', d: '本地人脸识别（Who am I?）、看图问答与网页抓拍。' },
+          { k: '👀 超声波发光大眼睛（I2C）', b: '陪伴引擎持有', cls: 'b-green', d: '呼吸蓝眼打盹、伸手摸头亮绿灯撒娇。' },
+          { k: '🔊 机身播报器（ALSA Lock）', b: '陪伴大脑持有', cls: 'b-cyan', d: '本地语音问答、技能播报，自动静音麦克风防回声。' },
+        ],
+        note: '🟢 常驻内核状态：👂 听力全功能开放（支持聊天 + 技能 + 切模式） ｜ 🛡️ IMU 摔倒保护：开启 ｜ 🔋 低电防抖保护：开启'
+      },
+      ar: {
+        cards: [
+          { k: '🦾 小脑（舵机 / ROS :9090）', b: '租借给 AR :8088', cls: 'b-purple', d: '炮台瞄准、实体开火后坐力与闪避；OpenPawPi 暂停 P1/P2 运动。' },
+          { k: '👁️ 摄像头（:8080）', b: '租借给 AR :8088', cls: 'b-purple', d: '实时 YOLO-World ONNX 玩具识别与阵营热更新；停掉网页抓拍。' },
+          { k: '👀 超声波发光大眼睛（I2C）', b: '经 Broker RPC 租借', cls: 'b-purple', d: '暂停摸头反射！AR 被击中爆闪红眼、得分/占塔爆闪绿眼（100ms 异步）。' },
+          { k: '🔊 机身播报器（ALSA Lock）', b: '经 Broker RPC 租借', cls: 'b-purple', d: '被击中喊 "Ouch!"、赢了大笑欢呼，复用主进程防回声锁。' },
+        ],
+        note: '🟣 常驻内核状态：👂 听力仅放行「退出/切换模式」与纯问答（屏蔽运动指令） ｜ 🛡️ IMU 摔倒保护：开启（真摔倒立刻暂停 AR） ｜ 👀 AR 看门狗：崩溃自动回退陪伴模式'
+      },
+      remote: {
+        cards: [
+          { k: '🦾 小脑（舵机 / ROS :9090）', b: '100% 释放给原厂', cls: 'b-amber', d: 'OpenPawPi 停止向 :9090 发任何指令，AR 彻底停止；原厂 APP/手柄独享。' },
+          { k: '👁️ 摄像头（:8080）', b: '留给原厂 APP', cls: 'b-amber', d: '底层 ROS :8080 图传保持运行供幻尔手机 APP 观看，OpenPawPi 不抓图。' },
+          { k: '👀 超声波发光大眼睛（I2C）', b: '关闭句柄完全释放', cls: 'b-amber', d: '停止 I2C 轮询与摸头反射，零总线争抢。' },
+          { k: '🔊 机身播报器（ALSA Lock）', b: '后台静默', cls: 'b-amber', d: '不主动发声打扰，仅响应切换模式确认。' },
+        ],
+        note: '🟡 常驻内核状态：👂 听力仅放行「回到陪伴模式」 ｜ 🛡️ IMU 摔倒保护：静默退让（避免干扰原厂撒尿/自平衡动作） ｜ 🔋 低电保护：<6.7V 直接独立安全关机'
+      },
+      find: {
+        cards: [
+          { k: '🦾 小脑（舵机 / ROS :9090）', b: '租借给寻宝状态机', cls: 'b-green', d: '执行「停-看-走」房间地板巡逻与转向避障。' },
+          { k: '👁️ 摄像头（:8080）', b: '租借给 YOLO-World', cls: 'b-green', d: '原地 360° 扫描地板目标（如小黄鸭、拖鞋、耳机盒）并拍特写。' },
+          { k: '👀 超声波发光大眼睛（I2C）', b: '避障测距 + 状态灯', cls: 'b-green', d: '前方 <25cm 自动停下绕开桌椅腿；找到目标亮绿灯！' },
+          { k: '🔊 机身播报器（ALSA Lock）', b: '寻宝语音播报', cls: 'b-green', d: '找到目标立刻大喊“找到啦！”并推送照片到手机。' },
+        ],
+        note: '🟢 常驻内核状态（Ep 3 预留接口）：👂 随时可喊“停/回到陪伴模式” ｜ 🛡️ IMU 摔倒保护：开启 ｜ 🔋 低电保护：开启'
+      }
+    }
+  },
+  en: {
+    langBtn: '🌐 中文',
+    hTitle: '🐕 OpenPawPi System Architecture',
+    hSub: 'Edge-First Embodied Robot Microkernel: Always-On Brain × 3-Tier MotionArbiter × Peripheral Leases',
+    s1Title: 'In One Sentence: Why Do Robots Glitch & Fight Themselves?',
+    s1Lead: 'When voice chat, petting reflexes, napping, fall protection, AR games, and stock remotes all talk directly to servos and cameras, commands collide. OpenPawPi solves this with an OS-style Microkernel: the Brain & Mic stay Always-On, 4 hardware peripherals are leased exclusively per mode, and all motion flows through one priority arbiter.',
+    s2Title: 'Interactive Simulator: Switch Modes to Inspect Peripheral Ownership',
+    s2Lead: 'Click any mode below to see who owns the Servos, Camera, Ultrasonic RGB Eyes, Speaker, and Safety Layer:',
+    mComp: 'AI Companion', mCompSub: 'Default · All Skills & Chat',
+    mAr: 'AR Arena', mArSub: 'Multiplayer · Live Role Flip',
+    mRem: 'Stock Remote', mRemSub: '100% Released to Hiwonder APP',
+    mFind: 'Find Object (Next)', mFindSub: 'Room-Floor Search State Machine',
+    s3Title: 'Unified Cerebellum Arbiter (3 Priority Tiers + Generation Epoch)',
+    s3Lead: 'In Companion mode, every motion request passes through a single MotionArbiter guarded by a lease_epoch token to eliminate stale background threads:',
+    p0H: 'Safety E-Stop (Highest Priority · Immediate Preempt)',
+    p0D: 'IMU Fall Guard or E-Stop. Increments epoch++ immediately AND sends an explicit hardware stop (velocity=0) without waiting for stand-reset. Battery Guard runs independently with 3s load-sag debounce (<6.7V safe shutdown).',
+    p1H: 'User Command (Voice / Web / Skill Action)',
+    p1D: 'Increments epoch++ to gracefully cancel P2 idle poses; smoothly transitions from LYING/TILTED to STANDING; holds the lock for real clip duration + 500ms settle buffer before releasing.',
+    p2H: 'Background Lifelikeness & Petting (Lowest Priority · Yielding)',
+    p2D: 'Napping, gentle head tilts, and ultrasonic petting. Checks epoch before every pose frame and silently exits if preempted.',
+    s4Title: 'Skills vs. Exclusive Modes',
+    th1: 'Concept', th2: 'Examples', th3: 'Peripheral Ownership',
+    skEx: 'Local Face ID ("Who am I?"), Open-Meteo live weather, GeoGuessr trivia, chat, single actions',
+    skOwn: 'Run directly inside 🧠 AI Companion mode via MCP tools — no mode switch needed.',
+    mdEx: '🎮 AR Arena, 🕹️ Stock Remote, 🔍 Future Find-Object Search',
+    mdOwn: 'Require exclusive long-running access to servos/camera/eyes; managed by ModeManager with TRANSITIONING handoff.',
+    s5Title: '6 Battle-Tested Hardening Rules (Multi-Model Peer Reviewed)',
+    r1H: '1. Single Hardware Broker',
+    r1D: 'Only OpenPawPi touches I2C RGB Eyes and ALSA Speaker directly. AR Arena triggers eye flashes & SFX via local HTTP RPC (:8090/api/hw/eyes & /api/hw/sfx), preventing cross-process I2C/ALSA collisions.',
+    r2H: '2. Fire-and-Forget RPC (100ms Timeout)',
+    r2D: 'AR eye/SFX calls are non-blocking with a strict 100ms drop-on-failure timeout so the 60fps AR loop never stalls.',
+    r3H: '3. TRANSITIONING State + 3s SIGKILL Timeout',
+    r3D: 'Exiting AR sends SIGTERM, then SIGKILL after 3s. Leases transfer only after the process exits (freeing ~500MB RAM & CPU); failures fall back to Companion.',
+    r4H: '4. Web UI Authoritative + Mode-Gated Voice',
+    r4D: 'Web UI 3-mode buttons are authoritative. In AR or Stock Remote modes, wake-word only allows mode switching & pure Q&A — blocking accidental P1 motion triggers.',
+    r5H: '5. Debounced Battery Guard (3s Under Load)',
+    r5D: 'Ignores momentary stride voltage sag: warns after 3s <7.0V, safely shuts down after 3s <6.7V (skips lie-down in stock_remote, independent of UI/AR hangs).',
+    r6H: '6. Versioned Hardware Profiles',
+    r6D: 'Each physical loadout (factory / mic+ultrasonic eyes / future robotic arm) has its own servo_deviation.json + tuned .d6ac pack for instant 1-command switching.',
+    modes: {
+      companion: {
+        cards: [
+          { k: '🦾 Servos / ROS (:9090)', b: 'OpenPawPi Exclusive', cls: 'b-cyan', d: '3-tier MotionArbiter: P0 Safety > P1 Command (+500ms settle) > P2 Lifelikeness.' },
+          { k: '👁️ Camera (:8080)', b: 'OpenPawPi Exclusive', cls: 'b-cyan', d: 'Local Face ID (YuNet+SFace), scene Q&A, and web snapshots.' },
+          { k: '👀 Ultrasonic RGB Eyes (I2C)', b: 'LifeEngine Owned', cls: 'b-green', d: 'Breathing blue nap eyes; warm green petting reflex.' },
+          { k: '🔊 Speaker (ALSA Lock)', b: 'Brain Owned', cls: 'b-cyan', d: 'Voice replies & skill audio with automatic mic echo-muting.' },
+        ],
+        note: '🟢 Kernel Status: 👂 Full Voice (Chat + Skills + Mode Switch) | 🛡️ Fall Guard: ACTIVE | 🔋 Battery Guard: ACTIVE'
+      },
+      ar: {
+        cards: [
+          { k: '🦾 Servos / ROS (:9090)', b: 'Leased to AR :8088', cls: 'b-purple', d: 'Mech turret aiming, physical cannon recoil & dodge; P1/P2 paused.' },
+          { k: '👁️ Camera (:8080)', b: 'Leased to AR :8088', cls: 'b-purple', d: 'Live YOLO-World ONNX toy detection & hot-reloaded factions.' },
+          { k: '👀 Ultrasonic RGB Eyes (I2C)', b: 'Leased via Broker RPC', cls: 'b-purple', d: 'Petting disabled! Flashes RED on hit, GREEN on score/capture (100ms async).' },
+          { k: '🔊 Speaker (ALSA Lock)', b: 'Leased via Broker RPC', cls: 'b-purple', d: 'Plays "Ouch!" on hit & cheers on victory through the shared audio mutex.' },
+        ],
+        note: '🟣 Kernel Status: 👂 Voice Gated (Mode Switch / Exit & pure Q&A only) | 🛡️ Fall Guard: ACTIVE (pauses AR on fall) | 👀 AR Watchdog: auto-recovers to Companion on crash'
+      },
+      remote: {
+        cards: [
+          { k: '🦾 Servos / ROS (:9090)', b: '100% Stock APP', cls: 'b-amber', d: 'OpenPawPi sends zero :9090 commands; AR stopped; Hiwonder APP has full control.' },
+          { k: '👁️ Camera (:8080)', b: 'Left for Stock APP', cls: 'b-amber', d: 'Underlying ROS :8080 stays up for Hiwonder APP; OpenPawPi stops grabbing frames.' },
+          { k: '👀 Ultrasonic RGB Eyes (I2C)', b: 'Handle Closed / Free', cls: 'b-amber', d: 'Zero I2C polling or petting reflexes — bus completely free.' },
+          { k: '🔊 Speaker (ALSA Lock)', b: 'Silent Standby', cls: 'b-amber', d: 'Quiet except explicit mode-switch confirmation.' },
+        ],
+        note: '🟡 Kernel Status: 👂 Voice Gated ("Back to companion mode" only) | 🛡️ Fall Guard: PAUSED (lets stock balance/tricks run) | 🔋 Battery Guard: <6.7V direct safe shutdown'
+      },
+      find: {
+        cards: [
+          { k: '🦾 Servos / ROS (:9090)', b: 'Leased to Finder FSM', cls: 'b-green', d: 'Stop-Look-Move floor patrol & chair-leg avoidance.' },
+          { k: '👁️ Camera (:8080)', b: 'Leased to YOLO-World', cls: 'b-green', d: '360° open-vocabulary floor scan & close-up confirmation photo.' },
+          { k: '👀 Ultrasonic RGB Eyes (I2C)', b: 'Obstacle + Found Glow', cls: 'b-green', d: 'Stops & turns at <25cm obstacles; glows bright GREEN when found!' },
+          { k: '🔊 Speaker (ALSA Lock)', b: 'Finder Announcements', cls: 'b-green', d: 'Announces "Found it!" and sends the photo to your phone.' },
+        ],
+        note: '🟢 Kernel Status (Ep 3 Ready): 👂 Voice "Stop / Back to companion" always active | 🛡️ Fall Guard: ACTIVE | 🔋 Battery Guard: ACTIVE'
+      }
+    }
+  }
+};
+
+function renderMode() {
+  const m = I18N[lang].modes[currentMode];
+  document.getElementById('leaseGrid').innerHTML = m.cards.map(c => `
+    <div class="lease-box">
+      <div class="k">${c.k}</div>
+      <span class="badge ${c.cls}">${c.b}</span>
+      <div class="lease-desc">${c.d}</div>
+    </div>
+  `).join('');
+  document.getElementById('kernelNote').textContent = m.note;
+}
+
+function selectMode(mode) {
+  currentMode = mode;
+  ['companion', 'ar', 'remote', 'find'].forEach(k => {
+    document.getElementById('btn-' + k).classList.toggle('active', k === mode);
+  });
+  renderMode();
+}
+
+function applyLang() {
+  const t = I18N[lang];
+  document.getElementById('langBtn').textContent = t.langBtn;
+  document.getElementById('h-title').textContent = t.hTitle;
+  document.getElementById('h-sub').textContent = t.hSub;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k]) el.textContent = t[k];
+  });
+  renderMode();
+}
+
+function toggleLang() {
+  lang = (lang === 'zh') ? 'en' : 'zh';
+  applyLang();
+}
+
+applyLang();
+</script>
+</body>
+</html>
