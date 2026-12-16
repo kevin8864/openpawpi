@@ -45,6 +45,7 @@ class MotionArbiter:
         self.paused = False
         self.safety_latched = False
         self._lock = threading.RLock()
+        self._exec_lock = threading.Lock()
 
     @property
     def current_epoch(self) -> int:
@@ -55,11 +56,11 @@ class MotionArbiter:
         with self._lock:
             self.lease_epoch += 1
             self.safety_latched = True
-            # This is intentionally an explicit hardware stop.  Do not stand-reset.
-            try:
-                self.stop_fn()
-            except Exception:
-                pass
+        # Explicit hardware stop runs outside _exec_lock so it NEVER blocks behind a sleeping action!
+        try:
+            self.stop_fn()
+        except Exception:
+            pass
 
     def clear_safety(self) -> None:
         with self._lock:
@@ -73,35 +74,50 @@ class MotionArbiter:
     def _can_user(self) -> bool:
         return not self.paused and not self.safety_latched
 
-    def _stand_if_needed(self) -> None:
-        if self.posture not in (Posture.LYING, Posture.TILTED):
-            return
+    def _stand_if_needed(self, expected_epoch: int) -> bool:
+        with self._lock:
+            if expected_epoch != self.lease_epoch or not self._can_user():
+                return False
+            if self.posture not in (Posture.LYING, Posture.TILTED):
+                return True
         self.pose_fn(roll=0.0, pitch=0.0, yaw=0.0, height=-10.0, x_shift=0.0, run_time=500)
-        self.posture = Posture.STANDING
+        with self._lock:
+            self.posture = Posture.STANDING
         self.sleep_fn(0.3)
+        with self._lock:
+            return expected_epoch == self.lease_epoch and self._can_user()
 
     def run_user_action(self, action_name: str, *args, **kwargs) -> bool:
-        with self._lock:
-            if not self._can_user():
+        with self._exec_lock:
+            with self._lock:
+                if not self._can_user():
+                    return False
+                self.lease_epoch += 1
+                my_epoch = self.lease_epoch
+            if not self._stand_if_needed(my_epoch):
                 return False
-            self.lease_epoch += 1
-            self._stand_if_needed()
             self.action_fn(action_name, *args, **kwargs)
             self.sleep_fn(self.ACTION_DURATIONS_S.get(action_name, 2.0) + self.settle_s)
-            if action_name == "sit":
-                self.posture = Posture.SITTING
-            elif action_name == "lie_down":
-                self.posture = Posture.LYING
-            elif action_name == "stand":
-                self.posture = Posture.STANDING
+            with self._lock:
+                if my_epoch != self.lease_epoch or self.safety_latched:
+                    return False
+                if action_name == "sit":
+                    self.posture = Posture.SITTING
+                elif action_name == "lie_down":
+                    self.posture = Posture.LYING
+                elif action_name == "stand":
+                    self.posture = Posture.STANDING
             return True
 
     def run_user_pose(self, **pose_kw) -> bool:
-        with self._lock:
-            if not self._can_user():
+        with self._exec_lock:
+            with self._lock:
+                if not self._can_user():
+                    return False
+                self.lease_epoch += 1
+                my_epoch = self.lease_epoch
+            if not self._stand_if_needed(my_epoch):
                 return False
-            self.lease_epoch += 1
-            self._stand_if_needed()
             requested_posture = pose_kw.get("posture")
             pose_args = dict(pose_kw)
             pose_args.pop("posture", None)
@@ -112,11 +128,14 @@ class MotionArbiter:
             except (TypeError, ValueError):
                 clip_s = 0.0
             self.sleep_fn(clip_s + self.settle_s)
-            if requested_posture is not None:
-                try:
-                    self.posture = requested_posture if isinstance(requested_posture, Posture) else Posture[str(requested_posture).upper()]
-                except (KeyError, TypeError):
-                    pass
+            with self._lock:
+                if my_epoch != self.lease_epoch or self.safety_latched:
+                    return False
+                if requested_posture is not None:
+                    try:
+                        self.posture = requested_posture if isinstance(requested_posture, Posture) else Posture[str(requested_posture).upper()]
+                    except (KeyError, TypeError):
+                        pass
             return True
 
     def run_life_pose(self, expected_epoch: int, **pose_kw) -> bool:
