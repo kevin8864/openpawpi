@@ -7,6 +7,8 @@ import threading
 import time
 from typing import Callable, Optional, Tuple
 
+from autonomy.motion_arbiter import MotionArbiter
+
 
 # Semantic eye color presets: ultra-soft ~15% indoor brightness
 EYE_COLORS = {
@@ -28,6 +30,8 @@ class RGBEyesController:
 
     def __init__(self, bus_num: int = 1, enable_hw: bool = True):
         self.bus_num = bus_num
+        self._enable_hw = enable_hw
+        self._i2c_lock = threading.Lock()
         self._bus = None
         self.current_pattern = "breathe_blue"
         self.last_rgb: Tuple[int, int, int] = EYE_COLORS["breathe_blue"]
@@ -41,32 +45,58 @@ class RGBEyesController:
     def set_rgb(self, r: int, g: int, b: int, idx: int = 0) -> None:
         """Set RGB color on Hiwonder Sonar eyes (idx 0=both, 1=left, 2=right)."""
         self.last_rgb = (r, g, b)
-        if self._bus is None:
-            return
-        try:
-            # Hiwonder Sonar I2C registers: reg 2 = RGB mode (0=solid, 1=breathing), reg 3..5 = LED1, reg 6..8 = LED2
-            self._bus.write_byte_data(self.I2C_ADDR, 2, 0)
-            if idx in (0, 1):
-                self._bus.write_i2c_block_data(self.I2C_ADDR, 3, [r & 0xFF, g & 0xFF, b & 0xFF])
-            if idx in (0, 2):
-                self._bus.write_i2c_block_data(self.I2C_ADDR, 6, [r & 0xFF, g & 0xFF, b & 0xFF])
-        except Exception:
-            pass
+        with self._i2c_lock:
+            if self._bus is None:
+                return
+            try:
+                # Hiwonder Sonar I2C registers: reg 2 = RGB mode (0=solid, 1=breathing), reg 3..5 = LED1, reg 6..8 = LED2
+                self._bus.write_byte_data(self.I2C_ADDR, 2, 0)
+                if idx in (0, 1):
+                    self._bus.write_i2c_block_data(self.I2C_ADDR, 3, [r & 0xFF, g & 0xFF, b & 0xFF])
+                if idx in (0, 2):
+                    self._bus.write_i2c_block_data(self.I2C_ADDR, 6, [r & 0xFF, g & 0xFF, b & 0xFF])
+            except Exception:
+                pass
 
     def set_pattern(self, pattern: str) -> None:
         self.current_pattern = pattern
         r, g, b = EYE_COLORS.get(pattern, EYE_COLORS["breathe_blue"])
-        if self._bus is not None and pattern == "breathe_blue":
-            try:
-                # Built-in hardware breathing mode (reg 2 = 1) — zero CPU!
-                self._bus.write_byte_data(self.I2C_ADDR, 2, 1)
-                self._bus.write_i2c_block_data(self.I2C_ADDR, 3, [r, g, b])
-                self._bus.write_i2c_block_data(self.I2C_ADDR, 6, [r, g, b])
-                self.last_rgb = (r, g, b)
-                return
-            except Exception:
-                pass
+        if pattern == "breathe_blue":
+            with self._i2c_lock:
+                if self._bus is not None:
+                    try:
+                        # Built-in hardware breathing mode (reg 2 = 1) — zero CPU!
+                        self._bus.write_byte_data(self.I2C_ADDR, 2, 1)
+                        self._bus.write_i2c_block_data(self.I2C_ADDR, 3, [r, g, b])
+                        self._bus.write_i2c_block_data(self.I2C_ADDR, 6, [r, g, b])
+                        self.last_rgb = (r, g, b)
+                        return
+                    except Exception:
+                        pass
         self.set_rgb(r, g, b)
+
+    def release_i2c(self) -> None:
+        """Close the bus before an exclusive non-companion mode takes it."""
+        with self._i2c_lock:
+            bus, self._bus = self._bus, None
+            if bus is not None:
+                try:
+                    bus.close()
+                except Exception:
+                    pass
+
+    def reacquire_i2c(self) -> None:
+        """Re-open the bus after returning to companion mode."""
+        if not self._enable_hw:
+            return
+        with self._i2c_lock:
+            if self._bus is not None:
+                return
+            try:
+                import smbus2  # type: ignore
+                self._bus = smbus2.SMBus(self.bus_num)
+            except Exception:
+                self._bus = None
 
     def blink(self, count: int = 1, color_pattern: Optional[str] = None) -> None:
         """Quick lifelike eye blink (off 110ms -> back on)."""
@@ -83,16 +113,17 @@ class RGBEyesController:
 
     def get_distance_cm(self) -> Optional[float]:
         """Read ultrasonic distance in cm (2..400cm). Returns None if sensor unavailable."""
-        if self._bus is None:
-            return None
-        try:
-            # Hiwonder Sonar I2C register 0 returns 2 bytes (distance in mm, little-endian)
-            data = self._bus.read_i2c_block_data(self.I2C_ADDR, 0, 2)
-            dist_mm = (data[1] << 8) | data[0]
-            if 20 <= dist_mm <= 4500:
-                return round(dist_mm / 10.0, 1)
-        except Exception:
-            pass
+        with self._i2c_lock:
+            if self._bus is None:
+                return None
+            try:
+                # Hiwonder Sonar I2C register 0 returns 2 bytes (distance in mm, little-endian)
+                data = self._bus.read_i2c_block_data(self.I2C_ADDR, 0, 2)
+                dist_mm = (data[1] << 8) | data[0]
+                if 20 <= dist_mm <= 4500:
+                    return round(dist_mm / 10.0, 1)
+            except Exception:
+                pass
         return None
 
 
@@ -111,11 +142,14 @@ class LifeEngine:
         eyes: Optional[RGBEyesController] = None,
         nap_timeout_s: float = 35.0,
         speak_fn: Optional[Callable[[str], object]] = None,
+        arbiter: Optional[MotionArbiter] = None,
     ):
         self.pose_fn = pose_fn
         self.sfx_fn = sfx_fn
         self.speak_fn = speak_fn
+        self.arbiter = arbiter
         self.eyes = eyes or RGBEyesController(enable_hw=True)
+        self._i2c_lock = threading.Lock()
         self.nap_timeout_s = nap_timeout_s
         self.state = "SLEEPY"
         self._lock = threading.Lock()
@@ -166,6 +200,20 @@ class LifeEngine:
     def set_eyes(self, pattern: str) -> None:
         self.eyes.set_pattern(pattern)
 
+    def release_i2c(self) -> None:
+        with self._i2c_lock:
+            self.eyes.release_i2c()
+
+    def reacquire_i2c(self) -> None:
+        with self._i2c_lock:
+            self.eyes.reacquire_i2c()
+
+    def _life_pose(self, epoch: Optional[int], **kwargs) -> None:
+        if self.arbiter is not None and epoch is not None:
+            self.arbiter.run_life_pose(epoch, **kwargs)
+        else:
+            self._safe_pose(**kwargs)
+
     def enter_sleepy(self, play_yawn: bool = True) -> None:
         """Lie down softly to unload all 8 servos and enter breathing-blue nap mode."""
         with self._lock:
@@ -189,19 +237,21 @@ class LifeEngine:
             # Pop up & look UP cheerfully toward owner with CG-balanced x_shift=+1.0 (counters top speaker/sonar!)
             self._safe_pose(roll=0.0, pitch=0.18, yaw=0.0, height=-9.8, x_shift=1.0, run_time=380)
             if was_sleepy:
+                epoch = self.arbiter.current_epoch if self.arbiter is not None else None
                 def _wake_settle():
                     time.sleep(0.42)
-                    self._safe_pose(roll=0.0, pitch=0.12, yaw=0.0, height=-9.8, x_shift=1.0, run_time=280)
+                    self._life_pose(epoch, roll=0.0, pitch=0.12, yaw=0.0, height=-9.8, x_shift=1.0, run_time=280)
                 threading.Thread(target=_wake_settle, daemon=True).start()
         elif kind == "pet":
             self.eyes.set_pattern("happy_green")
             self._safe_sfx("purr_happy")
+            epoch = self.arbiter.current_epoch if self.arbiter is not None else None
             def _pet_wiggle():
-                self._safe_pose(roll=0.10, pitch=0.18, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
+                self._life_pose(epoch, roll=0.10, pitch=0.18, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
                 time.sleep(0.30)
-                self._safe_pose(roll=-0.10, pitch=0.14, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
+                self._life_pose(epoch, roll=-0.10, pitch=0.14, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
                 time.sleep(0.30)
-                self._safe_pose(roll=0.0, pitch=0.15, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
+                self._life_pose(epoch, roll=0.0, pitch=0.15, yaw=0.0, height=-9.6, x_shift=1.0, run_time=260)
             threading.Thread(target=_pet_wiggle, daemon=True).start()
             if self.speak_fn:
                 en_mode = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
