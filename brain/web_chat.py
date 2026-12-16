@@ -116,10 +116,11 @@ const I18N = {
     noReply: '(no reply)', reqFail: 'Request failed: ',
     snapUser: '📷 Snap Photo', snapLookupUser: '📸 Look Up & Snap',
     snapBot: 'Current camera view:', snapLookupBot: 'Looked up & snapped:',
+    wbUser: '🎨 Auto White Balance', wbDone: 'White balance recalibrated (Hardware AWB + Gray-World):',
     statusTpl: (st, pos, v) => `State: ${st}, Posture: ${pos}, Battery: ${v}`,
     quick: [
       { label: '📷 Photo', fn: () => takePhoto(false) },
-      { label: '📸 Look Up', fn: () => takePhoto(true) },
+      { label: '🎨 Auto WB', fn: () => calibrateWB() },
       { label: '🧍 Stand', text: 'Stand up' },
       { label: '🪑 Sit', text: 'Sit down' },
       { label: '😴 Nap', text: 'Go to sleep' },
@@ -140,10 +141,11 @@ const I18N = {
     noReply: '(无回复)', reqFail: '请求失败：',
     snapUser: '📷 拍一张', snapLookupUser: '📸 抬头拍一张',
     snapBot: '当前摄像头画面：', snapLookupBot: '抬头拍好啦：',
+    wbUser: '🎨 自动白平衡调整', wbDone: '白平衡已自动校准（硬件 AWB + 灰世界补偿）：',
     statusTpl: (st, pos, v) => `当前状态：${st}，姿态：${pos}，电压：${v}`,
     quick: [
       { label: '📷 拍一张', fn: () => takePhoto(false) },
-      { label: '📸 抬头拍', fn: () => takePhoto(true) },
+      { label: '🎨 自动白平衡', fn: () => calibrateWB() },
       { label: '🧍 站好', text: '站起来' },
       { label: '🪑 坐下', text: '坐下' },
       { label: '😴 趴下休息', text: '你休息吧' },
@@ -256,6 +258,25 @@ async function takePhoto(lookup = false) {
   addMsg('bot', lookup ? T().snapLookupBot : T().snapBot, '', url);
 }
 
+async function calibrateWB() {
+  addMsg('user', T().wbUser);
+  const pending = addMsg('bot', T().thinking);
+  try {
+    const r = await fetch('/api/camera/wb', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+    const d = await r.json();
+    pending.remove();
+    if (d.ok) {
+      const imgUrl = d.can_snapshot ? `/api/snapshot?lookup=0&t=${Date.now()}` : '';
+      const detail = d.hw_recalibrated ? `v4l2 (${d.device || '/dev/video0'}) + Gray-World AWB` : 'Gray-World AWB';
+      addMsg('bot', T().wbDone, detail, imgUrl);
+    } else {
+      addMsg('bot', d.error || T().errTag, T().errTag);
+    }
+  } catch (e) {
+    pending.textContent = T().reqFail + e;
+  }
+}
+
 async function sendText(text) {
   const msg = (text || '').trim();
   if (!msg) return;
@@ -323,6 +344,51 @@ def _unwrap_mcp_result(res: Any) -> Any:
     return res
 
 
+def _apply_gray_world_awb(data: bytes) -> bytes:
+    """Fast (<3ms) Gray-World software Auto White Balance on JPEG bytes with safe gain clamping."""
+    if not data or data[:2] != b"\xff\xd8":
+        return data
+    try:
+        import io
+        import numpy as np
+        from PIL import Image
+
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        arr = np.asarray(img, dtype=np.float32)
+        means = arr.mean(axis=(0, 1))
+        if np.any(means < 5.0):
+            return data
+        gray = float(means.mean())
+        gains = np.clip(gray / means, 0.75, 1.35)
+        balanced = np.clip(arr * gains, 0, 255).astype(np.uint8)
+        out = io.BytesIO()
+        Image.fromarray(balanced, mode="RGB").save(out, format="JPEG", quality=88)
+        return out.getvalue()
+    except Exception:
+        return data
+
+
+def _recalibrate_v4l2_wb() -> dict:
+    """Re-trigger USB camera hardware Auto White Balance on Linux/Pi 5 via v4l2-ctl."""
+    import shutil
+    import subprocess
+    import sys
+
+    if not sys.platform.startswith("linux") or not shutil.which("v4l2-ctl"):
+        return {"hw_recalibrated": False, "device": ""}
+    for dev in ("/dev/video0", "/dev/video1"):
+        if not os.path.exists(dev):
+            continue
+        for ctrl in ("white_balance_automatic", "white_balance_temperature_auto"):
+            r0 = subprocess.run(["v4l2-ctl", "-d", dev, "-c", f"{ctrl}=0"], capture_output=True, timeout=2)
+            if r0.returncode == 0:
+                time.sleep(0.15)
+                subprocess.run(["v4l2-ctl", "-d", dev, "-c", f"{ctrl}=1"], capture_output=True, timeout=2)
+                subprocess.run(["v4l2-ctl", "-d", dev, "-c", "auto_exposure=3"], capture_output=True, timeout=2)
+                return {"hw_recalibrated": True, "device": dev, "control": ctrl}
+    return {"hw_recalibrated": False, "device": ""}
+
+
 def create_web_chat_server(
     host: str = "0.0.0.0",
     port: int = 8090,
@@ -338,6 +404,7 @@ def create_web_chat_server(
 ) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer exposing mobile PWA chat + /api/chat + /api/snapshot + /api/status."""
     lock = turn_lock or threading.Lock()
+    awb_state = {"enabled": True}
 
     def _default_snapshot(lookup: bool = False) -> bytes:
         if lookup and mcp is not None:
@@ -407,6 +474,19 @@ def create_web_chat_server(
                 })
                 return
 
+            if parsed.path == "/api/camera/wb":
+                awb_state["enabled"] = bool(data.get("enabled", True))
+                hw = _recalibrate_v4l2_wb()
+                can_snap = mode_manager is None or mode_manager.is_camera_allowed()
+                self._send_json(200, {
+                    "ok": True,
+                    "awb_enabled": awb_state["enabled"],
+                    "hw_recalibrated": hw.get("hw_recalibrated", False),
+                    "device": hw.get("device", ""),
+                    "can_snapshot": can_snap,
+                })
+                return
+
             if parsed.path == "/api/mode":
                 self._send_json(200, mode_manager.get_status() if mode_manager else {"mode": "companion", "transitioning": False, "ar_running": False, "leases": {}})
                 return
@@ -421,8 +501,10 @@ def create_web_chat_server(
                     life.set_busy(True)
                 try:
                     data = snap_provider(lookup)
+                    if awb_state["enabled"]:
+                        data = _apply_gray_world_awb(data)
                 finally:
-                    if life:
+                    if life and (mode_manager is None or mode_manager.is_voice_motion_allowed()):
                         life.set_busy(False)
                 is_jpg = data[:2] == b"\xff\xd8"
                 self.send_response(200)
@@ -437,7 +519,7 @@ def create_web_chat_server(
 
         def do_POST(self) -> None:
             parsed = urlparse(self.path)
-            if parsed.path not in ("/api/chat", "/api/mode", "/api/hw/eyes", "/api/hw/sfx"):
+            if parsed.path not in ("/api/chat", "/api/mode", "/api/hw/eyes", "/api/hw/sfx", "/api/camera/wb"):
                 self._send_json(404, {"ok": False, "error": "not found"})
                 return
             try:
@@ -446,6 +528,19 @@ def create_web_chat_server(
                 data = json.loads(raw.decode("utf-8") or "{}")
             except Exception as exc:
                 self._send_json(400, {"ok": False, "error": f"invalid json: {exc}"})
+                return
+
+            if parsed.path == "/api/camera/wb":
+                awb_state["enabled"] = bool(data.get("enabled", True))
+                hw = _recalibrate_v4l2_wb()
+                can_snap = mode_manager is None or mode_manager.is_camera_allowed()
+                self._send_json(200, {
+                    "ok": True,
+                    "awb_enabled": awb_state["enabled"],
+                    "hw_recalibrated": hw.get("hw_recalibrated", False),
+                    "device": hw.get("device", ""),
+                    "can_snapshot": can_snap,
+                })
                 return
 
             if parsed.path == "/api/mode":

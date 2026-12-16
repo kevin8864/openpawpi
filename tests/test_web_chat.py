@@ -97,6 +97,26 @@ class TestWebChat(unittest.TestCase):
             self.assertIn("今天天气怎么样", res2["reply"])
             self.assertEqual(len(self.spoken), 1)
 
+    def test_auto_white_balance_button_and_api(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/") as r:
+            html = r.read().decode("utf-8")
+            self.assertIn("Auto WB", html)
+            self.assertIn("自动白平衡", html)
+            self.assertNotIn("📸 Look Up", html)
+
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/camera/wb",
+            data=json.dumps({}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            self.assertTrue(res["ok"])
+            self.assertTrue(res["awb_enabled"])
+            self.assertTrue(res["can_snapshot"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
