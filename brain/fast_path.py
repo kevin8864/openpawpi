@@ -135,15 +135,19 @@ _RULES: Tuple[Tuple[Tuple[str, ...], FastAction], ...] = (
     # Breed personality & gait switches (<50ms instant switch!)
     (
         ("短腿柯基", "短腿客机", "小柯基", "柯基", "科基", "客机", "可鸡", "corgi"),
-        FastAction("puppy_set_breed", {"breed": "corgi"}, "汪！变身短腿小柯基啦！"),
+        FastAction("breed_set_pack", {"breed": "corgi"}, "汪！变身短腿小柯基啦！"),
     ),
     (
         ("小猫咪", "猫咪", "猫步", "cat mode"),
-        FastAction("puppy_set_breed", {"breed": "cat"}, "喵，切换成优雅猫步啦！"),
+        FastAction("breed_set_pack", {"breed": "cat"}, "喵，切换成优雅猫步啦！"),
     ),
     (
         ("哈士奇", "二哈", "husky"),
-        FastAction("puppy_set_breed", {"breed": "husky"}, "嗷呜！变身活泼哈士奇啦！"),
+        FastAction("breed_set_pack", {"breed": "husky"}, "嗷呜！变身活泼哈士奇啦！"),
+    ),
+    (
+        ("变回帕皮", "默认模式", "原版小狗", "default breed", "normal dog"),
+        FastAction("breed_set_pack", {"breed": "default"}, "汪！变回原版帕皮啦！"),
     ),
     # AR Arena shortcuts
     (

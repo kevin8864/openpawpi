@@ -12,8 +12,8 @@ BREED_PACKS: Dict[str, Dict[str, Any]] = {
         "name_zh": "帕皮原版小狗",
         "name_en": "Default PawPi",
         "rl_policy": "rl_stable_trot",
-        "pose": {"height": -10.0, "x_shift": -0.5, "roll": 0.0, "pitch": 0.0},
-        "gait": {"overlap_time": 0.4, "swing_time": 0.3, "clearance_time": 0.26, "z_clearance": 3.0},
+        "pose": {"height": -9.8, "x_shift": 0.6, "roll": 0.0, "pitch": 0.0},
+        "gait": {"overlap_time": 0.40, "swing_time": 0.30, "clearance_time": 0.26, "z_clearance": 3.0},
         "eye_pattern": "breathe_blue",
         "sfx": "bark_happy",
         "description": "Balanced 3-leg-grounded desktop puppy stance & gait.",
@@ -22,8 +22,8 @@ BREED_PACKS: Dict[str, Dict[str, Any]] = {
         "name_zh": "短腿小柯基",
         "name_en": "Short-Leg Corgi",
         "rl_policy": "rl_corgi_trot",
-        "pose": {"height": -7.2, "x_shift": -0.3, "roll": 0.05, "pitch": 0.05},
-        "gait": {"overlap_time": 0.28, "swing_time": 0.20, "clearance_time": 0.16, "z_clearance": 2.2},
+        "pose": {"height": -7.4, "x_shift": 0.6, "roll": 0.04, "pitch": 0.04},
+        "gait": {"overlap_time": 0.30, "swing_time": 0.22, "clearance_time": 0.18, "z_clearance": 2.2},
         "eye_pattern": "happy_green",
         "sfx": "bark_happy",
         "description": "Low short-leg stance, brisk rapid trot, playful hip wiggle.",
@@ -32,7 +32,7 @@ BREED_PACKS: Dict[str, Dict[str, Any]] = {
         "name_zh": "优雅小猫咪",
         "name_en": "Stealthy Cat",
         "rl_policy": "rl_cat_prowl",
-        "pose": {"height": -9.2, "x_shift": -0.6, "roll": 0.0, "pitch": 0.02},
+        "pose": {"height": -9.2, "x_shift": 0.5, "roll": 0.0, "pitch": 0.02},
         "gait": {"overlap_time": 0.45, "swing_time": 0.34, "clearance_time": 0.30, "z_clearance": 2.4},
         "eye_pattern": "thinking_amber",
         "sfx": "purr_happy",
@@ -42,11 +42,11 @@ BREED_PACKS: Dict[str, Dict[str, Any]] = {
         "name_zh": "活泼哈士奇",
         "name_en": "Energetic Husky",
         "rl_policy": "rl_husky_bound",
-        "pose": {"height": -10.8, "x_shift": -0.5, "roll": 0.0, "pitch": 0.10},
-        "gait": {"overlap_time": 0.30, "swing_time": 0.24, "clearance_time": 0.18, "z_clearance": 4.2},
+        "pose": {"height": -10.2, "x_shift": 0.6, "roll": 0.0, "pitch": 0.06},
+        "gait": {"overlap_time": 0.34, "swing_time": 0.26, "clearance_time": 0.20, "z_clearance": 3.3},
         "eye_pattern": "blink_cyan",
         "sfx": "bark_happy",
-        "description": "Tall energetic high-step stride, curious head tilts & lively personality.",
+        "description": "Tall energetic high-step stride tuned for CG stability with top mic + sonar.",
     },
 }
 
@@ -111,8 +111,8 @@ def puppy_set_breed(breed: str = "corgi") -> Dict[str, Any]:
 
 TOOLS = [
     {
-        "name": "puppy_set_breed",
-        "description": "Switch PuppyPi's walking gait, height, eye color, and Sim-to-Real RL breed pack (corgi, cat, husky, or default).",
+        "name": "breed_set_pack",
+        "description": "Switch PuppyPi's walking gait, height, eye color, and personality pack (corgi, cat, husky, or default).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -123,8 +123,8 @@ TOOLS = [
         },
     },
     {
-        "name": "puppy_list_breeds",
-        "description": "List available Sim-to-Real breed walking & personality packs.",
+        "name": "breed_list_packs",
+        "description": "List available breed walking & personality packs.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
 ]
@@ -132,8 +132,8 @@ TOOLS = [
 
 def handle(name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]:
     arguments = arguments or {}
-    if name == "puppy_set_breed":
+    if name in ("breed_set_pack", "puppy_set_breed"):
         return puppy_set_breed(breed=str(arguments.get("breed", "default")))
-    if name == "puppy_list_breeds":
+    if name in ("breed_list_packs", "puppy_list_breeds"):
         return puppy_list_breeds()
     return {"ok": False, "error": f"Unknown tool: {name}"}
