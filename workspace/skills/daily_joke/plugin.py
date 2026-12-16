@@ -27,7 +27,7 @@ JOKES_EN = [
 ]
 
 
-def puppy_tell_joke(lang: str = "en") -> Dict[str, Any]:
+def joke_tell_daily(lang: str = "en") -> Dict[str, Any]:
     """Return a cheerful, wholesome random joke in Chinese ('zh') or English ('en')."""
     use_zh = str(lang or "").strip().lower().startswith("zh")
     pool = JOKES_ZH if use_zh else JOKES_EN
@@ -42,7 +42,7 @@ def puppy_tell_joke(lang: str = "en") -> Dict[str, Any]:
 
 TOOLS = [
     {
-        "name": "puppy_tell_joke",
+        "name": "joke_tell_daily",
         "description": "Tell a cheerful, kid-friendly, wholesome random joke of the day in English ('en') or Mandarin Chinese ('zh').",
         "inputSchema": {
             "type": "object",
@@ -61,6 +61,6 @@ TOOLS = [
 
 def handle(name: str, arguments: Dict[str, Any] | None = None) -> Dict[str, Any]:
     arguments = arguments or {}
-    if name == "puppy_tell_joke":
-        return puppy_tell_joke(lang=arguments.get("lang", "en"))
+    if name == "joke_tell_daily":
+        return joke_tell_daily(lang=arguments.get("lang", "en"))
     return {"ok": False, "error": f"Unknown tool: {name}"}

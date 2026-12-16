@@ -4,7 +4,7 @@ from pathlib import Path
 
 from skills_loader.loader import SkillPluginManager
 from skills_loader.manifest import validate_manifest
-from workspace.skills.daily_joke.plugin import JOKES_EN, JOKES_ZH, handle, puppy_tell_joke
+from workspace.skills.daily_joke.plugin import JOKES_EN, JOKES_ZH, handle, joke_tell_daily
 
 
 class TestDailyJokeSkill(unittest.TestCase):
@@ -16,15 +16,15 @@ class TestDailyJokeSkill(unittest.TestCase):
         self.assertEqual(validated["id"], "daily_joke")
         mgr = SkillPluginManager(root / "workspace")
         mgr.reload()
-        self.assertTrue(mgr.has_tool("puppy_tell_joke"))
+        self.assertTrue(mgr.has_tool("joke_tell_daily"))
 
     def test_tell_joke_zh_and_en(self):
-        zh = puppy_tell_joke("zh")
+        zh = joke_tell_daily("zh")
         self.assertTrue(zh["ok"])
         self.assertEqual(zh["lang"], "zh")
         self.assertIn(zh["joke"], JOKES_ZH)
 
-        en = handle("puppy_tell_joke", {"lang": "en"})
+        en = handle("joke_tell_daily", {"lang": "en"})
         self.assertTrue(en["ok"])
         self.assertEqual(en["lang"], "en")
         self.assertIn(en["joke"], JOKES_EN)
