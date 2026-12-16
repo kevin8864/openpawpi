@@ -40,11 +40,20 @@ class AudioPlayer:
                       if p.is_file() and not p.is_symlink() and p.suffix.lower() in {".wav", ".mp3", ".ogg"})
 
     def _resolve_song(self, song_name: str) -> Path:
-        candidate = Path(song_name)
+        raw_name = (song_name or "").strip()
+        candidate = Path(raw_name)
         if candidate.is_absolute() or ".." in candidate.parts:
             raise ValueError("song path must stay within audio directory")
+        # Friendly stem/substring match if LLM omitted file extension (e.g. "小苹果" -> "小苹果.mp3")
         if candidate.suffix.lower() not in {".wav", ".mp3", ".ogg"}:
-            raise ValueError("unsupported audio extension")
+            needle = raw_name.lower().replace(" ", "_")
+            songs = self.list_songs()
+            matched = next((s for s in songs if Path(s).stem.lower().replace(" ", "_") == needle), None)
+            if matched is None and needle:
+                matched = next((s for s in songs if needle in s.lower().replace(" ", "_")), None)
+            if matched is None:
+                raise ValueError("unsupported audio extension")
+            candidate = Path(matched)
         raw = self.audio_dir / candidate
         if raw.is_symlink():
             raise ValueError("symlink audio paths are not allowed")
@@ -64,7 +73,12 @@ class AudioPlayer:
         if self._backend == "mock":
             status = self.get_status()
             return status
-        command = [self._command[1], str(path)]
+        if path.suffix.lower() == ".mp3" and platform.system() != "Darwin" and shutil.which("ffplay"):
+            command = [shutil.which("ffplay"), "-nodisp", "-autoexit", "-loglevel", "quiet", str(path)]
+        elif self._command[0] == "ffplay":
+            command = [self._command[1], "-nodisp", "-autoexit", "-loglevel", "quiet", str(path)]
+        else:
+            command = [self._command[1], str(path)]
         try:
             self._proc = (self.spawner or subprocess.Popen)(command)
         except Exception:
