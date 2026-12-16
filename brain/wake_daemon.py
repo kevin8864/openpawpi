@@ -230,14 +230,14 @@ def main():
             for cand in (Path("/home/pi/openpawpi-ar-arena"), repo_root.parent / "OpenPawPi-AR-Arena", repo_root.parent / "openpawpi-ar-arena"):
                 if (cand / "sim_harness" / "mujoco_arena_node.py").is_file():
                     return [
-                        "env",
-                        f"PYTHONPATH={cand}",
-                        f"OPENPAWPI_BROKER_URL=http://127.0.0.1:{args.chat_port}",
-                        sys.executable,
-                        "-m",
-                        "sim_harness.mujoco_arena_node",
-                        "--port",
-                        "8088",
+                        "/bin/sh",
+                        "-c",
+                        (
+                            f"cd {shlex.quote(str(cand))} && "
+                            f"PYTHONPATH={shlex.quote(str(cand))} "
+                            f"OPENPAWPI_BROKER_URL=http://127.0.0.1:{args.chat_port} "
+                            f"exec {shlex.quote(sys.executable)} -m sim_harness.mujoco_arena_node --port 8088"
+                        ),
                     ]
             return None
 
