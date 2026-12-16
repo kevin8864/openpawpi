@@ -1,0 +1,10 @@
+{
+  "Alice": {
+    "reply": "你好呀，Alice！",
+    "action": "sit"
+  },
+  "Bob": {
+    "reply": "Hello Bob! Ready to play?",
+    "action": "bow"
+  }
+}

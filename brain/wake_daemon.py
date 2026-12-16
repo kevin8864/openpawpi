@@ -53,12 +53,18 @@ def load_wake_words(workspace: Path) -> List[str]:
     identity_file = Path(workspace) / "IDENTITY.md"
     if identity_file.is_file():
         txt = identity_file.read_text(encoding="utf-8", errors="ignore")
-        for pat in (r"(?i)\*\*Name\*\*:\s*([^\n\r(]+)", r"(?i)^Name:\s*([^\n\r(]+)", r"名字[:：]\s*([^\n\r(]+)"):
-            m = re.search(pat, txt, re.M)
-            if m:
-                name = m.group(1).strip().strip("*`\"' ")
-                if name and len(name) <= 24:
-                    words.append(name.lower())
+        for pat in (
+            r"(?i)\*\*Name\*\*:\s*([^\n\r(]+)",
+            r"(?i)^Name:\s*([^\n\r(]+)",
+            r"(?i)\*\*Nicknames?\*\*:\s*([^\n\r(]+)",
+            r"(?i)^Nicknames?:\s*([^\n\r(]+)",
+            r"(?:名字|小名|昵称)[:：]\s*([^\n\r(]+)",
+        ):
+            for m in re.finditer(pat, txt, re.M):
+                for raw_name in re.split(r"[,，、/]", m.group(1)):
+                    name = raw_name.strip().strip("*`\"' ")
+                    if name and len(name) <= 24:
+                        words.append(name.lower())
     # Deduplicate preserving order
     seen = set()
     out: List[str] = []
@@ -67,6 +73,29 @@ def load_wake_words(workspace: Path) -> List[str]:
             seen.add(w)
             out.append(w)
     return out
+
+
+def load_person_greeting(workspace: Path, name: str) -> dict:
+    """Look up a custom greeting + action for `name` in workspace/greetings.json (case-insensitive)."""
+    target = (name or "").strip().lower()
+    if not target:
+        return {}
+    path = Path(workspace) / "greetings.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {}
+        for k, v in data.items():
+            if str(k).strip().lower() == target and isinstance(v, dict):
+                return {
+                    "reply": str(v.get("reply", "")).strip(),
+                    "action": str(v.get("action", "")).strip(),
+                }
+    except Exception:
+        return {}
+    return {}
 
 
 def matches_wake_word(transcript: str, wake_words: Iterable[str]) -> bool:
@@ -463,15 +492,23 @@ def main():
                                         except Exception:
                                             pass
                                     en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                    custom_action = ""
                                     if isinstance(res, dict) and res.get("matched") and res.get("name"):
                                         name = res["name"]
                                         life.set_eyes("happy_green")
-                                        reply = f"Woof! You are {name}! Good to see you!" if en_default else f"汪！你是{name}呀，好开心见到你！"
+                                        custom = load_person_greeting(workspace, name)
+                                        reply = custom.get("reply") or (f"Woof! You are {name}! Good to see you!" if en_default else f"汪！你是{name}呀，好开心见到你！")
+                                        custom_action = custom.get("action", "")
                                     else:
                                         reply = "Hmm, lean a little closer so I can see your face!" if en_default else "嗯，再靠近一点让我看清你的脸吧！"
                                     print(reply, flush=True)
                                     if args.tts:
-                                        speak_local(reply)
+                                        if custom_action:
+                                            threading.Thread(target=speak_local, args=(reply,), daemon=True).start()
+                                        else:
+                                            speak_local(reply)
+                                    if custom_action and mode_manager.is_voice_motion_allowed():
+                                        arbiter.run_user_action(custom_action)
                                 elif fast.tool == "puppy_see":
                                     raw_res = mcp.call(fast.tool, fast.arguments)
                                     res = raw_res

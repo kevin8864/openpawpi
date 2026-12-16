@@ -668,12 +668,18 @@ def create_web_chat_server(
                         res = _unwrap_mcp_result(mcp.call(fast.tool, fast.arguments))
                         img_url = ""
                         if fast.tool == "puppy_recognize_person":
+                            from .wake_daemon import load_person_greeting
                             en_mode = os.getenv("OPENPAWPI_LANG", "").strip().lower().startswith("en")
                             if isinstance(res, dict) and res.get("matched") and res.get("name"):
                                 name = res["name"]
                                 if life:
                                     life.set_eyes("happy_green")
-                                reply = f"Woof! You are {name}! Good to see you!" if en_mode else f"汪！你是{name}呀，好开心见到你！"
+                                ws = Path(__file__).resolve().parents[1] / "workspace"
+                                custom = load_person_greeting(ws, name)
+                                reply = custom.get("reply") or (f"Woof! You are {name}! Good to see you!" if en_mode else f"汪！你是{name}呀，好开心见到你！")
+                                custom_action = custom.get("action", "")
+                                if custom_action and (mode_manager is None or mode_manager.is_voice_motion_allowed()):
+                                    mcp.call("puppy_run_action", {"action_name": custom_action})
                             else:
                                 reply = "Hmm, lean a little closer so I can see your face!" if en_mode else "嗯，再靠近一点让我看清你的脸吧！"
                         elif fast.tool == "puppy_see":
