@@ -93,7 +93,11 @@ CHAT_HTML = """<!DOCTYPE html>
     <button data-mode="ar_arena" onclick="setMode('ar_arena')">🎮 AR Arena<br>AR 机甲</button>
     <button data-mode="stock_remote" onclick="setMode('stock_remote')">🕹️ Stock Remote<br>原厂遥控</button>
   </div>
-  <div id="coopLink"><a href="/coop">🎮 Open AR Arena / 打开 AR 对战</a></div>
+  <div id="coopLink">
+    <a href="/ar" target="_blank">🎮 Driver 驾驶舱</a> ·
+    <a href="/ar/friend" target="_blank">🤝 Wingman 僚机 2P</a> ·
+    <a href="/coop" target="_blank">📺 Split 分屏</a>
+  </div>
   <div class="quick" id="quickBar"></div>
   <main id="chat"></main>
   <footer>
@@ -378,10 +382,11 @@ def create_web_chat_server(
                 self.wfile.write(body)
                 return
 
-            if parsed.path == "/coop":
+            if parsed.path in ("/ar", "/ar/friend", "/coop"):
                 self.send_response(302)
                 req_host = (self.headers.get("Host") or "127.0.0.1").split(":")[0]
-                self.send_header("Location", f"http://{req_host}:8088/coop")
+                dest = {"/ar": "/", "/ar/friend": "/friend", "/coop": "/coop"}[parsed.path]
+                self.send_header("Location", f"http://{req_host}:8088{dest}")
                 self.end_headers()
                 return
 
