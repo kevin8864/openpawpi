@@ -495,7 +495,8 @@ def create_web_chat_server(
             t0 = time.monotonic()
             with lock:
                 if life:
-                    life.notify_interaction("thinking")
+                    if mode_manager is None or mode_manager.is_voice_motion_allowed():
+                        life.notify_interaction("thinking")
                     life.set_busy(True)
                 try:
                     # Handle sleep commands cleanly
@@ -570,7 +571,7 @@ def create_web_chat_server(
                 except Exception as exc:
                     self._send_json(500, {"ok": False, "error": str(exc)})
                 finally:
-                    if life:
+                    if life and (mode_manager is None or mode_manager.is_voice_motion_allowed()):
                         life.set_busy(False)
                         life.notify_interaction("ready")
 

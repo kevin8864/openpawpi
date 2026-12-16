@@ -14,11 +14,14 @@ from autonomy.motion_arbiter import MotionArbiter
 EYE_COLORS = {
     "breathe_blue": (2, 16, 38),
     "blink_cyan": (0, 35, 40),
+    "wake_cyan": (0, 35, 40),
     "thinking_amber": (38, 25, 2),
     "happy_green": (6, 35, 16),
+    "pet_green": (6, 35, 16),
     "curious_yellow": (38, 32, 4),
     "combat_red": (40, 6, 8),
     "alert_red": (42, 4, 4),
+    "fall_red": (42, 4, 4),
     "off": (0, 0, 0),
 }
 

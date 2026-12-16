@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import re
+import shlex
 import struct
 import sys
 import threading
@@ -14,14 +16,16 @@ from typing import Iterable, List, Optional
 
 from .__main__ import play_thinking_chime, speak_local
 from .dog_sounds import play_dog_sfx
-from .fast_path import match_fast_action
+from .fast_path import match_fast_action, match_mode_switch
 from .fast_tts import AUDIO_PLAY_LOCK
 from .local_stt import transcribe_wav_local
 from .mic_input import build_direct_audio_content, encode_wav_bytes, transcribe_wav_gemini
+from .mode_manager import ModeManager
 from .router import HybridLLMRouter
 from .voice_bridge import MCPStdioClient, VoiceBridge
 from autonomy.fall_guard import IMUFallGuard
 from autonomy.life_engine import LifeEngine
+from autonomy.motion_arbiter import MotionArbiter
 from autonomy.notifier import BatteryAlertMonitor, send_webhook_notification
 
 DEFAULT_WAKE_WORDS = (
@@ -200,16 +204,73 @@ def main():
 
         threading.Thread(target=_battery_poll_loop, daemon=True).start()
 
+        # Single-owner MotionArbiter (P0 Safety > P1 User > P2 LifeEngine)
+        arbiter = MotionArbiter(
+            pose_fn=lambda **kw: mcp.call("puppy_set_pose", kw),
+            action_fn=lambda name, *a, **kw: mcp.call("puppy_run_action", {"action_name": name}),
+            stop_fn=lambda: mcp.call("puppy_move", {"direction": "stop", "duration": 0.0}),
+        )
+
         # Start 3-State Lifelikeness Engine (Sleepy belly-nap + RGB eyes + ultrasonic petting)
         life = LifeEngine(
             pose_fn=lambda **kw: mcp.call("puppy_set_pose", kw),
             sfx_fn=(lambda name: play_dog_sfx(name)) if args.tts else None,
             speak_fn=(lambda msg: speak_local(msg)) if args.tts else None,
             nap_timeout_s=max(35.0, args.active_timeout + 5.0),
+            arbiter=arbiter,
         )
         life.start()
 
-        # Start lightweight mobile Web Chat + /api/chat + /api/snapshot server (zero long-connection, shares turn_lock)
+        # Resolve AR Arena launch command (env override or sibling /home/pi/openpawpi-ar-arena)
+        def _resolve_ar_cmd() -> Optional[List[str]]:
+            env_cmd = os.getenv("OPENPAWPI_AR_CMD", "").strip()
+            if env_cmd:
+                return shlex.split(env_cmd)
+            repo_root = Path(__file__).resolve().parents[1]
+            for cand in (Path("/home/pi/openpawpi-ar-arena"), repo_root.parent / "OpenPawPi-AR-Arena", repo_root.parent / "openpawpi-ar-arena"):
+                if (cand / "sim_harness" / "mujoco_arena_node.py").is_file():
+                    return [
+                        "env",
+                        f"PYTHONPATH={cand}",
+                        f"OPENPAWPI_BROKER_URL=http://127.0.0.1:{args.chat_port}",
+                        sys.executable,
+                        "-m",
+                        "sim_harness.mujoco_arena_node",
+                        "--port",
+                        "8088",
+                    ]
+            return None
+
+        def _on_enter_companion() -> None:
+            life.reacquire_i2c()
+            arbiter.set_paused(False)
+            life.set_busy(False)
+            life.set_eyes("blink_cyan")
+
+        def _on_enter_ar() -> None:
+            life.set_busy(True)
+            arbiter.set_paused(True)
+            life.reacquire_i2c()
+            life.set_eyes("wake_cyan")
+
+        def _on_enter_remote() -> None:
+            life.set_busy(True)
+            arbiter.set_paused(True)
+            life.release_i2c()
+
+        def _on_fall_in_ar() -> None:
+            arbiter.emergency_stop()
+            life.set_eyes("fall_red")
+
+        mode_manager = ModeManager(
+            ar_cmd=_resolve_ar_cmd(),
+            on_enter_companion=_on_enter_companion,
+            on_enter_ar=_on_enter_ar,
+            on_enter_remote=_on_enter_remote,
+            on_fall_in_ar=_on_fall_in_ar,
+        )
+
+        # Start lightweight mobile Web Chat + /api/chat + /api/mode + /api/hw/* + /api/snapshot server
         turn_lock = threading.Lock()
         if args.chat_port > 0:
             try:
@@ -221,6 +282,9 @@ def main():
                     life=life,
                     turn_lock=turn_lock,
                     speaker=(lambda msg: speak_local(msg)) if args.tts else None,
+                    mode_manager=mode_manager,
+                    eyes_fn=life.set_eyes,
+                    sfx_fn=(lambda text: speak_local(text)) if args.tts else None,
                 )
                 print(f"[openpawpi-mode-b] mobile web chat ready on http://0.0.0.0:{args.chat_port}/", flush=True)
             except OSError as exc:
@@ -232,12 +296,16 @@ def main():
                 return os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
             def _on_fall(tilt_deg: float):
                 print(f"[openpawpi-mode-b] FALL DETECTED (tilt={tilt_deg:.1f} deg) -> servos stopped!", flush=True)
+                arbiter.emergency_stop()
+                if mode_manager.mode == "ar_arena":
+                    mode_manager.handle_fall_in_ar()
                 life.set_eyes("alert_red")
                 send_webhook_notification(f"⚠️ 帕皮摔倒了（机身倾斜 {tilt_deg:.0f}°），已自动停止舵机保护，快扶我起来吧！")
                 if args.tts:
                     speak_local("Oops! I fell! Please help me up!" if _is_en_mode() else "汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
             def _on_recover():
                 print("[openpawpi-mode-b] RECOVERED upright!", flush=True)
+                arbiter.clear_safety()
                 life.set_eyes("happy_green")
                 if args.tts:
                     speak_local("Thank you! I'm back on my paws!" if _is_en_mode() else "谢谢扶我起来，我又满血复活啦！")
@@ -258,7 +326,8 @@ def main():
                     if active:
                         print("[openpawpi-mode-b] 30s silence -> returning to sleepy standby", flush=True)
                         active = False
-                        life.enter_sleepy(play_yawn=True)
+                        if mode_manager.is_voice_motion_allowed():
+                            life.enter_sleepy(play_yawn=True)
                     continue
 
                 wake_words = load_wake_words(workspace)
@@ -267,22 +336,40 @@ def main():
                     transcript, stt_src = _transcribe_best(wav, router)
                     if transcript:
                         print(f"[openpawpi-mode-b] standby heard ({stt_src}): {transcript!r}", flush=True)
+                    requested_mode = match_mode_switch(transcript)
+                    if requested_mode:
+                        print(f"[openpawpi-mode-b] MODE-SWITCH (standby): -> {requested_mode}", flush=True)
+                        mode_manager.switch_mode(requested_mode)
+                        if args.tts:
+                            en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                            speak_local(f"Switched to {requested_mode.replace('_', ' ')} mode!" if en_default else f"已切换到{requested_mode}模式！")
+                        continue
                     if not matches_wake_word(transcript, wake_words):
                         continue
                     active = True
-                    life.notify_interaction("wake")
+                    if mode_manager.is_voice_motion_allowed():
+                        life.notify_interaction("wake")
                     play_thinking_chime()
                     print(f"[openpawpi-mode-b] WAKE ({transcript!r})!", flush=True)
                     _check_and_announce_battery(mcp)
                     # If user only said wake word, greet and wait for command; else try <50ms Fast-Path first!
                     fast = match_fast_action(transcript)
                     if fast is not None:
+                        if not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action"):
+                            print(f"[openpawpi-mode-b] BLOCKED motion fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
+                            if args.tts:
+                                en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                speak_local("Motion is locked in this mode. Say exit AR mode first!" if en_default else "当前模式已锁定动作，说退出AR模式就能切回陪伴模式哦！")
+                            continue
                         print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                         life.set_busy(True)
                         try:
                             if args.tts:
                                 threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
-                            mcp.call(fast.tool, fast.arguments)
+                            if fast.tool == "puppy_run_action":
+                                arbiter.run_user_action(str(fast.arguments.get("action_name", "")))
+                            else:
+                                mcp.call(fast.tool, fast.arguments)
                         finally:
                             life.set_busy(False)
                         continue
@@ -314,13 +401,29 @@ def main():
                         print(f"[openpawpi-mode-b] active heard ({stt_src}): {transcript!r}", flush=True)
                         if matches_sleep_word(transcript):
                             active = False
-                            life.enter_sleepy(play_yawn=True)
+                            if mode_manager.is_voice_motion_allowed():
+                                life.enter_sleepy(play_yawn=True)
                             en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
                             speak_local("Okay, taking a quick nap! Call me anytime!" if en_default else "好的，我先趴着休息啦，有事随时叫我！")
                             continue
-                        life.notify_interaction("thinking")
+                        requested_mode = match_mode_switch(transcript)
+                        if requested_mode:
+                            print(f"[openpawpi-mode-b] MODE-SWITCH: -> {requested_mode}", flush=True)
+                            mode_manager.switch_mode(requested_mode)
+                            if args.tts:
+                                en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                speak_local(f"Switched to {requested_mode.replace('_', ' ')} mode!" if en_default else f"已切换到{requested_mode}模式！")
+                            continue
+                        if mode_manager.is_voice_motion_allowed():
+                            life.notify_interaction("thinking")
                         fast = match_fast_action(transcript)
                         if fast is not None:
+                            if not mode_manager.is_voice_motion_allowed() and fast.tool in ("puppy_move", "puppy_run_action"):
+                                print(f"[openpawpi-mode-b] BLOCKED motion fast-path in {mode_manager.mode}: {fast.tool}", flush=True)
+                                if args.tts:
+                                    en_default = os.getenv("OPENPAWPI_LANG", "zh").strip().lower().startswith("en")
+                                    speak_local("Motion is locked in this mode. Say exit AR mode first!" if en_default else "当前模式已锁定动作，说退出AR模式就能切回陪伴模式哦！")
+                                continue
                             print(f"[openpawpi-mode-b] FAST-PATH: {fast.tool}({fast.arguments})", flush=True)
                             life.set_busy(True)
                             try:
@@ -361,10 +464,14 @@ def main():
                                 else:
                                     if args.tts and fast.reply:
                                         threading.Thread(target=speak_local, args=(fast.reply,), daemon=True).start()
-                                    mcp.call(fast.tool, fast.arguments)
+                                    if fast.tool == "puppy_run_action":
+                                        arbiter.run_user_action(str(fast.arguments.get("action_name", "")))
+                                    else:
+                                        mcp.call(fast.tool, fast.arguments)
                             finally:
                                 life.set_busy(False)
-                                life.notify_interaction("ready")
+                                if mode_manager.is_voice_motion_allowed():
+                                    life.notify_interaction("ready")
                             continue
                     if router.gemini_key and not router.force_offline and getattr(router, "supports_direct_audio", False) and not transcript:
                         user_payload = build_direct_audio_content(wav, speaker_prefix)
@@ -380,11 +487,14 @@ def main():
                     life.set_busy(True)
                     try:
                         tools = mcp.tools()
+                        if not mode_manager.is_voice_motion_allowed():
+                            tools = [t for t in (tools or []) if t.get("name") not in ("puppy_move", "puppy_run_action", "puppy_set_pose", "puppy_see", "puppy_recognize_person")]
                         bridge.run_turn(user_payload, tools=tools)
                     finally:
-                        life.set_busy(False)
-                        if active:
-                            life.notify_interaction("ready")
+                        if mode_manager.is_voice_motion_allowed():
+                            life.set_busy(False)
+                            if active:
+                                life.notify_interaction("ready")
             except (EOFError, KeyboardInterrupt):
                 break
             except Exception as exc:
