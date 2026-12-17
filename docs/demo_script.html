@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 OpenPawPi Live Demo Teleprompter</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #111827;
+    --border: #1f2937;
+    --text: #f9fafb;
+    --muted: #9ca3af;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --pink: #f472b6;
+    --fs: 22px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px 16px 80px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .topbar h1 { margin: 0; font-size: 19px; }
+  .controls { display: flex; gap: 8px; }
+  button {
+    background: #1f2937; color: var(--text); border: 1px solid #374151;
+    border-radius: 9px; padding: 7px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 18px;
+  }
+  h2 { margin: 0 0 12px; font-size: 19px; color: var(--cyan); }
+  .step {
+    border-left: 4px solid var(--cyan);
+    padding: 10px 14px; margin: 12px 0;
+    background: rgba(56, 189, 248, 0.06); border-radius: 0 12px 12px 0;
+  }
+  .step.green { border-left-color: var(--green); background: rgba(52, 211, 153, 0.06); }
+  .step.amber { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.06); }
+  .step.pink  { border-left-color: var(--pink);  background: rgba(244, 114, 182, 0.06); }
+  .label {
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+  .say { font-size: var(--fs); font-weight: 700; color: #ffffff; margin: 4px 0; }
+  .say-en { font-size: calc(var(--fs) * 0.86); font-weight: 600; color: #93c5fd; margin: 4px 0; }
+  .expect { font-size: 15px; color: var(--green); margin-top: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  a.lnk {
+    text-decoration: none; font-size: 13.5px; font-weight: 700;
+    background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 7px 12px; border-radius: 9px;
+  }
+  .tip { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>🎬 OpenPawPi 拍摄提词器 & 指令卡</h1>
+    <div class="controls">
+      <button onclick="chgSize(-2)">A-</button>
+      <button onclick="chgSize(2)">A+</button>
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})">顶部</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ 开拍前 10 秒检查</h2>
+    <div class="links">
+      <a class="lnk" href="https://openpawpi.com/microkernel_architecture.html?v=3" target="_blank">左屏：微内核架构图</a>
+      <a class="lnk" href="https://openpawpi.com/emote_bridge_guide.html?v=3" target="_blank">左屏：情绪映射图</a>
+    </div>
+    <p class="tip" style="margin-top:10px;">
+      1. 手机横屏架桌面：前景放机器狗，斜后方露出左右分屏。<br>
+      2. 在 Web 控制台（<code>:8090</code>）先点一次 <strong>🎨 自动白平衡</strong>，画面更通透。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>📹 素材 1｜人脸识别打招呼 + 讲笑话 + 唱歌跳舞（~90 秒）</h2>
+
+    <div class="step">
+      <div class="label">镜头 1 · 认脸打招呼（点「👤 认一下我」或直接说）</div>
+      <div class="say">🗣️ 「帕皮，认一下我是谁？」</div>
+      <div class="say-en">EN: "Pawpi, who am I?"</div>
+      <div class="expect">👉 预期反应：认出主人 → 专属语言打招呼 + 招牌动作（<strong>sit / bow</strong>）！</div>
+    </div>
+
+    <div class="step amber">
+      <div class="label">镜头 2 · 陌生人警觉（稍微挡住半张脸再点一次「👤 认一下我」）</div>
+      <div class="say">🗣️ （点「👤 认一下我」）</div>
+      <div class="expect">👉 预期反应：陌生人 → 亮黄灯 + <strong>「汪！」</strong> + <strong>stand（警觉站立）</strong>！</div>
+    </div>
+
+    <div class="step green">
+      <div class="label">镜头 3 · Python 技能：每日随机笑话</div>
+      <div class="say">🗣️ 「帕皮，讲一个今天的笑话！」</div>
+      <div class="say-en">EN: "Pawpi, tell me today's joke!"</div>
+      <div class="expect">👉 预期反应：讲一个阳光笑话 + 表情/动作联动！</div>
+    </div>
+
+    <div class="step pink">
+      <div class="label">镜头 4 · 放歌连续跳舞 + 鞠躬谢幕</div>
+      <div class="say">🗣️ 「帕皮，放欢乐颂跳舞！」（或「放圣诞歌跳舞！」）</div>
+      <div class="say-en">EN: "Pawpi, play Ode to Joy and dance!" / "Play Merry Christmas and dance!"</div>
+      <div class="expect">👉 预期反应：播 25 秒音乐，全程连跳 <strong>moonwalk → wave → nod</strong>，曲终 <strong>bow 鞠躬谢幕</strong>！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎮 素材 2｜2026 科幻 AR 恐龙对战（闪灯 · 惨叫 · 胜利庆祝 ~60 秒）</h2>
+
+    <div class="step">
+      <div class="label">镜头 1 · 切入 AR 科幻驾驶舱</div>
+      <div class="say">🗣️ 「帕皮，进入 AR 对战模式！」（或点「🎮 进入 AR」）</div>
+      <div class="say-en">EN: "Pawpi, enter AR mode!"</div>
+      <div class="expect">👉 预期反应：打开 <code>:8088</code>，选难度，点 Start 开始 60 秒对战！</div>
+    </div>
+
+    <div class="step pink">
+      <div class="label">镜头 2 · 被击中反应（恐龙攻击 / 掉血）</div>
+      <div class="say">🎬 镜头对准机器狗正脸和眼睛！</div>
+      <div class="expect">👉 预期反应：每次被击中 → <strong>眼睛闪红灯 + 喊 "Ouch!" + 后坐力抽搐</strong>！</div>
+    </div>
+
+    <div class="step amber">
+      <div class="label">镜头 3 · KO 惨叫 / 胜利庆祝</div>
+      <div class="say">🎬 保留原声，不要遮住喇叭！</div>
+      <div class="expect">
+        👉 <strong>KO 倒地</strong>：红灯 + 惨叫 <strong>"Awoooo! Ouch, I'm down!"</strong> + 趴地！<br>
+        👉 <strong>胜利庆祝</strong>：绿灯 + 欢呼 <strong>"Woohoo! We won!"</strong> + 开心点头！
+      </div>
+    </div>
+
+    <div class="step green">
+      <div class="label">收尾 · 退出 AR 回到陪伴模式</div>
+      <div class="say">🗣️ 「帕皮，退出 AR 模式」（或点「🧠 回到陪伴模式」）</div>
+      <div class="say-en">EN: "Pawpi, exit AR mode!"</div>
+      <div class="expect">👉 预期反应：安全释放外设租约，切回 AI 陪伴模式！</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let fs = 22;
+function chgSize(d) {
+  fs = Math.max(16, Math.min(36, fs + d));
+  document.documentElement.style.setProperty('--fs', fs + 'px');
+}
+</script>
+</body>
+</html>
