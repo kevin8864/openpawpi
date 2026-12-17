@@ -26,7 +26,7 @@ from .voice_bridge import MCPStdioClient, VoiceBridge
 from autonomy.fall_guard import IMUFallGuard
 from autonomy.life_engine import LifeEngine
 from autonomy.motion_arbiter import MotionArbiter
-from autonomy.notifier import BatteryAlertMonitor, send_webhook_notification
+from autonomy.notifier import BatteryAlertMonitor
 
 DEFAULT_WAKE_WORDS = (
     "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮", "芭比", "巴比", "阿皮", "趴皮", "拍皮", "小狗",
@@ -353,7 +353,6 @@ def main():
                 if mode_manager.mode == "ar_arena":
                     mode_manager.handle_fall_in_ar()
                 life.set_eyes("alert_red")
-                send_webhook_notification(f"⚠️ 帕皮摔倒了（机身倾斜 {tilt_deg:.0f}°），已自动停止舵机保护，快扶我起来吧！")
                 if args.tts:
                     speak_local("Oops! I fell! Please help me up!" if _is_en_mode() else "汪！我摔倒啦，已经停住腿了，快扶我起来吧！")
             def _on_recover():
