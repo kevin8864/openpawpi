@@ -27,6 +27,7 @@ from autonomy.fall_guard import IMUFallGuard
 from autonomy.life_engine import LifeEngine
 from autonomy.motion_arbiter import MotionArbiter
 from autonomy.notifier import BatteryAlertMonitor
+from autonomy.wifi_announcer import WiFiAnnouncer
 
 DEFAULT_WAKE_WORDS = (
     "帕皮", "爬皮", "怕皮", "哈皮", "巴皮", "帕比", "哈比", "派皮", "芭比", "巴比", "阿皮", "趴皮", "拍皮", "小狗",
@@ -362,6 +363,8 @@ def main():
                 if args.tts:
                     speak_local("Thank you! I'm back on my paws!" if _is_en_mode() else "谢谢扶我起来，我又满血复活啦！")
             IMUFallGuard(on_fall=_on_fall, on_recover=_on_recover).start()
+            if args.tts:
+                WiFiAnnouncer(speak_fn=speak_local, poll_interval=5.0).start()
         while True:
             try:
                 # Never record while our own speaker (petting/fall-guard/TTS) is playing — eliminates self-echo!
