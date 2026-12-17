@@ -405,7 +405,8 @@ function toggleLang() {
   });
   runSim();
 }
-pickEx(0, document.querySelector(".ex-btn"));
+pickEx(1, document.querySelectorAll(".ex-btn")[1]);
+toggleLang(); // Default to English on open; click button to switch to 中文
 </script>
 </body>
 </html>
