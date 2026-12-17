@@ -34,7 +34,24 @@ def puppy_start_arena(port: int = 8088, public_tunnel: bool = False) -> Dict[str
     if arena_dir is None:
         return {"ok": False, "error": "OpenPawPi-AR-Arena directory not found"}
 
-    if _ARENA_PROC is None or _ARENA_PROC.poll() is not None:
+    # Prefer switching via OpenPawPi ModeManager (:8090) so hardware broker leases
+    # (/api/hw/eyes, /api/hw/sfx, recoil) are properly granted to AR Arena.
+    started_via_broker = False
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:8090/api/mode",
+            data=json.dumps({"mode": "ar_arena"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8.0) as r:
+            res = json.loads(r.read().decode("utf-8", errors="ignore"))
+            if res.get("mode") == "ar_arena" and res.get("ar_running"):
+                started_via_broker = True
+    except Exception:
+        pass
+
+    if not started_via_broker and (_ARENA_PROC is None or _ARENA_PROC.poll() is not None):
         env = dict(os.environ)
         env["PYTHONPATH"] = str(arena_dir)
         _ARENA_PROC = subprocess.Popen(
