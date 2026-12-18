@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andy's Black Soldier Fly Paper — Pass 1: Revision Notes &amp; Questions</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #f8fafc);
+    color: var(--foreground, #0f172a);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  a { color: var(--primary, #2563eb); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap { display: flex; flex-direction: column; gap: 16px; }
+  .hero {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 18px 20px;
+  }
+  .hero h1 { margin: 0 0 8px 0; font-size: 19px; color: var(--card-foreground, #0f172a); }
+  .hero p { margin: 0 0 8px 0; font-size: 13.5px; color: var(--muted-foreground, #475569); }
+  .hero p:last-child { margin-bottom: 0; }
+  .hero strong { color: var(--foreground, #0f172a); }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border, #e2e8f0); padding-bottom: 8px; flex-wrap: wrap; align-items: center; }
+  .tab-btn {
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--card, #ffffff);
+    color: var(--muted-foreground, #475569);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+  .progress-pill {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted-foreground, #475569);
+    font-weight: 500;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--card-foreground, #0f172a); }
+  .done-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted-foreground, #475569);
+    cursor: pointer;
+    user-select: none;
+  }
+  .done-toggle input { accent-color: var(--primary, #2563eb); cursor: pointer; }
+
+  .quote-box {
+    background: var(--muted, #f8fafc);
+    border-left: 3px solid var(--primary, #2563eb);
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--foreground, #0f172a);
+  }
+  .quote-label {
+    font-family: var(--font-sans, sans-serif);
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #64748b);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .margin-comment {
+    font-size: 13.5px;
+    color: var(--foreground, #0f172a);
+    margin: 0 0 12px 0;
+  }
+
+  .prompts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .prompt-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: calc(var(--radius, 10px) - 3px);
+    padding: 9px 11px;
+    cursor: pointer;
+    background: var(--card, #ffffff);
+  }
+  .prompt-choice:hover { border-color: var(--primary, #2563eb); }
+  .prompt-choice.picked {
+    border-color: var(--primary, #2563eb);
+    background: color-mix(in srgb, var(--primary, #2563eb) 7%, var(--card, #ffffff));
+  }
+  .prompt-choice input { margin-top: 3px; accent-color: var(--primary, #2563eb); cursor: pointer; flex-shrink: 0; }
+  .prompt-text { font-size: 13px; color: var(--foreground, #0f172a); }
+
+  .where-box {
+    background: var(--muted, #f1f5f9);
+    border-radius: calc(var(--radius, 10px) - 4px);
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: var(--muted-foreground, #475569);
+    margin-bottom: 12px;
+  }
+  .where-box strong { color: var(--foreground, #0f172a); }
+  .src-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .src-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #cbd5e1);
+    color: var(--primary, #2563eb);
+  }
+  .src-link:hover { background: var(--accent, #e2e8f0); text-decoration: none; }
+
+  .own-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-foreground, #475569);
+    margin-bottom: 5px;
+  }
+  .own-box textarea {
+    width: 100%;
+    min-height: 74px;
+    padding: 9px 11px;
+    border: 1px solid var(--input, #cbd5e1);
+    border-radius: calc(var(--radius, 10px) - 3px);
+    background: var(--background, #ffffff);
+    color: var(--foreground, #0f172a);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .own-box textarea:focus {
+    outline: 2px solid var(--ring, #2563eb);
+    outline-offset: -1px;
+  }
+
+  .closing-card {
+    background: var(--muted, #f1f5f9);
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: var(--radius, 10px);
+    padding: 16px 18px;
+  }
+  .closing-card h3 { margin: 0 0 8px 0; font-size: 15px; }
+  .closing-card p { margin: 0 0 8px 0; font-size: 13.5px; color: var(--foreground, #0f172a); }
+  .closing-card p:last-child { margin-bottom: 0; }
+
+  .src-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 12px 15px;
+    margin-bottom: 10px;
+  }
+  .btn-sm {
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--secondary, #f1f5f9);
+    color: var(--secondary-foreground, #0f172a);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-sm:hover { background: var(--accent, #e2e8f0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Andy's Black Soldier Fly Paper — First Revision Notes</h1>
+    <p>Andy, your stage headings made it easy to follow a fly from egg to adult. When I reached the last line, I went back to the words <strong>"maintaining the population."</strong> That's the part I'd work on first.</p>
+    <p>Start with <strong>#16</strong>. Try explaining your answer out loud, as if a classmate had to look after the colony next week. Then check <strong>#6, #8, and #12</strong> for the numbers that classmate would need. Leave the title for last.</p>
+    <p>Each quote below is yours. Pick any prompt that helps you spot something worth changing—or skip a note if your evidence already supports what you wrote—and jot down your own wording in the space provided.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="notes" onclick="switchTab('notes')">Margin Notes (16)</button>
+    <button class="tab-btn" data-tab="sources" onclick="switchTab('sources')">Source Links (12)</button>
+    <span class="progress-pill" id="progressPill">0 / 16 reviewed</span>
+    <button class="btn-sm" onclick="clearWork()">Clear My Notes</button>
+  </div>
+
+  <div id="panel-notes" class="panel active">
+    <div id="notesContainer"></div>
+    <div class="closing-card">
+      <h3>One Last Read</h3>
+      <p>Cover your draft and explain how you would start a second generation. Now read the paper again. Is there a step you said out loud that never made it onto the page?</p>
+      <p>Keep your own wording wherever it already works. When you use a number, make sure you can show a classmate where it came from and explain what was counted.</p>
+    </div>
+  </div>
+
+  <div id="panel-sources" class="panel">
+    <div id="sourcesContainer"></div>
+  </div>
+</div>
+
+<script>
+const ITEMS = [{"id": 1, "title": "1. Your question", "quote": "maintaining the population", "margin": "These three words are the part I'd come back to at the end. How would you know the colony was still going after the first adults died?", "prompts": ["Turn your heading into a question you can answer with observations.", "Or give it a short title and underline the two things your reader should learn how to do."], "sources": ["S"], "where": "On p. 697, find how long the researchers followed their colony."}, {"id": 2, "title": "2. What happens to the waste?", "quote": "the waste does not go to waste", "margin": "I like that you're thinking about where matter goes. The word \"waste\" turns up three times before I find out what becomes useful.", "prompts": ["Pick one vegetable scrap. Describe what changes as a larva eats it and grows.", "Or keep \"biomass\" and explain what someone would actually weigh. Would every gram of food end up there?"], "sources": ["G", "J"], "where": "Compare the first lines of Gligorescu's abstract with the food list in Giannetti §2.1. Italicize the scientific name in your opening."}, {"id": 3, "title": "3. Your second reason", "quote": "black soldier flies are pretty typical for flies", "margin": "Which other flies did the studies compare? I'd be more interested in why you'd want to keep the same colony for another project.", "prompts": ["Try explaining what would happen if you used up the entire first batch.", "Or look at the problem the researchers had getting eggs. Does that give you a reason for writing this protocol? Check whether you still need the sentence about scarce articles."], "sources": ["S"], "where": "Look for the problem described just before the researchers discuss their mating cage in the abstract."}, {"id": 4, "title": "4. Eggs · The first batch", "quote": "at most one hour after being laid", "margin": "How would someone starting from scratch know the exact minute a female laid her eggs? Your idea about asking another lab is worth keeping.", "prompts": ["Separate getting your first eggs from collecting eggs later. Sketch the cardboard and point to a flute.", "Or check how often a lab replaced the cardboard and what the timing helped them measure. Is that a deadline for everyone?"], "sources": ["G", "S"], "where": "Gligorescu §2.1 and Sheppard p. 696 describe the cardboard. Notice which part is the trap and which part is a gap."}, {"id": 5, "title": "5. Eggs · What touches what?", "quote": "spacing does not affect the outcome", "margin": "Did the authors actually compare different spacing? A box with moist material inside could be arranged several ways.", "prompts": ["Draw a side view of the eggs, the moisture source and the first food. What will a newly hatched larva land on?", "Or choose one hatch observation. Pair the time and temperature from that same experiment. Check what the hygrometer measures and whether your source actually tested light on eggs."], "sources": ["D", "B", "H"], "where": "Look up \"hatchling shower\" in the guide. Compare Booth's hatch time with the humidity levels tested by Holmes. Keep the conditions of each study together."}, {"id": 6, "title": "6. Larvae · How crowded is the box?", "quote": "50 black soldier flies per cubic meter", "margin": "Imagine a box twice as tall with the same amount of food spread over the same bottom. Do the larvae suddenly have twice as much feeding space?", "prompts": ["Use the box dimensions and starting count from a single study. Mark where the air enters and what the larvae eat.", "Or calculate how many larvae share each square centimeter of the bottom. What two dimensions do you need? Check whether the source mentions sawdust or a first-hour rule."], "sources": ["G", "J"], "where": "Compare the larval boxes in §2.1 of both articles. Be careful to skip the adult cage measurements."}, {"id": 7, "title": "7. Larvae · Follow the lamp experiment", "quote": "a few more larvae survived", "margin": "I'd check what was counted here. A group could produce more hatchlings even if the same fraction of them survived.", "prompts": ["Find the flies that were under the lamps and move that comparison to the matching stage. Make the name in the sentence match the citation.", "Or focus here on what the larvae did when exposed to light. Check where the temperature was measured. Was a 12-hour day tested against other schedules?"], "sources": ["Z", "O", "J", "G"], "where": "Read the result verbs in Zhang and Oonincx. Then compare Giannetti §§2.1 and 2.6 with Gligorescu §2.1."}, {"id": 8, "title": "8. Larvae · Can a classmate mix the food?", "quote": "a 10:7 ratio of water moisture to food", "margin": "A classmate with a scale and a measuring cup needs to know which number goes with each ingredient. Check the second number carefully.", "prompts": ["Read the recipe in §2.1. Label the dry mix in grams and the added water in milliliters. Scale it up to 100 g of mix and check the arithmetic.", "Or start with the ingredients in the table. Do the percentages add up? Which study compared prices? If you cannot find one, drop \"cheapest.\" Delete the extra \"(Glicorescu).\""], "sources": ["G", "T", "F"], "where": "Use Gligorescu for the water measurement and Tomberlin Table 1 for the mix. Check the species in Hogsette's title before using that study as evidence about these larvae."}, {"id": 9, "title": "9. Larvae · The instars", "quote": "very small heads and are immobile", "margin": "I can picture how small they are. How do they get to the food? Also, what counted as the end of the 17 days?", "prompts": ["Keep the changes a student could see. Mark which instars feed and which one starts wandering.", "Or make a timeline from Figure 1. Check whether \"use less energy\" means per larva or per unit of body mass in Figure 3."], "sources": ["G", "D"], "where": "Compare Gligorescu's Methods §2.1 and Results with the first few paragraphs of the guide's §2.1."}, {"id": 10, "title": "10. Larvae · Tomorrow's feeding", "quote": "putting enough food is the only concern", "margin": "Suppose one box still has plenty of food tomorrow and the other has almost none. What would you do differently?", "prompts": ["Turn your last sentence into a decision someone can make by checking the box.", "Or use a measured daily ration. Write down the feed type, how much was offered and how much of that was water. Check what the dry weight in the abstract refers to."], "sources": ["S", "N"], "where": "Compare Sheppard p. 696 with Diener's abstract. Distinguish feed offered, feed eaten and the weight of a prepupa."}, {"id": 11, "title": "11. Prepupae · What would you notice first?", "quote": "black pigment on the mouthparts", "margin": "Imagine checking a box without a microscope. What would make you take a closer look?", "prompts": ["Find one change in appearance and one change in behavior. Describe them together.", "Or compare the photographs of the head and the whole body. Which part changes color, and what happens to the mouthparts? Keep your separate heading if it helps."], "sources": ["J", "G"], "where": "Use Giannetti Figure 1 and Gligorescu Figure 2. Check whether the authors count this as one of the larval instars."}, {"id": 12, "title": "12. Prepupae · What does survival mean?", "quote": "90% of larvae survive", "margin": "Survive until when? A count at the start of pupation tells you something different from a count of new adults.", "prompts": ["Trace the exit route in the collection diagram. Does a whole colony need separate cups? Check whether the diagram shows a ramp.", "Or find the two survival figures in Table 3. Circle the starting group and write the endpoint beside each. Can either number tell you that you did everything correctly?"], "sources": ["J", "T", "D"], "where": "See Giannetti Figure 2, Tomberlin Table 3 and the guide's Figures 10–11. Watch for a change of container."}, {"id": 13, "title": "13. Pupae · Start and stop the clock", "quote": "8-14 days", "margin": "What event tells you to start counting? Two studies can use the same word for different stretches of time.", "prompts": ["Write the two observations you would put on a calendar. Check whether the moving prepupa is included in the interval.", "Or draw the transfer container and the pupation container. Label where the insects burrow and where the adults will emerge. Which stage belongs in place of \"larvae\" here?"], "sources": ["S", "Z", "D"], "where": "Check the wording on Sheppard p. 697 against the methods in Zhang. Look at Figures 10–12 of the guide before choosing \"dry\" or \"moist.\""}, {"id": 14, "title": "14. Adult · The first day in the cage", "quote": "an open bottle with sugar water inside and a tissue off the side", "margin": "Your concern about drowning makes sense. Can you find that exact bottle setup in the paper you cited?", "prompts": ["Choose a water source you can point to in a methods section. Explain how an adult gets a drink.", "Or trace the route from the dark cage to the breeding cage. What changes between the two? Check whether a time difference between males and females emerging tells you when they can mate."], "sources": ["S", "D", "G"], "where": "Sheppard p. 696 and Gligorescu §2.1 describe different ways to supply adults with water. The guide shows the two cages."}, {"id": 15, "title": "15. Adult · Will the eggs hatch?", "quote": "Females will reproduce many times in their life", "margin": "Does mating several times mean laying several batches? Could a female lay eggs that never hatch?", "prompts": ["Find where the researchers placed the cardboard and what was below it. Explain why a dry gap and a wet attractant can be used together.", "Or compare what the eye study measured with what the mating study counted. Check \"only,\" \"will\" and \"many.\" Capitalize LEDs and put the period after the citation."], "sources": ["B", "S", "O", "M"], "where": "Use Booth for site preference, Sheppard p. 696 for placement, Oonincx for light sensitivity and Muraro for repeated egg laying."}, {"id": 16, "title": "16. Your ending · Could you start again?", "quote": "where they will lay the eggs", "margin": "This is where I wanted one more paragraph. If every larva goes into your project, who will lay the next eggs?", "prompts": ["Draw an arrow from your last sentence back to Eggs. Along the arrow, mark what you save, what you collect, where it goes and how you will know it worked.", "Or imagine you need 100 young larvae for the next batch and count only 80. What would you check before harvesting? How could starting batches on different dates help? Think about when you could clean an empty box."], "sources": ["D", "M", "S"], "where": "Check the age of the insects in the guide's example on pp. 12–13 before borrowing a percentage. Look at Muraro on unfertilized eggs and Sheppard on continuous rearing. The 100 and 80 are a thought experiment."}];
+const SOURCES = {"B": {"key": "B", "short": "Booth & Sheppard (1984)", "apa": "Booth, D. C., & Sheppard, C. (1984). Oviposition of the black soldier fly, <em>Hermetia illucens</em> (Diptera: Stratiomyidae): Eggs, masses, timing, and site characteristics. <em>Environmental Entomology, 13</em>(2), 421–423.", "doi": "https://doi.org/10.1093/ee/13.2.421", "fulltext": null}, "D": {"key": "D", "short": "Dortmans et al. (2017)", "apa": "Dortmans, B. M. A., Diener, S., Verstappen, B. M., & Zurbrügg, C. (2017). <em>Black soldier fly biowaste processing: A step-by-step guide</em>. Eawag, Swiss Federal Institute of Aquatic Science and Technology.", "doi": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/sandec/publikationen/SWM/BSF/BSF_Biowaste_Processing_LR.pdf", "fulltext": "https://avingstan.com/wordpress/wp-content/uploads/2019/07/EAWAG-gids-step-by-step.pdf"}, "F": {"key": "F", "short": "Hogsette (1992)", "apa": "Hogsette, J. A. (1992). New diets for production of house flies and stable flies (Diptera: Muscidae) in the laboratory. <em>Journal of Economic Entomology, 85</em>(6), 2291–2294.", "doi": "https://doi.org/10.1093/jee/85.6.2291", "fulltext": null}, "G": {"key": "G", "short": "Gligorescu et al. (2019)", "apa": "Gligorescu, A., Toft, S., Hauggaard-Nielsen, H., Axelsen, J. A., & Nielsen, S. A. (2019). Development, growth and metabolic rate of <em>Hermetia illucens</em> larvae. <em>Journal of Applied Entomology, 143</em>(8), 875–881.", "doi": "https://doi.org/10.1111/jen.12653", "fulltext": "https://rucforsk.ruc.dk/ws/portalfiles/portal/67079330/Article_proof_ANGL_002_.pdf"}, "H": {"key": "H", "short": "Holmes et al. (2012)", "apa": "Holmes, L. A., Vanlaerhoven, S. L., & Tomberlin, J. K. (2012). Relative humidity effects on the life history of <em>Hermetia illucens</em> (Diptera: Stratiomyidae). <em>Environmental Entomology, 41</em>(4), 971–978.", "doi": "https://doi.org/10.1603/EN12054", "fulltext": null}, "J": {"key": "J", "short": "Giannetti et al. (2022)", "apa": "Giannetti, D., Schifani, E., Reggiani, R., Mazzoni, E., Reguzzi, M. C., Castracani, C., Spotti, F. A., Giardina, B., Mori, A., & Grasso, D. A. (2022). Do it by yourself: Larval locomotion in the black soldier fly <em>Hermetia illucens</em>, with a novel “self-harvesting” method to separate prepupae. <em>Insects, 13</em>(2), Article 127.", "doi": "https://doi.org/10.3390/insects13020127", "fulltext": "https://www.mdpi.com/2075-4450/13/2/127"}, "M": {"key": "M", "short": "Muraro et al. (2024)", "apa": "Muraro, T., Lalanne, L., Pelozuelo, L., & Calas-List, D. (2024). Mating and oviposition of a breeding strain of black soldier fly <em>Hermetia illucens</em> (Diptera: Stratiomyidae): Polygynandry and multiple egg-laying. <em>Journal of Insects as Food and Feed, 10</em>(8), 1423–1435.", "doi": "https://doi.org/10.1163/23524588-20220175", "fulltext": null}, "N": {"key": "N", "short": "Diener et al. (2009)", "apa": "Diener, S., Zurbrügg, C., & Tockner, K. (2009). Conversion of organic material by black soldier fly larvae: Establishing optimal feeding rates. <em>Waste Management & Research, 27</em>(6), 603–610.", "doi": "https://doi.org/10.1177/0734242X09103838", "fulltext": null}, "O": {"key": "O", "short": "Oonincx et al. (2016)", "apa": "Oonincx, D. G. A. B., Volk, N., Diehl, J. J. E., van Loon, J. J. A., & Belušič, G. (2016). Photoreceptor spectral sensitivity of the compound eyes of black soldier fly (<em>Hermetia illucens</em>) informing the design of LED-based illumination to enhance indoor reproduction. <em>Journal of Insect Physiology, 95</em>, 133–139.", "doi": "https://doi.org/10.1016/j.jinsphys.2016.10.006", "fulltext": null}, "S": {"key": "S", "short": "Sheppard et al. (2002)", "apa": "Sheppard, D. C., Tomberlin, J. K., Joyce, J. A., Kiser, B. C., & Sumner, S. M. (2002). Rearing methods for the black soldier fly (Diptera: Stratiomyidae). <em>Journal of Medical Entomology, 39</em>(4), 695–698.", "doi": "https://doi.org/10.1603/0022-2585-39.4.695", "fulltext": "https://forensicentomology.tamu.edu/wp-content/uploads/sites/2/2016/11/sheppard-colony-methods-2002.pdf"}, "T": {"key": "T", "short": "Tomberlin et al. (2002)", "apa": "Tomberlin, J. K., Sheppard, D. C., & Joyce, J. A. (2002). Selected life-history traits of black soldier flies (Diptera: Stratiomyidae) reared on three artificial diets. <em>Annals of the Entomological Society of America, 95</em>(3), 379–386.", "doi": "https://doi.org/10.1603/0013-8746(2002)095[0379:SLHTOB]2.0.CO;2", "fulltext": null}, "Z": {"key": "Z", "short": "Zhang et al. (2010)", "apa": "Zhang, J., Huang, L., He, J., Tomberlin, J. K., Li, J., Lei, C., Sun, M., Liu, Z., & Yu, Z. (2010). An artificial light source influences mating and oviposition of black soldier flies, <em>Hermetia illucens</em>. <em>Journal of Insect Science, 10</em>(1), Article 202.", "doi": "https://doi.org/10.1673/031.010.20201", "fulltext": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3029228/"}};
+const STORAGE_KEY = "andy_bsf_pass1_coaching_v1";
+
+// Nothing preselected! Andy starts with a clean slate.
+let state = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved && typeof saved === "object") state = saved;
+} catch (e) {}
+
+function getItemState(id) {
+  if (!state[id]) state[id] = { picked: [], note: "", done: false };
+  return state[id];
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateProgress();
+}
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderNotes() {
+  document.getElementById("notesContainer").innerHTML = ITEMS.map(item => {
+    const st = getItemState(item.id);
+    const promptsHtml = item.prompts.map((p, idx) => {
+      const isPicked = st.picked.includes(idx);
+      return `
+        <label class="prompt-choice ${isPicked ? 'picked' : ''}">
+          <input type="checkbox" ${isPicked ? 'checked' : ''} onchange="togglePrompt(${item.id}, ${idx}, this)">
+          <span class="prompt-text">${escapeHtml(p)}</span>
+        </label>
+      `;
+    }).join("");
+
+    const linksHtml = item.sources.map(sk => {
+      const s = SOURCES[sk];
+      const href = s.fulltext || s.doi;
+      return `<a class="src-link" href="${href}" target="_blank" rel="noopener">${escapeHtml(s.short)} ↗</a>`;
+    }).join("");
+
+    return `
+      <div class="card" id="note-${item.id}">
+        <div class="card-head">
+          <h3 class="card-title">${escapeHtml(item.title)}</h3>
+          <label class="done-toggle">
+            <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleDone(${item.id}, this.checked)">
+            Reviewed
+          </label>
+        </div>
+        <div class="quote-box"><span class="quote-label">From your draft</span>"${escapeHtml(item.quote)}"</div>
+        <p class="margin-comment">${escapeHtml(item.margin)}</p>
+        <div class="prompts-list">${promptsHtml}</div>
+        <div class="where-box">
+          <strong>Where to look:</strong> ${escapeHtml(item.where)}
+          <div class="src-links">${linksHtml}</div>
+        </div>
+        <div class="own-box">
+          <label for="ta-${item.id}">Your own wording or notes (saved locally in this browser):</label>
+          <textarea id="ta-${item.id}" placeholder="Try writing your own change or note here..." oninput="updateNote(${item.id}, this.value)">${escapeHtml(st.note)}</textarea>
+        </div>
+      </div>
+    `;
+  }).join("");
+  updateProgress();
+}
+
+function togglePrompt(id, idx, el) {
+  const st = getItemState(id);
+  if (el.checked) {
+    if (!st.picked.includes(idx)) st.picked.push(idx);
+  } else {
+    st.picked = st.picked.filter(x => x !== idx);
+  }
+  el.closest(".prompt-choice").classList.toggle("picked", el.checked);
+  saveState();
+}
+
+function toggleDone(id, checked) {
+  getItemState(id).done = checked;
+  saveState();
+}
+
+function updateNote(id, val) {
+  getItemState(id).note = val;
+  saveState();
+}
+
+function updateProgress() {
+  const doneCount = ITEMS.filter(it => getItemState(it.id).done).length;
+  document.getElementById("progressPill").textContent = `${doneCount} / ${ITEMS.length} reviewed`;
+}
+
+function clearWork() {
+  if (!confirm("Clear all your checked boxes and personal notes?")) return;
+  state = {};
+  saveState();
+  renderNotes();
+}
+
+function renderSources() {
+  const sorted = Object.values(SOURCES).sort((a, b) => a.short.localeCompare(b.short));
+  document.getElementById("sourcesContainer").innerHTML = sorted.map(s => `
+    <div class="src-card">
+      <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(s.short)}</div>
+      <div style="font-size:13px; margin-bottom:6px;">${s.apa}</div>
+      <div style="font-size:12.5px; display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="${s.doi}" target="_blank" rel="noopener">DOI / Publisher ↗</a>
+        ${s.fulltext ? `<a href="${s.fulltext}" target="_blank" rel="noopener">Open-Access PDF / Full Text ↗</a>` : ''}
+      </div>
+    </div>
+  `).join("");
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+}
+
+renderNotes();
+renderSources();
+</script>
+</body>
+</html>

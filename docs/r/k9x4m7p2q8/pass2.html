@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andy's Black Soldier Fly Protocol — Pass 2: Example Rewrites &amp; Sources</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #f8fafc);
+    color: var(--foreground, #0f172a);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  a { color: var(--primary, #2563eb); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wb-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .wb-header {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 18px 20px;
+  }
+  .wb-header h1 { margin: 0 0 6px 0; font-size: 19px; line-height: 1.3; color: var(--card-foreground, #0f172a); }
+  .wb-subtitle { margin: 0 0 10px 0; font-size: 13px; color: var(--muted-foreground, #475569); }
+  .wb-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .wb-btn {
+    appearance: none;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--secondary, #f1f5f9);
+    color: var(--secondary-foreground, #0f172a);
+    border-radius: calc(var(--radius, 10px) - 3px);
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .wb-btn:hover { background: var(--accent, #e2e8f0); color: var(--accent-foreground, #0f172a); }
+  .wb-btn-primary {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+  .wb-btn-primary:hover { opacity: 0.92; background: var(--primary, #1d4ed8); color: var(--primary-foreground, #ffffff); }
+  .wb-stat { margin-left: auto; font-size: 12px; color: var(--muted-foreground, #475569); font-weight: 500; }
+
+  .wb-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border, #e2e8f0); padding-bottom: 8px; flex-wrap: wrap; }
+  .wb-tab {
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--card, #ffffff);
+    color: var(--muted-foreground, #475569);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wb-tab.active {
+    background: var(--primary, #2563eb);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #2563eb);
+  }
+  .wb-panel { display: none; }
+  .wb-panel.active { display: block; }
+
+  .wb-note {
+    background: var(--muted, #f1f5f9);
+    border-left: 3px solid var(--primary, #2563eb);
+    border-radius: calc(var(--radius, 10px) - 4px);
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  .sec-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .sec-title { font-size: 15px; font-weight: 700; margin: 0; color: var(--card-foreground, #0f172a); }
+  .sec-tag {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--secondary, #e2e8f0); color: var(--secondary-foreground, #334155);
+  }
+  .sec-tag-warn { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+  .sec-tag-add { background: rgba(16, 185, 129, 0.15); color: #047857; }
+
+  .orig-box {
+    background: var(--muted, #f8fafc);
+    border: 1px dashed var(--border, #cbd5e1);
+    border-radius: calc(var(--radius, 10px) - 3px);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+  .orig-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted-foreground, #64748b); margin-bottom: 4px; display: block;
+  }
+  .why-box {
+    font-size: 12.8px; color: var(--muted-foreground, #475569);
+    margin: 0 0 12px 0; padding: 8px 11px;
+    background: var(--muted, #f1f5f9); border-radius: calc(var(--radius, 10px) - 4px);
+  }
+  .why-box strong { color: var(--foreground, #0f172a); }
+
+  .opt-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .opt-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    border: 1.5px solid var(--border, #e2e8f0);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 10px 12px; cursor: pointer;
+    background: var(--card, #ffffff);
+  }
+  .opt-item:hover { border-color: var(--primary, #2563eb); }
+  .opt-item.selected {
+    border-color: var(--primary, #2563eb);
+    background: color-mix(in srgb, var(--primary, #2563eb) 8%, var(--card, #ffffff));
+  }
+  .opt-item input[type="radio"] { margin-top: 3px; accent-color: var(--primary, #2563eb); cursor: pointer; flex-shrink: 0; }
+  .opt-content { flex: 1; min-width: 0; }
+  .opt-label { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--foreground, #0f172a); display: flex; align-items: center; gap: 6px; }
+  .opt-rec { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff); font-weight: 600; }
+  .opt-text { font-size: 13.5px; color: var(--foreground, #0f172a); white-space: pre-wrap; }
+
+  .ev-details { margin-top: 10px; border-top: 1px solid var(--border, #e2e8f0); padding-top: 8px; font-size: 12.5px; }
+  .ev-details summary { cursor: pointer; font-weight: 600; color: var(--muted-foreground, #475569); user-select: none; }
+  .ev-body { margin-top: 8px; color: var(--muted-foreground, #475569); }
+  .src-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .src-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 3px 8px; border-radius: 6px;
+    background: var(--secondary, #f1f5f9); border: 1px solid var(--border, #cbd5e1); color: var(--foreground, #0f172a);
+  }
+  .src-chip:hover { background: var(--accent, #e2e8f0); text-decoration: none; }
+
+  .preview-box {
+    background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px); padding: 20px 22px;
+  }
+  .preview-essay { font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.75; color: var(--card-foreground, #0f172a); max-width: 78ch; }
+  .preview-essay h2 { font-family: var(--font-sans, sans-serif); font-size: 18px; margin: 0 0 4px 0; }
+  .preview-essay .author-line { font-style: italic; margin: 0 0 16px 0; color: var(--muted-foreground, #475569); }
+  .preview-essay p { margin: 0 0 13px 0; }
+  .preview-refs { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border, #e2e8f0); }
+  .preview-refs h3 { font-family: var(--font-sans, sans-serif); font-size: 15px; margin: 0 0 10px 0; }
+  .ref-entry { padding-left: 24px; text-indent: -24px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.55; }
+
+  .src-card { background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px); padding: 14px 16px; margin-bottom: 10px; }
+  .src-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .src-badge { display: inline-block; min-width: 24px; text-align: center; font-weight: 700; font-size: 12px; padding: 2px 6px; border-radius: 5px; background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff); }
+  .src-scope { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--muted, #f1f5f9); color: var(--muted-foreground, #475569); }
+  .src-excerpt { font-size: 12.8px; color: var(--muted-foreground, #475569); background: var(--muted, #f8fafc); padding: 8px 10px; border-radius: 6px; margin-top: 6px; }
+
+  .checklist-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  .checklist-table th, .checklist-table td { border: 1px solid var(--border, #cbd5e1); padding: 6px 8px; text-align: left; }
+  .checklist-table th { background: var(--muted, #f1f5f9); font-weight: 600; }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wb-wrap">
+  <div class="wb-header">
+    <h1>Andy's Black Soldier Fly Protocol — Pass 2: Example Rewrites &amp; Sources</h1>
+    <p class="wb-subtitle">
+      Compare your revision against three concrete options per section (A = closest to your draft, B = recommended, C = more detail), plus verified links and excerpts for all 12 cited sources.
+    </p>
+    <div class="wb-toolbar">
+      <button class="wb-btn wb-btn-primary" onclick="applyPreset('B')">Select All B (Recommended)</button>
+      <button class="wb-btn" onclick="applyPreset('A')">Select All A (Closest to Draft)</button>
+      <button class="wb-btn" onclick="applyPreset('C')">Select All C (More Detail)</button>
+      <button class="wb-btn" onclick="applyPreset('orig')">Reset to Original</button>
+      <span class="wb-stat" id="statBar"></span>
+    </div>
+  </div>
+
+  <div class="wb-tabs">
+    <button class="wb-tab active" data-tab="edit" onclick="switchTab('edit')">1. Choose Revisions (16 Sections)</button>
+    <button class="wb-tab" data-tab="preview" onclick="switchTab('preview')">2. Composed Draft &amp; Auto References</button>
+    <button class="wb-tab" data-tab="sources" onclick="switchTab('sources')">3. Source Library &amp; Excerpts (12)</button>
+    <button class="wb-tab" data-tab="checklist" onclick="switchTab('checklist')">4. Quick Check &amp; Batch Log</button>
+  </div>
+
+  <div id="tab-edit" class="wb-panel active">
+    <div class="wb-note">
+      <strong>How to use Pass 2:</strong> Read Option B first, then compare with A and C (or keep your original). Every choice preserves your clear stage headings and APA author-year style. Switch to <strong>Composed Draft &amp; Auto References</strong> to preview the combined essay with a dynamically filtered References list.
+    </div>
+    <div id="sectionsContainer"></div>
+  </div>
+
+  <div id="tab-preview" class="wb-panel">
+    <div class="wb-toolbar" style="margin-top:0; margin-bottom:12px;">
+      <button class="wb-btn wb-btn-primary" onclick="copyFullEssay()">Copy Full Essay + References</button>
+      <button class="wb-btn" onclick="copyEssayOnly()">Copy Essay Only</button>
+      <button class="wb-btn" onclick="downloadMarkdown()">Download (.md)</button>
+      <span class="wb-stat" id="wordCountBar"></span>
+    </div>
+    <div class="preview-box">
+      <div class="preview-essay" id="previewEssay"></div>
+      <div class="preview-refs" id="previewRefs"></div>
+    </div>
+  </div>
+
+  <div id="tab-sources" class="wb-panel">
+    <div class="wb-note">
+      <strong>Source verification note:</strong> Full text/methods were checked for Gligorescu (2019 author proof), Sheppard (2002 PDF), Giannetti (2022 MDPI), Zhang (2010 PMC), and Dortmans (2017 Eawag manual). For Booth (1984), Diener (2009), Holmes (2012), Muraro (2024), and Oonincx (2016), published abstracts were verified; for Hogsette (1992) and Tomberlin (2002), available methods and table excerpts were checked.
+    </div>
+    <div id="sourcesContainer"></div>
+  </div>
+
+  <div id="tab-checklist" class="wb-panel">
+    <div class="sec-card">
+      <h3 class="sec-title" style="margin-bottom:8px;">Quick Check Before Handing In</h3>
+      <ul style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.7;">
+        <li>Read the first and last paragraphs together: can a reader tell how the colony replaces the larvae used for your project?</li>
+        <li>Use <code>number of flies</code> for counts and <code>amount of food</code> for quantities; write <code>27 °C</code>, <code>17 mL</code>, <code>10 g</code>; use <code>larva</code> (singular) and <code>larvae</code> (plural); italicize <em>Hermetia illucens</em>.</li>
+        <li>Put the period <strong>after</strong> the citation parenthesis, e.g. <code>(Oonincx et al., 2016).</code> Alphabetize multiple citations inside one parenthesis.</li>
+        <li>Keep only references you actually cite (the Composed Draft tab filters them automatically) and add a hanging indent in your final document.</li>
+      </ul>
+    </div>
+    <div class="sec-card">
+      <h3 class="sec-title" style="margin-bottom:6px;">Optional Project Batch Log</h3>
+      <p style="margin:0 0 8px 0; font-size:13px; color:var(--muted-foreground,#475569);">
+        Use one row per batch to see where numbers drop before deciding how many larvae to harvest.
+      </p>
+      <table class="checklist-table">
+        <thead>
+          <tr>
+            <th>Date eggs collected</th>
+            <th>Larvae saved for breeding</th>
+            <th>Adults that emerged</th>
+            <th>Egg batches hatched / collected</th>
+            <th>New larvae at day 5</th>
+            <th>Enough for next batch?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const SOURCES = {"B": {"key": "B", "short": "Booth & Sheppard (1984)", "apa": "Booth, D. C., & Sheppard, C. (1984). Oviposition of the black soldier fly, <em>Hermetia illucens</em> (Diptera: Stratiomyidae): Eggs, masses, timing, and site characteristics. <em>Environmental Entomology, 13</em>(2), 421–423.", "apa_plain": "Booth, D. C., & Sheppard, C. (1984). Oviposition of the black soldier fly, Hermetia illucens (Diptera: Stratiomyidae): Eggs, masses, timing, and site characteristics. Environmental Entomology, 13(2), 421–423. https://doi.org/10.1093/ee/13.2.421", "doi": "https://doi.org/10.1093/ee/13.2.421", "fulltext": null, "scope": "Published abstract & title verified", "excerpt": "Title establishes taxonomy: Hermetia illucens (Diptera: Stratiomyidae). Abstract reports mean egg mass ~29.1 mg (~998 eggs), 86.5% of oviposition occurring between 12:00 and 17:00 EDST, strong female preference for dry oviposition crevices over wet sites, and egg hatch in 102–105 hours (~4.25–4.4 days) at 24 °C."}, "D": {"key": "D", "short": "Dortmans et al. (2017)", "apa": "Dortmans, B. M. A., Diener, S., Verstappen, B. M., & Zurbrügg, C. (2017). <em>Black soldier fly biowaste processing: A step-by-step guide</em>. Eawag, Swiss Federal Institute of Aquatic Science and Technology.", "apa_plain": "Dortmans, B. M. A., Diener, S., Verstappen, B. M., & Zurbrügg, C. (2017). Black soldier fly biowaste processing: A step-by-step guide. Eawag, Swiss Federal Institute of Aquatic Science and Technology. https://www.eawag.ch/fileadmin/Domain1/Abteilungen/sandec/publikationen/SWM/BSF/BSF_Biowaste_Processing_LR.pdf", "doi": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/sandec/publikationen/SWM/BSF/BSF_Biowaste_Processing_LR.pdf", "fulltext": "https://avingstan.com/wordpress/wp-content/uploads/2019/07/EAWAG-gids-step-by-step.pdf", "scope": "Full practical manual verified (Ch. 2–3, Glossary, Figs. 10–12)", "excerpt": "Practical rearing manual: Glossary ('Hatchling shower') places egg-bearing strips on a rack above moist starter feed so hatchlings drop onto food; Ch. 2 describes mobile hatchlings seeking feed, separating prepupae into loose moist compost/pupation medium inside a dark emergence cage connected to a lighted love/breeding cage (Figs. 10–12), and retaining 2%–5% of 5-day-old larvae (5-DOL) as broodstock depending on colony performance (pp. 12–13)."}, "F": {"key": "F", "short": "Hogsette (1992)", "apa": "Hogsette, J. A. (1992). New diets for production of house flies and stable flies (Diptera: Muscidae) in the laboratory. <em>Journal of Economic Entomology, 85</em>(6), 2291–2294.", "apa_plain": "Hogsette, J. A. (1992). New diets for production of house flies and stable flies (Diptera: Muscidae) in the laboratory. Journal of Economic Entomology, 85(6), 2291–2294. https://doi.org/10.1093/jee/85.6.2291", "doi": "https://doi.org/10.1093/jee/85.6.2291", "fulltext": null, "scope": "Abstract & Diet 3 formulation verified", "excerpt": "Original Gainesville house fly diet (Diet 3): dry mixture of 50% wheat bran, 30% alfalfa meal, and 20% cornmeal by weight, hydrated with water before larval inoculation."}, "G": {"key": "G", "short": "Gligorescu et al. (2019)", "apa": "Gligorescu, A., Toft, S., Hauggaard-Nielsen, H., Axelsen, J. A., & Nielsen, S. A. (2019). Development, growth and metabolic rate of <em>Hermetia illucens</em> larvae. <em>Journal of Applied Entomology, 143</em>(8), 875–881.", "apa_plain": "Gligorescu, A., Toft, S., Hauggaard-Nielsen, H., Axelsen, J. A., & Nielsen, S. A. (2019). Development, growth and metabolic rate of Hermetia illucens larvae. Journal of Applied Entomology, 143(8), 875–881. https://doi.org/10.1111/jen.12653", "doi": "https://doi.org/10.1111/jen.12653", "fulltext": "https://rucforsk.ruc.dk/ws/portalfiles/portal/67079330/Article_proof_ANGL_002_.pdf", "scope": "Author proof full text verified (§2.1, §3, Figs. 1–3)", "excerpt": "§2.1: Daily cardboard replacement for 24-hour egg age-grouping; eggs kept in boxes with moist wadding (~4 days to hatch); ~500 newly hatched larvae started in 17 × 14 × 11 cm plastic boxes with 1 mm lid holes; mean feed-surface temperature 26.4 °C; Gainesville mix (50% wheat bran, 30% alfalfa hay, 20% maize) hydrated at 10 g medium + 17 mL water, fed every other day; adult cages with netting, water, and sugar. §3 & Figs. 1–3: 6 actively feeding instars (L1 <1 d, L2 ~2 d, L3 ~1 d, L4 ~1 d, L5 ~2 d, L6 ~8 d with slowing growth & lower mass-specific metabolic rate) plus 7th non-feeding dark wandering prepupa (>50% prepupae at ~17 d), followed by hardened pupal case."}, "H": {"key": "H", "short": "Holmes et al. (2012)", "apa": "Holmes, L. A., Vanlaerhoven, S. L., & Tomberlin, J. K. (2012). Relative humidity effects on the life history of <em>Hermetia illucens</em> (Diptera: Stratiomyidae). <em>Environmental Entomology, 41</em>(4), 971–978.", "apa_plain": "Holmes, L. A., Vanlaerhoven, S. L., & Tomberlin, J. K. (2012). Relative humidity effects on the life history of Hermetia illucens (Diptera: Stratiomyidae). Environmental Entomology, 41(4), 971–978. https://doi.org/10.1603/EN12054", "doi": "https://doi.org/10.1603/EN12054", "fulltext": null, "scope": "Published abstract verified", "excerpt": "Tested relative humidity levels from 25% to 70% RH across egg and larval development: higher relative humidity significantly reduced egg desiccation and increased egg hatch rates as well as adult emergence."}, "J": {"key": "J", "short": "Giannetti et al. (2022)", "apa": "Giannetti, D., Schifani, E., Reggiani, R., Mazzoni, E., Reguzzi, M. C., Castracani, C., Spotti, F. A., Giardina, B., Mori, A., & Grasso, D. A. (2022). Do it by yourself: Larval locomotion in the black soldier fly <em>Hermetia illucens</em>, with a novel “self-harvesting” method to separate prepupae. <em>Insects, 13</em>(2), Article 127.", "apa_plain": "Giannetti, D., Schifani, E., Reggiani, R., Mazzoni, E., Reguzzi, M. C., Castracani, C., Spotti, F. A., Giardina, B., Mori, A., & Grasso, D. A. (2022). Do it by yourself: Larval locomotion in the black soldier fly Hermetia illucens, with a novel \"self-harvesting\" method to separate prepupae. Insects, 13(2), Article 127. https://doi.org/10.3390/insects13020127", "doi": "https://doi.org/10.3390/insects13020127", "fulltext": "https://www.mdpi.com/2075-4450/13/2/127", "scope": "Full open-access article verified (§2.1–2.7, §3.4, Figs. 1–2)", "excerpt": "§2.1: Larvae reared at ~29 °C, 60% RH, 12:12 L:D on pumpkin and vegetable scraps (500 g per component) at 4–5 larvae/cm². §§2.2, 2.5–2.6: Larvae are negatively phototactic (avoid light); prepupae darken, stop feeding, and wander. §2.7 & §3.4 (Fig. 2): Self-harvesting apparatus uses a covered passage leading to a floor slit/opening into a collection container—separating ~87% of prepupae vs. ~4% of younger larvae under dim, high-moisture conditions."}, "M": {"key": "M", "short": "Muraro et al. (2024)", "apa": "Muraro, T., Lalanne, L., Pelozuelo, L., & Calas-List, D. (2024). Mating and oviposition of a breeding strain of black soldier fly <em>Hermetia illucens</em> (Diptera: Stratiomyidae): Polygynandry and multiple egg-laying. <em>Journal of Insects as Food and Feed, 10</em>(8), 1423–1435.", "apa_plain": "Muraro, T., Lalanne, L., Pelozuelo, L., & Calas-List, D. (2024). Mating and oviposition of a breeding strain of black soldier fly Hermetia illucens (Diptera: Stratiomyidae): Polygynandry and multiple egg-laying. Journal of Insects as Food and Feed, 10(8), 1423–1435. https://doi.org/10.1163/23524588-20220175", "doi": "https://doi.org/10.1163/23524588-20220175", "fulltext": null, "scope": "Published abstract verified", "excerpt": "Paint-marked adults of a breeding strain showed polygynandry (both sexes mated ~3 times on average, up to 9 times). Mated females can lay multiple egg clutches across their lifetime, whereas unmated (virgin) females can also lay unfertilized eggs—so verifying actual hatching matters."}, "N": {"key": "N", "short": "Diener et al. (2009)", "apa": "Diener, S., Zurbrügg, C., & Tockner, K. (2009). Conversion of organic material by black soldier fly larvae: Establishing optimal feeding rates. <em>Waste Management & Research, 27</em>(6), 603–610.", "apa_plain": "Diener, S., Zurbrügg, C., & Tockner, K. (2009). Conversion of organic material by black soldier fly larvae: Establishing optimal feeding rates. Waste Management & Research, 27(6), 603–610. https://doi.org/10.1177/0734242X09103838", "doi": "https://doi.org/10.1177/0734242X09103838", "fulltext": null, "scope": "Published abstract verified", "excerpt": "Tested chicken feed (60% moisture) across feeding rates: 100 mg wet feed per larva per day (40 mg dry matter) gave the optimal trade-off between waste reduction and larval biomass yield. (Note: ~48 mg in the abstract refers to prepupal dry weight, not daily intake.)"}, "O": {"key": "O", "short": "Oonincx et al. (2016)", "apa": "Oonincx, D. G. A. B., Volk, N., Diehl, J. J. E., van Loon, J. J. A., & Belušič, G. (2016). Photoreceptor spectral sensitivity of the compound eyes of black soldier fly (<em>Hermetia illucens</em>) informing the design of LED-based illumination to enhance indoor reproduction. <em>Journal of Insect Physiology, 95</em>, 133–139.", "apa_plain": "Oonincx, D. G. A. B., Volk, N., Diehl, J. J. E., van Loon, J. J. A., & Belušič, G. (2016). Photoreceptor spectral sensitivity of the compound eyes of black soldier fly (Hermetia illucens) informing the design of LED-based illumination to enhance indoor reproduction. Journal of Insect Physiology, 95, 133–139. https://doi.org/10.1016/j.jinsphys.2016.10.006", "doi": "https://doi.org/10.1016/j.jinsphys.2016.10.006", "fulltext": null, "scope": "Published abstract verified", "excerpt": "Electroretinography (ERG) revealed trichromatic compound-eye photoreceptors sensitive to UV, blue, and green wavelengths. Custom UV+blue+green LED lighting produced similar egg-cluster counts to fluorescent light but yielded significantly more larvae."}, "S": {"key": "S", "short": "Sheppard et al. (2002)", "apa": "Sheppard, D. C., Tomberlin, J. K., Joyce, J. A., Kiser, B. C., & Sumner, S. M. (2002). Rearing methods for the black soldier fly (Diptera: Stratiomyidae). <em>Journal of Medical Entomology, 39</em>(4), 695–698.", "apa_plain": "Sheppard, D. C., Tomberlin, J. K., Joyce, J. A., Kiser, B. C., & Sumner, S. M. (2002). Rearing methods for the black soldier fly (Diptera: Stratiomyidae). Journal of Medical Entomology, 39(4), 695–698. https://doi.org/10.1603/0022-2585-39.4.695", "doi": "https://doi.org/10.1603/0022-2585-39.4.695", "fulltext": "https://forensicentomology.tamu.edu/wp-content/uploads/sites/2/2016/11/sheppard-colony-methods-2002.pdf", "scope": "Full PDF verified (pp. 695–698)", "excerpt": "Maintained a continuous colony for 3 years (p. 697). Adult cages typically 2 × 2 × 4 m (also 2 × 2 × 2 m in abstract), netting misted with water for drinking; corrugated cardboard blocks taped 2–5 cm above wet Gainesville medium (50% wheat bran, 30% alfalfa meal, 20% cornmeal) as oviposition attractant; placing eggs directly on wet medium reduced hatch (suspected fungus); feed added as consumed; adults emerged 10–14 days after pupation in greenhouse (p. 697)."}, "T": {"key": "T", "short": "Tomberlin et al. (2002)", "apa": "Tomberlin, J. K., Sheppard, D. C., & Joyce, J. A. (2002). Selected life-history traits of black soldier flies (Diptera: Stratiomyidae) reared on three artificial diets. <em>Annals of the Entomological Society of America, 95</em>(3), 379–386.", "apa_plain": "Tomberlin, J. K., Sheppard, D. C., & Joyce, J. A. (2002). Selected life-history traits of black soldier flies (Diptera: Stratiomyidae) reared on three artificial diets. Annals of the Entomological Society of America, 95(3), 379–386. https://doi.org/10.1603/0013-8746(2002)095[0379:SLHTOB]2.0.CO;2", "doi": "https://doi.org/10.1603/0013-8746(2002)095[0379:SLHTOB]2.0.CO;2", "fulltext": null, "scope": "Abstract, Methods & Tables 1, 3, 4 verified", "excerpt": "Reared at 27 °C and 60–70% RH with 24-hour egg collection (p. 380). Table 1 confirms Gainesville diet; Table 3 shows >96% of starting larvae reached prepupal stage across diets, while only 21%–27% of starting larvae emerged as adults; males emerged 1–2 days earlier than females."}, "Z": {"key": "Z", "short": "Zhang et al. (2010)", "apa": "Zhang, J., Huang, L., He, J., Tomberlin, J. K., Li, J., Lei, C., Sun, M., Liu, Z., & Yu, Z. (2010). An artificial light source influences mating and oviposition of black soldier flies, <em>Hermetia illucens</em>. <em>Journal of Insect Science, 10</em>(1), Article 202.", "apa_plain": "Zhang, J., Huang, L., He, J., Tomberlin, J. K., Li, J., Lei, C., Sun, M., Liu, Z., & Yu, Z. (2010). An artificial light source influences mating and oviposition of black soldier flies, Hermetia illucens. Journal of Insect Science, 10(1), Article 202. https://doi.org/10.1673/031.010.20201", "doi": "https://doi.org/10.1673/031.010.20201", "fulltext": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3029228/", "scope": "Full PMC article verified", "excerpt": "Compared sunlight vs. 500 W quartz-iodine lamps vs. rare-earth lamps for ADULT mating and oviposition (NOT larval survival): mating rate under quartz-iodine lamps reached ~61% of sunlight, while rare-earth lamps produced zero mating. Eggs kept at 28 °C and 60% RH hatched ~4 days after laying."}};
+const SECTIONS = [{"id": 1, "stage": "Title", "title": "1. Ask the whole question", "tag": "Title & Prompt", "isMajor": false, "isAdd": false, "original": "question? how to start a sustainable rearing protocol for black soldier flies, maintaining the population\n\nAndy", "why": "Keep your name on its own line under whichever title you choose. If the question was assigned word for word, keep it as the prompt and use your own title below it. A question needs a question mark at the end; a title can do without one.", "sources": ["S", "D"], "evidence": "Sheppard et al. (2002, Results, p. 697) kept a colony going continuously for 3 years; Dortmans et al. (2017, Ch. 3) tracks separate batches through the rearing unit. Titles are Andy's own framing and need no in-text citation.", "options": {"orig": {"label": "Keep Original", "text": "question? how to start a sustainable rearing protocol for black soldier flies, maintaining the population\n\nAndy", "cites": []}, "A": {"label": "Option A · Closest to your draft", "text": "How Do You Start a Black Soldier Fly Colony and Maintain Its Population?\n\nAndy", "cites": []}, "B": {"label": "Option B · Recommended", "text": "How Can You Start a Black Soldier Fly Colony and Keep It Going?\n\nAndy", "cites": []}, "C": {"label": "Option C · More detail", "text": "How Can One Batch of Black Soldier Fly Eggs Lead to the Next?\n\nAndy", "cites": []}}}, {"id": 2, "stage": "Intro", "title": "2. Name the fly and explain what becomes of the waste", "tag": "Science & Style", "isMajor": false, "isAdd": false, "original": "Hermetia illucens is the full scientific name for the black soldier fly in the order Diptera (Booth & Sheppard, 1984). Researchers choose to study and rear this species of fly because of two main reasons. The first reason is that since the larvae can eat organic waste, then black soldier flies can turn organic waste into biomass (Gligorescu et al., 2019). This is really important because when waste is turned into useful material, the waste does not go to waste and can instead be used for more projects for better use of matter.", "why": "Your order is right (family Stratiomyidae is optional). Italicize the two words of the species name, capitalize only the first, and keep 'black soldier fly' lowercase. Avoid implying all waste turns into larvae—say 'some of the organic waste'.", "sources": ["B", "G", "J"], "evidence": "Booth & Sheppard (1984) title gives Diptera: Stratiomyidae; Gligorescu et al. (2019) abstract & intro describe conversion into protein- and fat-rich biomass; Giannetti et al. (2022, §2.1) lists pumpkin and vegetable waste.", "options": {"orig": {"label": "Keep Original", "text": "Hermetia illucens is the full scientific name for the black soldier fly in the order Diptera (Booth & Sheppard, 1984). Researchers choose to study and rear this species of fly because of two main reasons. The first reason is that since the larvae can eat organic waste, then black soldier flies can turn organic waste into biomass (Gligorescu et al., 2019). This is really important because when waste is turned into useful material, the waste does not go to waste and can instead be used for more projects for better use of matter.", "cites": ["B", "G"]}, "A": {"label": "Option A · Closest to your draft", "text": "*Hermetia illucens* is the scientific name for the black soldier fly, which belongs to the order Diptera (Booth & Sheppard, 1984). There are two main reasons to rear these flies for this project. The first is that the larvae turn some of the organic waste they eat into biomass (Gligorescu et al., 2019).", "cites": ["B", "G"]}, "B": {"label": "Option B · Recommended", "text": "The black soldier fly, *Hermetia illucens*, belongs to the order Diptera and the family Stratiomyidae (Booth & Sheppard, 1984). One reason to rear these flies is that their larvae can eat organic waste. As the larvae grow, some of that waste becomes part of their bodies (Gligorescu et al., 2019).", "cites": ["B", "G"]}, "C": {"label": "Option C · More detail", "text": "The black soldier fly, *Hermetia illucens*, belongs to the order Diptera (Booth & Sheppard, 1984). One reason to rear these flies is to see what happens to vegetable scraps. For example, researchers fed the larvae pumpkin mixed with other vegetables (Giannetti et al., 2022). As the larvae grow, they turn some of the food into biomass rich in protein and fat (Gligorescu et al., 2019).", "cites": ["B", "G", "J"]}}}, {"id": 3, "stage": "Intro", "title": "3. Give your second reason a job in the paper", "tag": "Thesis & Focus", "isMajor": false, "isAdd": false, "original": "The second reason is that black soldier flies are pretty typical for flies, so it would be an ideal fly to rear in order to understand how to rear larger amounts of black soldier fly or even other flies. Unfortunately, though there are many papers and articles on rearing black soldier fly, they are scarce and scattered compared to other topics (Giannetti et al., 2022; Gligorescu et al., 2019). Because of this, research is gathered to make this paper a complete protocol of how to rear Hermetia illucens.", "why": "Keep your two-reason structure, but make the second reason about where the next eggs come from—directly answering 'maintaining the population'. Also, Giannetti (2022) and Gligorescu (2019) discuss specific knowledge gaps, not that rearing papers are 'scarce compared to other topics'.", "sources": ["S", "J", "G"], "evidence": "Sheppard et al. (2002, Abstract & pp. 696–697) describe reliable egg supply, adult mating, and 3-year continuous culture. Giannetti et al. (2022) and Gligorescu et al. (2019) note specific gaps in locomotion/instars, not overall field scarcity.", "options": {"orig": {"label": "Keep Original", "text": "The second reason is that black soldier flies are pretty typical for flies, so it would be an ideal fly to rear in order to understand how to rear larger amounts of black soldier fly or even other flies. Unfortunately, though there are many papers and articles on rearing black soldier fly, they are scarce and scattered compared to other topics (Giannetti et al., 2022; Gligorescu et al., 2019). Because of this, research is gathered to make this paper a complete protocol of how to rear Hermetia illucens.", "cites": ["J", "G"]}, "A": {"label": "Option A · Closest to your draft", "text": "The second reason is to learn how to keep a supply of eggs for the next group of larvae (Sheppard et al., 2002). This paper explains how to start a colony of black soldier flies and keep it going.", "cites": ["S"]}, "B": {"label": "Option B · Recommended", "text": "A second reason is to have a steady supply of larvae for future projects (Sheppard et al., 2002). If all the larvae are used for one project, where will the next eggs come from? In order to keep the colony going, some larvae have to grow into adults and produce the next generation.", "cites": ["S"]}, "C": {"label": "Option C · More detail", "text": "The second reason is to see how one colony can supply eggs for more than one project. One group of researchers kept a colony going for three years (Sheppard et al., 2002). In order to do this, a researcher has to raise some of the larvae all the way to adults and collect the eggs those adults lay.", "cites": ["S"]}}}, {"id": 4, "stage": "Eggs", "title": "4. Eggs: Get the first batch and explain the cardboard", "tag": "Fact Check", "isMajor": false, "isAdd": false, "original": "Eggs: In order to start a colony of black soldier flies, a researcher must obtain black soldier fly eggs. There are many different ways to obtain eggs—for example, egg traps (trapping eggs which wild females lay) and flutes, which use small channels in cardboard (Booth & Sheppard, 1984; Tomberlin et al., 2002). The easiest method to obtain eggs is collecting them from cardboard at most one hour after being laid. Since most researchers do not already have a colony, capturing wild flies could be very far and risky, so to start from scratch, the most realistic method is asking another lab to get the eggs.", "why": "Flutes are part of the cardboard egg trap, not a separate method. More importantly, there is no demonstrated 'at most one hour' deadline—labs typically replace cardboard every 24 hours so eggs are grouped by age.", "sources": ["S", "T", "G", "B"], "evidence": "Sheppard et al. (2002, p. 696) describes corrugated cardboard blocks as egg traps; Tomberlin et al. (2002, p. 380) & Gligorescu et al. (2019, §2.1) use 24-hour daily replacement; Booth & Sheppard (1984) found 86.5% laying between 12:00 and 17:00, not a 1-hour collection deadline.", "options": {"orig": {"label": "Keep Original", "text": "Eggs: In order to start a colony of black soldier flies, a researcher must obtain black soldier fly eggs. There are many different ways to obtain eggs—for example, egg traps (trapping eggs which wild females lay) and flutes, which use small channels in cardboard (Booth & Sheppard, 1984; Tomberlin et al., 2002). The easiest method to obtain eggs is collecting them from cardboard at most one hour after being laid. Since most researchers do not already have a colony, capturing wild flies could be very far and risky, so to start from scratch, the most realistic method is asking another lab to get the eggs.", "cites": ["B", "T"]}, "A": {"label": "Option A · Closest to your draft", "text": "Eggs: In order to start a colony of black soldier flies, a researcher can ask another lab for eggs. An egg trap can also be made from corrugated cardboard. The small channels along its edge are called flutes, and females can lay their eggs in them (Booth & Sheppard, 1984; Sheppard et al., 2002).", "cites": ["B", "S"]}, "B": {"label": "Option B · Recommended", "text": "Eggs: In order to start from scratch, a researcher could ask a lab that already raises black soldier flies for the first batch of eggs. Once the new colony has adults, the researcher can collect eggs from the small channels, or flutes, along the edge of corrugated cardboard (Sheppard et al., 2002).", "cites": ["S"]}, "C": {"label": "Option C · More detail", "text": "Eggs: One way to start is to ask another lab for black soldier fly eggs. Later, the females in the colony can lay eggs in the flutes of corrugated cardboard (Sheppard et al., 2002). In one study, researchers replaced the cardboard every day so they knew the eggs on each piece had been laid within 24 hours of one another (Gligorescu et al., 2019).", "cites": ["S", "G"]}}}, {"id": 5, "stage": "Eggs", "title": "5. Eggs: Separate the egg surface from humidity", "tag": "Citation Fix", "isMajor": false, "isAdd": false, "original": "Once the eggs have been collected, there are essential conditions in order for the eggs to hatch. First, the eggs are placed on moist wadding inside of a hard plastic container, and spacing does not affect the outcome (Gligorescu et al., 2019). Conditions for eggs of around 27 degrees Celsius and 67% relative humidity are ideal for suitable growth (Tomberlin et al., 2002). A thermometer is used to measure temperature and a hygrometer is used to measure relative humidity. This also applies to all stages of black soldier fly. Light is not required for eggs to hatch (Oonincx et al., 2016). Around four days should be expected from laid eggs to egg eclosion (Gligorescu et al., 2019; Tomberlin et al., 2002).", "why": "Gligorescu (2019) did not test egg spacing, and Oonincx (2016) studied adult LED breeding—not whether eggs need light. Also, Sheppard (2002) warns that placing eggs directly on wet medium lowers hatch (suspected fungus), so suspending cardboard on a rack above starter food (Dortmans et al., 2017) is safer and clearer.", "sources": ["G", "D", "S", "T", "Z", "H", "B"], "evidence": "Gligorescu et al. (2019, §2.1) kept eggs in boxes with moist wadding (~4 days); Dortmans et al. (2017, Glossary 'Hatchling shower') places cardboard on a rack above feed; Sheppard et al. (2002, p. 696) links direct wet-medium contact to poor hatch/fungus; Zhang et al. (2010) reports ~4 d at 28 °C & 60% RH; Holmes et al. (2012) tested 25–70% RH; Booth & Sheppard (1984) measured 102–105 h at 24 °C.", "options": {"orig": {"label": "Keep Original", "text": "Once the eggs have been collected, there are essential conditions in order for the eggs to hatch. First, the eggs are placed on moist wadding inside of a hard plastic container, and spacing does not affect the outcome (Gligorescu et al., 2019). Conditions for eggs of around 27 degrees Celsius and 67% relative humidity are ideal for suitable growth (Tomberlin et al., 2002). A thermometer is used to measure temperature and a hygrometer is used to measure relative humidity. This also applies to all stages of black soldier fly. Light is not required for eggs to hatch (Oonincx et al., 2016). Around four days should be expected from laid eggs to egg eclosion (Gligorescu et al., 2019; Tomberlin et al., 2002).", "cites": ["G", "T", "O"]}, "A": {"label": "Option A · Closest to your draft", "text": "Once the eggs have been collected, they can be kept in a plastic box containing moist wadding. In one study, the eggs hatched in about four days (Gligorescu et al., 2019). A thermometer measures temperature, and a hygrometer measures the relative humidity of the air.", "cites": ["G"]}, "B": {"label": "Option B · Recommended", "text": "Once the eggs have been collected, place the cardboard on a rack above a container of starter food. This way, the larvae can drop onto the food as soon as they hatch (Dortmans et al., 2017). Check the temperature with a thermometer and the relative humidity with a hygrometer. In one study, eggs kept at 28 °C and 60% relative humidity hatched about four days after they were laid (Zhang et al., 2010).", "cites": ["D", "Z"]}, "C": {"label": "Option C · More detail", "text": "Once the eggs have been collected, keep them above the starter food on a rack (Dortmans et al., 2017). Check the humidity with a hygrometer because more eggs hatched at higher humidities in a study that tested levels from 25% to 70% (Holmes et al., 2012). At 24 °C, another group found that the eggs took 102 to 105 hours, or a little over four days, to hatch (Booth & Sheppard, 1984).", "cites": ["D", "H", "B"]}}}, {"id": 6, "stage": "Larvae", "title": "6. Larvae: Container size, density & substrate", "tag": "Major Fact Fix", "isMajor": true, "isAdd": false, "original": "Larvae: Once the eggs have hatched, they may stay or be moved into a plastic box (Gligorescu et al., 2019). Anywhere from 20x20x20cm to 1x1x1m works, but the sweet spot for density is 50 black soldier flies per cubic meter. Air should be provided for the larvae to breathe (Gligorescu et al., 2019). Humidity must be high enough from the first-hour period to prevent desiccation (Giannetti et al., 2022). The main conditions the larvae need are food, temperature, lighting, moisture, and container conditions. The ideal container has air and is covered in moist sawdust so that the larvae do not dry out and can burrow in.", "why": "Larval crowding depends on floor/feed surface area (larvae/cm²), not cubic meters of air—50 larvae per cubic meter would be almost empty! Also, feeding larvae live in moist food, not moist sawdust (burrowing medium is for prepupae/pupae), and the cited papers don't establish a 20×20×20 cm to 1×1×1 m range or 'first-hour' rule.", "sources": ["G", "J", "S"], "evidence": "Gligorescu et al. (2019, §2.1) started ~500 larvae in a 17 × 14 × 11 cm box with 1 mm lid holes (~2.1 larvae/cm² floor area); Giannetti et al. (2022, §2.1) used 4–5 larvae/cm²; Sheppard et al. (2002, p. 696) notes wandering hatchlings.", "options": {"orig": {"label": "Keep Original", "text": "Larvae: Once the eggs have hatched, they may stay or be moved into a plastic box (Gligorescu et al., 2019). Anywhere from 20x20x20cm to 1x1x1m works, but the sweet spot for density is 50 black soldier flies per cubic meter. Air should be provided for the larvae to breathe (Gligorescu et al., 2019). Humidity must be high enough from the first-hour period to prevent desiccation (Giannetti et al., 2022). The main conditions the larvae need are food, temperature, lighting, moisture, and container conditions. The ideal container has air and is covered in moist sawdust so that the larvae do not dry out and can burrow in.", "cites": ["G", "J"]}, "A": {"label": "Option A · Closest to your draft", "text": "Larvae: Once the eggs have hatched, the larvae can be raised in a plastic box with small air holes in the lid. Place them on moist food so they can start feeding (Gligorescu et al., 2019).", "cites": ["G"]}, "B": {"label": "Option B · Recommended", "text": "Larvae: Once the eggs hatch, the larvae need moist food and air. One group started about 500 larvae in a 17 × 14 × 11 cm plastic box with small holes in the lid for air (Gligorescu et al., 2019). In order to tell how crowded the box is, divide the number of larvae by the floor area of the box in square centimeters (Giannetti et al., 2022).", "cites": ["G", "J"]}, "C": {"label": "Option C · More detail", "text": "Larvae: In one study, about 500 newly hatched larvae were put in a plastic box measuring 17 × 14 × 11 cm. The researchers made small holes in the lid for air and gave the larvae moist food (Gligorescu et al., 2019). That works out to about two larvae per square centimeter of floor space to start with.", "cites": ["G"]}}}, {"id": 7, "stage": "Larvae", "title": "7. Larvae: Keep the light experiment with the right stage", "tag": "Major Fact Fix", "isMajor": true, "isAdd": false, "original": "The temperature and humidity should be the same as when the black soldier flies were eggs, so around 26 degrees Celsius and 67% relative humidity (Gligorescu et al., 2019; Oonincx et al., 2016). Lighting should be 12 hours a day, day and night, like nature (Giannetti et al., 2022; Oonincx et al., 2016). Sunlight was tested to be better than lamps in Zhang as a few more larvae survived, but quartz iodine lamps work well too (Oonincx et al., 2016).", "why": "Zhang et al. (2010) tested sunlight vs. quartz-iodine lamps for ADULT mating and oviposition—NOT larval survival—and larvae actually avoid light (negative phototaxis; Giannetti et al., 2022). Move Zhang's lamp comparison to Adult (Option C in #15), and distinguish feed-surface temperature (~26.4 °C) from room settings.", "sources": ["G", "J", "Z", "O"], "evidence": "Gligorescu et al. (2019, §2.1) reports mean feed-surface temp 26.4 °C; Giannetti et al. (2022, §§2.1, 2.6–2.7) kept larvae at ~29 °C, 60% RH, 12:12 L:D and showed light avoidance; Zhang et al. (2010) & Oonincx et al. (2016) tested adult mating/reproduction lighting, not larval survival.", "options": {"orig": {"label": "Keep Original", "text": "The temperature and humidity should be the same as when the black soldier flies were eggs, so around 26 degrees Celsius and 67% relative humidity (Gligorescu et al., 2019; Oonincx et al., 2016). Lighting should be 12 hours a day, day and night, like nature (Giannetti et al., 2022; Oonincx et al., 2016). Sunlight was tested to be better than lamps in Zhang as a few more larvae survived, but quartz iodine lamps work well too (Oonincx et al., 2016).", "cites": ["G", "O", "J"]}, "A": {"label": "Option A · Closest to your draft", "text": "The larvae can be kept on moist food. In one study, the temperature at the surface of the food was about 26 °C (Gligorescu et al., 2019). The larvae tend to move away from light (Giannetti et al., 2022).", "cites": ["G", "J"]}, "B": {"label": "Option B · Recommended", "text": "Check the temperature at the surface of the food. In one study, it averaged about 26 °C (Gligorescu et al., 2019). Since the larvae tend to avoid light, give them a covered place to crawl into (Giannetti et al., 2022).", "cites": ["G", "J"]}, "C": {"label": "Option C · More detail", "text": "In one study, the researchers kept the larvae at about 29 °C and 60% relative humidity, with 12 hours of light and 12 hours of darkness each day. They also gave the larvae a covered place to move into when testing how to separate the prepupae (Giannetti et al., 2022).", "cites": ["J"]}}}, {"id": 8, "stage": "Larvae", "title": "8. Larvae: Choose a diet and measure the water", "tag": "Recipe & Citation", "isMajor": false, "isAdd": false, "original": "Then the most critical part is food. The cheapest food for mass production is the Gainesville diet (Hogsette, 1992; Tomberlin et al., 2002). The Gainesville diet includes 50% wheat bran, 30% alfalfa hay, and 20% maize (Gligorescu et al., 2019; Hogsette, 1992; Tomberlin et al., 2002). In this case, organic waste and scraps from leftovers work well for a small population (Giannetti et al., 2022; Gligorescu et al., 2019). Extra water is not needed, but there should be a 10:7 ratio of water moisture to food in the Gainesville diet (Glicorescu) (Gligorescu et al., 2019; Tomberlin et al., 2002).", "why": "Gligorescu et al. (2019, §2.1) actually mixed 10 g of dry medium with 17 mL of water (not a 10:7 ratio!). Also delete the duplicate typo '(Glicorescu)' before '(Gligorescu et al., 2019...)', and avoid claiming Gainesville is 'the cheapest' since cost wasn't compared.", "sources": ["F", "S", "T", "G", "J"], "evidence": "Hogsette (1992, Diet 3) & Sheppard et al. (2002, p. 696) give 50% wheat bran, 30% alfalfa meal, 20% cornmeal; Gligorescu et al. (2019, §2.1) specifies 10 g medium + 17 mL water; Giannetti et al. (2022, §2.1) used 500 g each of pumpkin and vegetable scraps.", "options": {"orig": {"label": "Keep Original", "text": "Then the most critical part is food. The cheapest food for mass production is the Gainesville diet (Hogsette, 1992; Tomberlin et al., 2002). The Gainesville diet includes 50% wheat bran, 30% alfalfa hay, and 20% maize (Gligorescu et al., 2019; Hogsette, 1992; Tomberlin et al., 2002). In this case, organic waste and scraps from leftovers work well for a small population (Giannetti et al., 2022; Gligorescu et al., 2019). Extra water is not needed, but there should be a 10:7 ratio of water moisture to food in the Gainesville diet (Glicorescu) (Gligorescu et al., 2019; Tomberlin et al., 2002).", "cites": ["F", "T", "G", "J"]}, "A": {"label": "Option A · Closest to your draft", "text": "Then comes the food. One choice is the Gainesville diet, which contains 50% wheat bran, 30% alfalfa meal and 20% cornmeal before water is added (Hogsette, 1992; Sheppard et al., 2002). Researchers have also fed the larvae pumpkin and other vegetable scraps (Giannetti et al., 2022).", "cites": ["F", "S", "J"]}, "B": {"label": "Option B · Recommended", "text": "One way to make the food is to mix 50 g of wheat bran, 30 g of alfalfa meal and 20 g of cornmeal (Hogsette, 1992; Sheppard et al., 2002). This makes 100 g of dry Gainesville diet. For every 10 g of this mix, add 17 mL of water (Gligorescu et al., 2019).", "cites": ["F", "S", "G"]}, "C": {"label": "Option C · More detail", "text": "For a 100 g batch of dry Gainesville diet, mix 50 g of wheat bran, 30 g of alfalfa meal and 20 g of cornmeal (Sheppard et al., 2002). Using the amount of water in one study, this batch would need 170 mL of water (Gligorescu et al., 2019). Another group used equal amounts by weight of pumpkin and other vegetable scraps as a separate diet (Giannetti et al., 2022).", "cites": ["S", "G", "J"]}}}, {"id": 9, "stage": "Larvae", "title": "9. Larvae: Show what changes as the larvae grow", "tag": "Biology Detail", "isMajor": false, "isAdd": false, "original": "The total larva stage is around 17 days, but there are 6 instar stages inside of it which all require feeding (Gligorescu et al., 2019). In the first and second stages, the larvae have very small heads and are immobile, which takes up around 3-4 days (Gligorescu et al., 2019). In the third and fourth stages, their growth is speeding up and they are medium size (Gligorescu et al., 2019). In the fifth stage, the larvae are still growing fast and become very plump (Gligorescu et al., 2019). In the sixth and final stage, their growth slows down and they use less energy (Gligorescu et al., 2019).", "why": "Newly hatched 1st–2nd instar larvae are NOT immobile—they crawl to find food right after hatching. Also, ~17 days in Gligorescu (2019) was when >50% became prepupae, and 'less energy' refers specifically to lower mass-specific metabolic rate rather than total energy.", "sources": ["D", "G", "T"], "evidence": "Dortmans et al. (2017, Ch. 2) describes hatchlings crawling to food; Gligorescu et al. (2019, §3, Figs. 1–3) gives instar durations (L1 <1 d, L2 ~2 d, L3–L4 ~1 d each, L5 ~2 d, L6 ~8 d) and mass-specific metabolic drop; Tomberlin et al. (2002) observed 22–24 d under different diet/conditions.", "options": {"orig": {"label": "Keep Original", "text": "The total larva stage is around 17 days, but there are 6 instar stages inside of it which all require feeding (Gligorescu et al., 2019). In the first and second stages, the larvae have very small heads and are immobile, which takes up around 3-4 days (Gligorescu et al., 2019). In the third and fourth stages, their growth is speeding up and they are medium size (Gligorescu et al., 2019). In the fifth stage, the larvae are still growing fast and become very plump (Gligorescu et al., 2019). In the sixth and final stage, their growth slows down and they use less energy (Gligorescu et al., 2019).", "cites": ["G"]}, "A": {"label": "Option A · Closest to your draft", "text": "The larvae go through six feeding stages called instars. They are very small at first, grow faster through the middle instars and slow down in the sixth. In one study, over half had become prepupae after about 17 days (Gligorescu et al., 2019).", "cites": ["G"]}, "B": {"label": "Option B · Recommended", "text": "Once the larvae hatch, they can move around to find food (Dortmans et al., 2017). They go through six feeding stages called instars. At first they grow slowly, then they grow faster. By the sixth instar, they are still eating, but their growth starts to slow down (Gligorescu et al., 2019).", "cites": ["D", "G"]}, "C": {"label": "Option C · More detail", "text": "In one study, the first instar lasted less than a day and the second lasted about two days. The third and fourth lasted about a day each, and the fifth lasted about two days. The larvae kept eating for about eight days in the sixth instar, even though their growth had started to slow down (Gligorescu et al., 2019).", "cites": ["G"]}}}, {"id": 10, "stage": "Larvae", "title": "10. Larvae: Decide when to add more food", "tag": "Lab Protocol", "isMajor": false, "isAdd": false, "original": "Each larva eats about 50 mg of food per day, but they do not overeat and die, so putting enough food is the only concern.", "why": "Food offered per day differs from actual intake, and you must state whether the weight includes water (Diener 2009 used 100 mg wet chicken feed = 40 mg dry matter; the ~48 mg figure in that paper is prepupal dry weight!). Giving a practical check—add more only as previous food is consumed—is much better protocol writing.", "sources": ["S", "N", "G"], "evidence": "Sheppard et al. (2002, p. 696) adjusted feed additions to consumption rate; Diener et al. (2009, Abstract) found 100 mg moist chicken feed (60% water = 40 mg dry)/larva/day optimal (~48 mg was prepupal dry weight); Gligorescu et al. (2019, §2.1) fed every other day.", "options": {"orig": {"label": "Keep Original", "text": "Each larva eats about 50 mg of food per day, but they do not overeat and die, so putting enough food is the only concern.", "cites": []}, "A": {"label": "Option A · Closest to your draft", "text": "The amount of food the larvae need can change as they grow. Check how much they have eaten before adding more (Sheppard et al., 2002).", "cites": ["S"]}, "B": {"label": "Option B · Recommended", "text": "Check the food each day. If most of it has been used up, add more moist food. If a lot is left, give the larvae less the next time (Sheppard et al., 2002).", "cites": ["S"]}, "C": {"label": "Option C · More detail", "text": "In one experiment, researchers gave each larva 100 mg of chicken feed a day, including the water in it. Since the feed was 60% water, only 40 mg was dry material (Diener et al., 2009). With a different food, check how much is left before adding more (Sheppard et al., 2002).", "cites": ["N", "S"]}}}, {"id": 11, "stage": "Prepupae", "title": "11. Prepupae: Describe what you can see", "tag": "Biology Detail", "isMajor": false, "isAdd": false, "original": "Prepupae: This stage is sometimes considered the seventh stage of larvae (Giannetti et al., 2022; Gligorescu et al., 2019). It counts as its own stage because of how differently they behave (Giannetti et al., 2022; Gligorescu et al., 2019). The change can be identified by black pigment on the mouthparts, and the prepupae will have stopped eating (Giannetti et al., 2022; Gligorescu et al., 2019).", "why": "Prepupae are recognized by whole-body darkening (to dark brown), reduced mouthparts (used like a hook to pull themselves forward), stopping feeding, and wandering away from food—not just black pigment on mouthparts. Also no need to repeat the exact same dual citation three times in three short sentences.", "sources": ["G", "J"], "evidence": "Gligorescu et al. (2019, Results & Fig. 2) and Giannetti et al. (2022, §§2.2, 2.5, Fig. 1) distinguish the darker, wandering, non-feeding 7th-instar prepupa from the feeding 6th instar.", "options": {"orig": {"label": "Keep Original", "text": "Prepupae: This stage is sometimes considered the seventh stage of larvae (Giannetti et al., 2022; Gligorescu et al., 2019). It counts as its own stage because of how differently they behave (Giannetti et al., 2022; Gligorescu et al., 2019). The change can be identified by black pigment on the mouthparts, and the prepupae will have stopped eating (Giannetti et al., 2022; Gligorescu et al., 2019).", "cites": ["J", "G"]}, "A": {"label": "Option A · Closest to your draft", "text": "Prepupae: The prepupa is sometimes counted as the seventh larval instar. At this point, the body turns dark brown and the larva stops eating (Giannetti et al., 2022; Gligorescu et al., 2019).", "cites": ["J", "G"]}, "B": {"label": "Option B · Recommended", "text": "Prepupae: Once the larvae turn dark brown and stop eating, they are called prepupae. Instead of looking for more food, they start looking for a sheltered place to become pupae (Giannetti et al., 2022; Gligorescu et al., 2019).", "cites": ["J", "G"]}, "C": {"label": "Option C · More detail", "text": "Prepupae: After the six feeding instars comes a seventh instar called the prepupa. The body darkens, the mouthparts become smaller and the prepupa stops eating. As it crawls, it can use its head like a hook to pull itself forward (Gligorescu et al., 2019).", "cites": ["G"]}}}, {"id": 12, "stage": "Prepupae", "title": "12. Prepupae: Self-harvesting & survival rate", "tag": "Major Fact Fix", "isMajor": true, "isAdd": false, "original": "Prepupae should be kept alone in a smaller container with moist sawdust (Giannetti et al., 2022). If everything has been done correctly, 90% of larvae survive (Tomberlin et al., 2002). This stage takes 1-2 days to become a pupa (Gligorescu et al., 2019).", "why": "You do NOT isolate every prepupa one by one—Giannetti et al. (2022) designed a covered passage with a floor slot so prepupae self-harvest as a group! Also, Tomberlin et al. (2002, Table 3) found >96% reached prepupae, but only 21%–27% of starting larvae emerged as adults—so saying '90% survive' without naming the endpoint is misleading.", "sources": ["J", "D", "T"], "evidence": "Giannetti et al. (2022, §2.7, §3.4, Fig. 2) describes the covered passage & slot (~87% prepupae vs ~4% younger larvae separated); Dortmans et al. (2017, Ch. 2, Figs. 10–11) moves prepupae to loose moist compost for pupation; Tomberlin et al. (2002, Table 3) reports >96% to prepupae vs 21–27% to adult.", "options": {"orig": {"label": "Keep Original", "text": "Prepupae should be kept alone in a smaller container with moist sawdust (Giannetti et al., 2022). If everything has been done correctly, 90% of larvae survive (Tomberlin et al., 2002). This stage takes 1-2 days to become a pupa (Gligorescu et al., 2019).", "cites": ["J", "T", "G"]}, "A": {"label": "Option A · Closest to your draft", "text": "Move the prepupae into a separate container with loose, moist material where they can bury themselves (Dortmans et al., 2017). Keep track of how many become adults (Tomberlin et al., 2002).", "cites": ["D", "T"]}, "B": {"label": "Option B · Recommended", "text": "In order to separate the prepupae from the younger larvae, give them a covered passage leading to a collection container (Giannetti et al., 2022). Move the ones you are keeping into loose, moist compost so they can burrow (Dortmans et al., 2017). Count how many adults come out later.", "cites": ["J", "D"]}, "C": {"label": "Option C · More detail", "text": "The prepupae can crawl through a covered passage and drop through a slot into a container below (Giannetti et al., 2022). Keep them in loose, moist compost for pupation (Dortmans et al., 2017). In one study, over 96% of the starting larvae reached the prepupal stage, but only 21% to 27% of the starting larvae became adults (Tomberlin et al., 2002).", "cites": ["J", "D", "T"]}}}, {"id": 13, "stage": "Pupae", "title": "13. Pupae: Start the clock at pupation", "tag": "Stage Transition", "isMajor": false, "isAdd": false, "original": "Pupae: A dry shelter with warmth will let the larvae go through metamorphosis, as the process can take from around 8-14 days (Giannetti et al., 2022; Gligorescu et al., 2019).", "why": "At this stage they are pupae (not larvae anymore!), and calling the whole setup 'dry' clashes with placing prepupae in loose moist compost in #12. Placing the pupation bin inside a dark emergence cage (Dortmans et al., 2017) prevents newly emerged adults from escaping, and Sheppard et al. (2002) documents 10–14 days from pupation to adult emergence.", "sources": ["G", "D", "S", "Z"], "evidence": "Gligorescu et al. (2019, Results) describes hardening pupal case; Dortmans et al. (2017, Fig. 11) uses a dark emergence cage; Sheppard et al. (2002, p. 697) reports 10–14 days from pupation to adult emergence in greenhouse.", "options": {"orig": {"label": "Keep Original", "text": "Pupae: A dry shelter with warmth will let the larvae go through metamorphosis, as the process can take from around 8-14 days (Giannetti et al., 2022; Gligorescu et al., 2019).", "cites": ["J", "G"]}, "A": {"label": "Option A · Closest to your draft", "text": "Pupae: Once the prepupae become pupae, they stay still while they change into adult flies. In one greenhouse, the adults came out 10 to 14 days after pupation (Gligorescu et al., 2019; Sheppard et al., 2002).", "cites": ["G", "S"]}, "B": {"label": "Option B · Recommended", "text": "Pupae: Keep the pupation container in a dark, enclosed cage so the flies cannot escape when they come out (Dortmans et al., 2017). In one greenhouse, the adults came out 10 to 14 days after the prepupae became pupae (Sheppard et al., 2002).", "cites": ["D", "S"]}, "C": {"label": "Option C · More detail", "text": "Pupae: Once the prepupae settle down, their outer skin hardens into a case (Gligorescu et al., 2019). Inside, they change into adult flies. Keep the container in a dark cage and check for new adults (Dortmans et al., 2017). In one greenhouse, adults emerged 10 to 14 days after pupation (Sheppard et al., 2002).", "cites": ["G", "D", "S"]}}}, {"id": 14, "stage": "Adult", "title": "14. Adult: Give the new flies room, light and water", "tag": "Citation Fix", "isMajor": false, "isAdd": false, "original": "Adult: After metamorphosis, adults may go into meshed cages or mosquito-netted containers so that they get air but cannot escape (Gligorescu et al., 2019; Muraro et al., 2024; Oonincx et al., 2016). In the first 1 or 2 days, the adults will not breed (Gligorescu et al., 2019; Muraro et al., 2024). In the container, an open bottle with sugar water inside and a tissue off the side is added so that adults may sustain themselves but will not drown inside the water (Oonincx et al., 2016).", "why": "Keep your great mesh/netting detail! However, the open-bottle-with-tissue setup could not be confirmed in Oonincx et al. (2016), and a fixed 'first 1–2 days will not breed' rule confuses male-before-female emergence timing with mating readiness. Misting the netting with water (Sheppard et al., 2002) or providing water + sugar (Gligorescu et al., 2019) are verified methods.", "sources": ["D", "S", "G", "O", "T"], "evidence": "Dortmans et al. (2017, Figs. 11–12) links dark emergence cage to lighted breeding cage; Sheppard et al. (2002, p. 696) uses 2 × 2 × 4 m (or 2 × 2 × 2 m) mesh cages with water misted on netting; Gligorescu et al. (2019, §2.1) supplied netting, water, and sugar.", "options": {"orig": {"label": "Keep Original", "text": "Adult: After metamorphosis, adults may go into meshed cages or mosquito-netted containers so that they get air but cannot escape (Gligorescu et al., 2019; Muraro et al., 2024; Oonincx et al., 2016). In the first 1 or 2 days, the adults will not breed (Gligorescu et al., 2019; Muraro et al., 2024). In the container, an open bottle with sugar water inside and a tissue off the side is added so that adults may sustain themselves but will not drown inside the water (Oonincx et al., 2016).", "cites": ["G", "M", "O"]}, "A": {"label": "Option A · Closest to your draft", "text": "Adult: After the adults come out, move them into a mesh cage so they get air but cannot escape. Mist the netting with water so the flies can drink (Sheppard et al., 2002).", "cites": ["S"]}, "B": {"label": "Option B · Recommended", "text": "Adult: Once the adult flies come out, move them from the dark cage into a lighted mesh cage where they can fly and mate (Dortmans et al., 2017). Mist the netting with water so the adults can drink the drops (Sheppard et al., 2002).", "cites": ["D", "S"]}, "C": {"label": "Option C · More detail", "text": "Adult: After the adult flies come out, move them into a mesh cage where they can fly and mate. In one study, the researchers usually kept adults in a 2 × 2 × 4 m cage and the adults drank water sprayed onto the netting (Sheppard et al., 2002). Another group supplied both water and sugar (Gligorescu et al., 2019).", "cites": ["S", "G"]}}}, {"id": 15, "stage": "Adult", "title": "15. Adult: Mating light, egg trap attractant & punctuation", "tag": "Key Protocol Fix", "isMajor": false, "isAdd": false, "original": "Then, a hanging piece of cardboard is added to the side, which will be the site for oviposition (Booth & Sheppard, 1984; Oonincx et al., 2016). Blue, green, and UV leds are recommended for mediation during breeding because black soldier flies can only see those colors. (Oonincx et al., 2016). Females will reproduce many times in their life, so it is important they stay alive (Muraro et al., 2024). The flutes (holes on the side of cardboard) are where they will lay the eggs (Booth & Sheppard, 1984; Tomberlin et al., 2002).", "why": "Crucial protocol detail: dry cardboard flutes must sit 2–5 cm ABOVE wet Gainesville diet / attractant so females smell food below a dry crevice! Also fix 'leds' -> 'LEDs', drop 'mediation', move the period AFTER '(Oonincx et al., 2016).', and say 'sensitive to UV, blue, and green' instead of 'can only see'. Option C also places Zhang et al. (2010)'s quartz-iodine result in its rightful Adult section.", "sources": ["O", "Z", "B", "S", "M"], "evidence": "Oonincx et al. (2016, Abstract): UV/blue/green photoreceptors, higher larval yield under LEDs; Zhang et al. (2010, Abstract): quartz-iodine ~61% of sunlight mating; Booth & Sheppard (1984): dry crevice preference; Sheppard et al. (2002, p. 696): cardboard 2–5 cm above wet Gainesville diet; Muraro et al. (2024): multiple clutches & unfertilized eggs from virgins.", "options": {"orig": {"label": "Keep Original", "text": "Then, a hanging piece of cardboard is added to the side, which will be the site for oviposition (Booth & Sheppard, 1984; Oonincx et al., 2016). Blue, green, and UV leds are recommended for mediation during breeding because black soldier flies can only see those colors. (Oonincx et al., 2016). Females will reproduce many times in their life, so it is important they stay alive (Muraro et al., 2024). The flutes (holes on the side of cardboard) are where they will lay the eggs (Booth & Sheppard, 1984; Tomberlin et al., 2002).", "cites": ["B", "O", "M", "T"]}, "A": {"label": "Option A · Closest to your draft", "text": "Blue, green and ultraviolet LEDs can be used for indoor breeding (Oonincx et al., 2016). Place corrugated cardboard above moist food so females can lay their eggs in the dry flutes (Booth & Sheppard, 1984; Sheppard et al., 2002). Some females can lay more than one batch of eggs (Muraro et al., 2024).", "cites": ["O", "B", "S", "M"]}, "B": {"label": "Option B · Recommended", "text": "Light helps the adults find mates. Their eyes are sensitive to ultraviolet, blue and green light, so researchers have used LEDs that give off those kinds of light (Oonincx et al., 2016). Place dry corrugated cardboard 2 to 5 cm above wet Gainesville diet. The food attracts females, and the flutes give them a dry place to lay eggs (Booth & Sheppard, 1984; Sheppard et al., 2002). Some females can lay more than one batch, so keep checking the cardboard (Muraro et al., 2024).", "cites": ["O", "B", "S", "M"]}, "C": {"label": "Option C · More detail", "text": "In one experiment, the mating rate under a quartz-iodine lamp was about 61% of the rate in sunlight (Zhang et al., 2010). In another experiment, adults under ultraviolet, blue and green LEDs produced about as many egg clusters as adults under fluorescent lights, but more larvae came from the LED group (Oonincx et al., 2016). Place dry cardboard flutes 2 to 5 cm above wet Gainesville diet to collect eggs (Sheppard et al., 2002). Check which batches hatch because even unmated females can lay eggs (Muraro et al., 2024).", "cites": ["Z", "O", "S", "M"]}}}, {"id": 16, "stage": "Maintaining", "title": "16. Maintaining the Population: Close the sustainability loop", "tag": "New Closing Loop", "isMajor": false, "isAdd": true, "original": "(No closing section yet — original draft ends abruptly at: 'The flutes (holes on the side of cardboard) are where they will lay the eggs (Booth & Sheppard, 1984; Tomberlin et al., 2002).')", "why": "Your prompt asks how to start a sustainable rearing protocol AND maintain the population. Adding this closing section explains how you reserve broodstock before harvesting, cycle dated cardboard strips back to hatching, stagger batches, and check actual hatch counts so the colony never collapses.", "sources": ["D", "J", "G", "S", "M"], "evidence": "Dortmans et al. (2017, Ch. 2, pp. 12–13) retains 2%–5% of 5-day-old larvae as broodstock; Gligorescu et al. (2019, §2.1) replaces cardboard daily; Sheppard et al. (2002, p. 697) achieved 3-year continuous culture; Muraro et al. (2024) notes unfertilized eggs from virgins, so checking hatched larvae matters.", "options": {"orig": {"label": "Skip addition (keep original ending)", "text": "", "cites": []}, "A": {"label": "Option A · Closest to your draft", "text": "Maintaining the Population: In order to keep the colony going, save some larvae from each batch to grow into adults (Dortmans et al., 2017). Once those adults lay eggs, move the cardboard to the hatching box and replace it with fresh cardboard (Gligorescu et al., 2019). When the new eggs hatch, the cycle starts again.", "cites": ["D", "G"]}, "B": {"label": "Option B · Recommended", "text": "Maintaining the Population: Save some larvae from each batch to grow into adults. The rest can be used to break down vegetable scraps (Dortmans et al., 2017; Giannetti et al., 2022). Move the new adults into the breeding cage. Check the cardboard each day and replace it with a fresh piece (Gligorescu et al., 2019). Date each piece with eggs on it and put it above fresh food. Start batches on different days so younger larvae are growing while older ones become adults. Clean the empty boxes before using them again. If too few larvae hatch to start the next batch, pause the harvest and check how many adults came out and how many eggs hatched.", "cites": ["D", "J", "G"]}, "C": {"label": "Option C · More detail", "text": "Maintaining the Population: One guide suggests keeping 2% to 5% of the five-day-old larvae to grow into adults, depending on how well the colony is doing (Dortmans et al., 2017). For this project, I would start batches a week apart and move each new batch of eggs above fresh food. I would write down how many larvae I saved, how many adults came out and how many new larvae I had five days after hatching. If I needed 100 larvae to start again and only had 80, I would wait before taking any for the project and check where the numbers dropped.", "cites": ["D"]}}}];
+
+const STORAGE_KEY = "andy_bsf_pass2_rewrites_v1";
+let choices = {};
+SECTIONS.forEach(s => choices[s.id] = "B");
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved && typeof saved === "object") {
+    SECTIONS.forEach(s => { if (saved[s.id] && s.options[saved[s.id]]) choices[s.id] = saved[s.id]; });
+  }
+} catch (e) {}
+
+function saveChoices() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(choices)); } catch (e) {} }
+function escapeHtml(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function renderInlineItalics(str) { return escapeHtml(str).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
+
+function renderSections() {
+  const container = document.getElementById("sectionsContainer");
+  container.innerHTML = SECTIONS.map(sec => {
+    const tagClass = sec.isMajor ? "sec-tag sec-tag-warn" : (sec.isAdd ? "sec-tag sec-tag-add" : "sec-tag");
+    const optsHtml = ["orig", "A", "B", "C"].map(k => {
+      const opt = sec.options[k];
+      const isSel = choices[sec.id] === k;
+      const display = opt.text ? renderInlineItalics(opt.text) : '<em style="color:var(--muted-foreground,#64748b)">(Skip closing addition)</em>';
+      return `
+        <label class="opt-item ${isSel ? 'selected' : ''}" onclick="selectOption(${sec.id}, '${k}')">
+          <input type="radio" name="sec_${sec.id}" value="${k}" ${isSel ? 'checked' : ''}>
+          <div class="opt-content">
+            <div class="opt-label">${escapeHtml(opt.label)} ${k === 'B' ? '<span class="opt-rec">Recommended</span>' : ''}</div>
+            <div class="opt-text">${display}</div>
+          </div>
+        </label>
+      `;
+    }).join("");
+
+    const chipsHtml = sec.sources.map(sk => {
+      const s = SOURCES[sk];
+      const link = s.fulltext || s.doi;
+      return `<a class="src-chip" href="${link}" target="_blank" rel="noopener">[${sk}] ${escapeHtml(s.short)} ↗</a>`;
+    }).join("");
+
+    return `
+      <div class="sec-card" id="sec-${sec.id}">
+        <div class="sec-head">
+          <h3 class="sec-title">${escapeHtml(sec.title)}</h3>
+          <span class="${tagClass}">${escapeHtml(sec.tag)}</span>
+        </div>
+        <div class="orig-box"><span class="orig-label">Original</span>${escapeHtml(sec.original)}</div>
+        <div class="why-box"><strong>Why revise:</strong> ${escapeHtml(sec.why)}</div>
+        <div class="opt-grid">${optsHtml}</div>
+        <details class="ev-details">
+          <summary>Evidence &amp; source links (${sec.sources.length})</summary>
+          <div class="ev-body">
+            <div>${escapeHtml(sec.evidence)}</div>
+            <div class="src-chips">${chipsHtml}</div>
+          </div>
+        </details>
+      </div>
+    `;
+  }).join("");
+  updateStats();
+  renderPreview();
+}
+
+function selectOption(secId, key) {
+  choices[secId] = key;
+  saveChoices();
+  const card = document.getElementById("sec-" + secId);
+  if (card) {
+    card.querySelectorAll(".opt-item").forEach(el => el.classList.remove("selected"));
+    const input = card.querySelector(`input[value="${key}"]`);
+    if (input) { input.checked = true; input.closest(".opt-item").classList.add("selected"); }
+  }
+  updateStats();
+  renderPreview();
+}
+
+function applyPreset(key) {
+  SECTIONS.forEach(s => choices[s.id] = key);
+  saveChoices();
+  renderSections();
+  showToast(key === 'orig' ? 'Reset all sections to original' : `Selected Option ${key} for all sections`);
+}
+
+function updateStats() {
+  let counts = { orig: 0, A: 0, B: 0, C: 0 };
+  SECTIONS.forEach(s => counts[choices[s.id]]++);
+  document.getElementById("statBar").textContent =
+    `Selected: A(${counts.A}) · B(${counts.B}) · C(${counts.C}) · Orig(${counts.orig})`;
+}
+
+function buildComposedData() {
+  const grouped = { Title: [], Intro: [], Eggs: [], Larvae: [], Prepupae: [], Pupae: [], Adult: [], Maintaining: [] };
+  const usedCites = new Set();
+  SECTIONS.forEach(sec => {
+    const opt = sec.options[choices[sec.id]];
+    if (opt.text && opt.text.trim()) grouped[sec.stage].push(opt.text.trim());
+    (opt.cites || []).forEach(c => usedCites.add(c));
+  });
+  const titleParts = grouped.Title.join("\n").split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const heading = titleParts[0] || "";
+  const author = titleParts[1] || "Andy";
+  const paragraphs = ["Intro", "Eggs", "Larvae", "Prepupae", "Pupae", "Adult", "Maintaining"]
+    .filter(st => grouped[st].length > 0).map(st => grouped[st].join(" "));
+  const sortedRefs = Array.from(usedCites).map(k => SOURCES[k]).filter(Boolean)
+    .sort((a, b) => a.apa_plain.localeCompare(b.apa_plain));
+  return { heading, author, paragraphs, sortedRefs };
+}
+
+function renderPreview() {
+  const data = buildComposedData();
+  document.getElementById("previewEssay").innerHTML =
+    `<h2>${renderInlineItalics(data.heading)}</h2>` +
+    `<p class="author-line">${escapeHtml(data.author)}</p>` +
+    data.paragraphs.map(p => `<p>${renderInlineItalics(p)}</p>`).join("");
+  const refsEl = document.getElementById("previewRefs");
+  refsEl.innerHTML = data.sortedRefs.length
+    ? `<h3>References (${data.sortedRefs.length} cited)</h3>` + data.sortedRefs.map(r => {
+        const extra = r.fulltext ? ` · <a href="${r.fulltext}" target="_blank" rel="noopener">Full text PDF ↗</a>` : "";
+        return `<div class="ref-entry">${r.apa} <a href="${r.doi}" target="_blank" rel="noopener">${escapeHtml(r.doi)}</a>${extra}</div>`;
+      }).join("")
+    : `<h3>References</h3><p style="color:var(--muted-foreground,#64748b);font-size:13px;">No citations selected.</p>`;
+  const words = [data.heading, data.author, ...data.paragraphs].join(" ").replace(/\*/g, "").trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById("wordCountBar").textContent = `${words} words · ${data.sortedRefs.length} references`;
+}
+
+function getPlainText(includeRefs) {
+  const data = buildComposedData();
+  let lines = [data.heading, "", data.author, ""];
+  data.paragraphs.forEach(p => { lines.push(p.replace(/\*/g, "")); lines.push(""); });
+  if (includeRefs && data.sortedRefs.length > 0) {
+    lines.push("References", "");
+    data.sortedRefs.forEach(r => lines.push(r.apa_plain));
+  }
+  return lines.join("\n").trim() + "\n";
+}
+
+function copyFullEssay() { navigator.clipboard.writeText(getPlainText(true)).then(() => showToast("Copied full essay + references!")); }
+function copyEssayOnly() { navigator.clipboard.writeText(getPlainText(false)).then(() => showToast("Copied essay text!")); }
+function downloadMarkdown() {
+  const data = buildComposedData();
+  let lines = [`# ${data.heading}`, "", data.author, ""];
+  data.paragraphs.forEach(p => { lines.push(p); lines.push(""); });
+  if (data.sortedRefs.length > 0) {
+    lines.push("## References", "");
+    data.sortedRefs.forEach(r => lines.push("- " + r.apa_plain));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "andy-bsf-protocol-pass2.md"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderSources() {
+  const sorted = Object.values(SOURCES).sort((a, b) => a.apa_plain.localeCompare(b.apa_plain));
+  document.getElementById("sourcesContainer").innerHTML = sorted.map(s => `
+    <div class="src-card" id="src-${s.key}">
+      <div class="src-card-head">
+        <span class="src-badge">${s.key}</span>
+        <strong>${escapeHtml(s.short)}</strong>
+        <span class="src-scope">${escapeHtml(s.scope)}</span>
+      </div>
+      <div style="font-size:13px; margin-bottom:6px;">${s.apa}</div>
+      <div style="font-size:12.5px; display:flex; flex-wrap:wrap; gap:12px;">
+        <a href="${s.doi}" target="_blank" rel="noopener">DOI / Publisher ↗</a>
+        ${s.fulltext ? `<a href="${s.fulltext}" target="_blank" rel="noopener">Open-Access Full Text / PDF ↗</a>` : ''}
+      </div>
+      <div class="src-excerpt"><strong>Verified Excerpt &amp; Notes:</strong> ${escapeHtml(s.excerpt)}</div>
+    </div>
+  `).join("");
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".wb-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".wb-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+  if (tab === "preview") renderPreview();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+renderSections();
+renderSources();
+</script>
+</body>
+</html>
