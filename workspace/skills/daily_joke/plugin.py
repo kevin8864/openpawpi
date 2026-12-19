@@ -17,6 +17,7 @@ JOKES_ZH = [
 ]
 
 JOKES_EN = [
+    "why did the chicken cross the road? to get to the other side",
     "Why did the robot dog sit on the clock? Because it wanted to be a watch dog! Woof!",
     "What do you call a sleeping dinosaur? A dino-snore!",
     "Why did the rubber duck cross the living room? To cheer on its robot dog friend!",
